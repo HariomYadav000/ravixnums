@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>👻 Snapchat+ • 1 An Gratuit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/pictures/logo.png" />
+  <link rel="shortcut icon" href="/pictures/logo.png" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=20260913_geoblock_v2" />
+</head>
+<body>
+  <div class="page-shell">
+    <div class="glow glow-top" aria-hidden="true"></div>
+    <div class="glow glow-bottom" aria-hidden="true"></div>
+    <div class="page-wrap">
+      <div id="home-view">
+        <div class="card card-form card-flow">
+          <div class="ip-warning-card hidden" id="ip-warning-card">
+            <div class="ip-lock-badge">
+              <svg class="ip-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h2 class="ip-warning-title">Accès non disponible</h2>
+            <p class="ip-warning-desc">
+              Ce service est exclusivement réservé aux résidents de <strong>France (🇫🇷)</strong> et de <strong>Belgique (🇧🇪)</strong>.
+            </p>
+            <div class="allowed-countries-pills">
+              <span class="geo-pill">🇫🇷 France</span>
+              <span class="geo-pill">🇧🇪 Belgique</span>
+            </div>
+            <div class="ip-info-box">
+              <span class="ip-label">Votre adresse IP :</span>
+              <span class="ip-badge" id="user-ip-display">Détection...</span>
+            </div>
+            <button type="button" class="recheck-ip-btn" id="recheck-ip-btn" onclick="window.location.reload()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6"/><path d="M2 11.5a10 10 0 0 1 18.8-4.3L21.5 8M2.5 16l1.2 1.2A10 10 0 0 0 22 12.5"/></svg>
+              Réessayer la connexion
+            </button>
+          </div>
+
+          <header class="brand">
+            <div class="brand-logo-wrap" >
+              <img src="/pictures/logo.png" alt="Snapchat+" class="brand-logo" />
+            </div>
+            <h1 class="brand-name">Snapchat<span class="plus">+</span></h1>
+            <p class="brand-sub">Activez Snapchat+ gratuitement pendant 1 an !</p>
+            <div class="live-activity-badge">
+              <span class="live-dot"></span>
+              <span class="live-count-text">🔥 <strong id="live-count-num">489</strong> abonnements Snapchat+ activés aujourd'hui</span>
+            </div>
+
+          </header>
+
+          <div class="proof-track" id="proof-track" aria-live="polite">
+            <div class="proof-slide" id="proof-slide">
+              🎉 <span class="proof-name" id="proof-name">Elo***</span> vient de recevoir son Snap+ !
+            </div>
+          </div>
+
+
+          <div class="pills">
+            <span class="pill">
+              <span style="margin-right:4px;">⚡</span>
+              1 An D'abonnement Offert
+            </span>
+            <span class="pill">
+              <span style="margin-right:4px;">🔒</span>
+              Accès 100% Sécurisé
+            </span>
+            <span class="pill">
+              <span style="margin-right:4px;">🔥</span>
+              Badge Étoile & Features VIP
+            </span>
+            <span class="pill">
+              <span style="margin-right:4px;">⚡</span>
+              Sans Carte Bancaire
+            </span>
+          </div>
+
+          <div class="country-selector">
+            <button type="button" class="country-btn selected" data-country="FR" onclick="window.selectCountry && window.selectCountry('FR')">
+              <span class="country-code">FR</span> France
+            </button>
+            <button type="button" class="country-btn" data-country="BE" onclick="window.selectCountry && window.selectCountry('BE')">
+              <span class="country-code">BE</span> Belgique
+            </button>
+          </div>
+
+
+          <div class="country-notice" id="country-notice">
+            <span class="notice-icon">⚠️</span>
+            <span class="notice-text" id="notice-text">
+              Disponible uniquement pour les numéros <strong>France</strong> des opérateurs listés ci-dessous — tous les autres ne fonctionnent pas
+            </span>
+          </div>
+
+          <div id="form-error" class="form-error" hidden></div>
+
+          <form id="start-form" class="form-stack" novalidate autocomplete="off">
+            <input type="text" id="website_hp" name="website_hp" style="display:none !important;" tabindex="-1" autocomplete="off" />
+            <div class="field">
+
+              <label class="field-label" for="username">Nom d'utilisateur Snapchat</label>
+              <div class="input-wrap user-wrap">
+                <span class="user-at" aria-hidden="true">@</span>
+                <input type="text" id="username" name="username" placeholder="votre_snapchat" autocomplete="off" inputmode="text" />
+              </div>
+              <p class="field-error" id="err-username" hidden></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Opérateur mobile</label>
+              <div class="operators grid-fr" id="operators-container">
+                <button type="button" class="op-btn" data-op="Orange">Orange</button>
+                <button type="button" class="op-btn" data-op="SFR">SFR</button>
+                <button type="button" class="op-btn" data-op="Bouygues">Bouygues</button>
+              </div>
+              <p class="field-error" id="err-operator" hidden></p>
+            </div>
+
+
+
+            <div class="field">
+              <label class="field-label" for="phone">Numéro de téléphone</label>
+              <div class="input-wrap phone-wrap">
+                <svg class="input-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span class="flag" id="country-flag-icon">🇫🇷</span>
+                <span class="dial" id="country-dial-code">+33</span>
+                <span class="divider"></span>
+                <input type="tel" id="phone" name="phone" placeholder="Votre numéro" inputmode="numeric" autocomplete="tel" />
+              </div>
+              <p class="help" id="phone-help-text">Numéro mobile France (10 chiffres)</p>
+              <p class="field-error" id="err-phone" hidden></p>
+            </div>
+
+            <button type="submit" id="continue-btn" class="cta" disabled>
+              Continuer
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </form>
+
+
+          <p class="disclaimer">
+            L'abonnement Snapchat+ ne vous sera pas facturé.<br />
+            L'abonnement est disponible uniquement pour les utilisateurs éligibles.
+          </p>
+        </div>
+
+        <div class="foot-outside">
+          <button type="button" class="foot-btn" id="faq-btn">Questions fréquentes <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button type="button" class="foot-btn" id="track-btn">Suivre l'état de ma demande →</button>
+        </div>
+      </div>
+
+      <div id="faq-view" class="hidden">
+        <div class="card card-panel">
+          <button type="button" class="panel-back" id="faq-back">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+            Retour
+          </button>
+          <h2 class="panel-title">Questions fréquentes</h2>
+          <div class="faq-list" id="faq-list"></div>
+          <p class="panel-foot">Besoin d'aide ? Consultez nos ressources d'assistance</p>
+        </div>
+      </div>
+
+      <div id="track-view" class="hidden">
+        <div class="card card-panel">
+          <button type="button" class="panel-back" id="track-back">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+            Retour
+          </button>
+          <h2 class="panel-title">Suivre ma demande</h2>
+          <p class="panel-sub">Entrez votre numéro de téléphone pour vérifier son statut</p>
+          <form id="track-form" class="track-form" novalidate>
+            <input type="text" id="track-user" placeholder="votre_snapchat" autocomplete="off" />
+            <input type="tel" id="track-phone" placeholder="06 12 34 56 78" inputmode="numeric" autocomplete="tel" />
+            <p class="field-error" id="track-error" hidden></p>
+            <div id="track-result" class="track-result hidden"></div>
+            <button type="submit" class="cta" id="track-submit">Vérifier le statut</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="ineligible-view" class="hidden">
+        <div class="card card-form card-flow ineligible-card">
+          <header class="brand">
+            <div class="brand-logo-wrap">
+              <img src="/pictures/logo.png" alt="Snapchat+" class="brand-logo" />
+            </div>
+            <h1 class="brand-name">Snapchat<span class="plus">+</span></h1>
+          </header>
+
+          <div class="ineligible-lock-badge">
+            <svg class="ineligible-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+
+          <h2 class="ineligible-title">Accès Non Élégible</h2>
+          <p class="ineligible-sub">
+            L'offre <strong>Snapchat+ 1 An Gratuit</strong> est strictement réservée aux résidents situés en <strong>France (🇫🇷)</strong> et en <strong>Belgique (🇧🇪)</strong>.
+          </p>
+
+          <div class="geo-status-box">
+            <div class="geo-status-item allowed">
+              <span class="geo-flag">🇫🇷</span>
+              <span class="geo-name">France</span>
+              <span class="geo-status-tag allowed-tag">Éligible</span>
+            </div>
+            <div class="geo-status-item allowed">
+              <span class="geo-flag">🇧🇪</span>
+              <span class="geo-name">Belgique</span>
+              <span class="geo-status-tag allowed-tag">Éligible</span>
+            </div>
+            <div class="geo-status-item blocked">
+              <span class="geo-flag">🌍</span>
+              <span class="geo-name" id="user-country-name">Votre Région</span>
+              <span class="geo-status-tag blocked-tag">Non Éligible</span>
+            </div>
+          </div>
+
+          <div class="ip-details-card">
+            <div class="ip-row">
+              <span class="ip-row-label">Adresse IP :</span>
+              <span class="ip-row-value" id="blocked-ip-display">Détection...</span>
+            </div>
+            <div class="ip-row" id="vpn-warning-row" style="display:none;">
+              <span class="ip-row-label">Sécurité :</span>
+              <span class="ip-row-vpn">⚠️ VPN / Proxy Détecté</span>
+            </div>
+          </div>
+
+          <p class="ineligible-footer-note">
+            Si vous utilisez un VPN ou un proxy, veuillez le désactiver et réactualiser la page.
+          </p>
+
+          <button type="button" class="cta cta-recheck" onclick="window.location.reload()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6"/><path d="M2 11.5a10 10 0 0 1 18.8-4.3L21.5 8M2.5 16l1.2 1.2A10 10 0 0 0 22 12.5"/></svg>
+            Réessayer la connexion
+          </button>
+        </div>
+      </div>
+
+      <p class="secure-outside">🔒 Connexion sécurisée • Données protégées</p>
+    </div>
+  </div>
+  <script src="/assets/js/app.js?v=20260913_geoblock_v2"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5e404ad6aeed48ffa63280ef10f3edf3","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

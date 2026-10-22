@@ -1,0 +1,1388 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  Client,
+  GatewayIntentBits,
+  Partials,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  SlashCommandBuilder,
+  AttachmentBuilder,
+  MessageFlags,
+  StringSelectMenuBuilder,
+  StringSelectMenuOptionBuilder
+} from 'discord.js';
+import {
+  buyerSlashCommand,
+  handleBuyerCommand,
+  initTempRoleEngine
+} from './tempRoleManager.js';
+import { setupBotPresence, statusSlashCommand, handleStatusCommand } from './presence.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DATA_FILE = path.join(__dirname, 'data', 'submissions.json');
+const BLACKLIST_FILE = path.join(__dirname, 'data', 'blacklist.json');
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN?.trim() || '';
+const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '';
+const ORANGE_CHANNEL_ID = process.env.DISCORD_ORANGE_CHANNEL_ID?.trim() || '';
+const SFR_CHANNEL_ID = process.env.DISCORD_SFR_CHANNEL_ID?.trim() || '';
+const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '';
+const OWNER_CHANNEL_ID = process.env.DISCORD_OWNER_CHANNEL_ID?.trim() || '';
+const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || 'owner2026';
+const TURNSTILE_SECRET_KEY = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim() || '';
+
+// ── HARDENED SECURITY MATRIX ──
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// 1. Helmet HTTP Protection Headers
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    frameguard: { action: 'deny' },
+    hsts: { maxAge: 31536000, includeSubDomains: true }
+  })
+);
+
+// 2. Payload size limiter (blocks memory exhaustion and ReDoS bombs)
+app.use(express.json({ limit: '10kb' }));
+app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+app.use(cors());
+
+// Real client IP extraction helper (supports Cloudflare proxy)
+function getClientIp(req) {
+  return (
+    req.headers['cf-connecting-ip'] ||
+    req.headers['x-forwarded-for']?.split(',')[0].trim() ||
+    req.socket.remoteAddress ||
+    '127.0.0.1'
+  );
+}
+
+// 3. Scanner & Malicious Probe Blocker
+app.use((req, res, next) => {
+  const probePattern = /\/(\.env|\.git|wp-admin|wp-login|xmlrpc|phpmyadmin|cgi-bin|eval-stdin|\.aws|\.ssh|console|actuator)/i;
+  if (probePattern.test(req.path)) {
+    return res.status(404).send('Not Found');
+  }
+  next();
+});
+
+// 3.5. IP Blacklist Firewall
+app.use((req, res, next) => {
+  const ip = getClientIp(req);
+  if (blacklist && blacklist.some(e => e.type === 'ip' && e.value === ip)) {
+    return res.status(403).json({ error: 'Accès interdit. Votre adresse IP est bloquée.' });
+  }
+  next();
+});
+
+// 4. Global Anti-DDoS Rate Limiter
+const apiDdosLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => getClientIp(req),
+  message: { error: 'Trop de requêtes. Veuillez ralentir.' }
+});
+app.use('/api/', apiDdosLimiter);
+
+// 5. Registration Submission Rate Limiter (Max 5 per 15 mins per IP)
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => getClientIp(req),
+  message: { error: 'Trop de soumissions. Veuillez patienter 15 minutes avant de réessayer.' }
+});
+
+/**
+ * Load persistent submissions from JSON disk file
+ */
+function loadSubmissions() {
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      const raw = fs.readFileSync(DATA_FILE, 'utf-8');
+      const list = JSON.parse(raw);
+      if (Array.isArray(list)) return list;
+    }
+  } catch (err) {
+    console.error('[Persistence] Error loading submissions:', err.message);
+  }
+  return [];
+}
+
+const registrations = loadSubmissions();
+
+/**
+ * Persist submissions array to disk
+ */
+function persistSubmissions() {
+  try {
+    const cleanList = registrations.map(r => {
+      const copy = { ...r };
+      delete copy.staffUser;
+      delete copy.dmMessage;
+      return copy;
+    });
+    fs.writeFileSync(DATA_FILE, JSON.stringify(cleanList, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('[Persistence] Error saving submissions:', err.message);
+  }
+}
+
+/**
+ * Load persistent blacklist from JSON disk file
+ */
+function loadBlacklist() {
+  try {
+    if (fs.existsSync(BLACKLIST_FILE)) {
+      const raw = fs.readFileSync(BLACKLIST_FILE, 'utf-8');
+      const list = JSON.parse(raw);
+      if (Array.isArray(list)) return list;
+    }
+  } catch (err) {
+    console.error('[Blacklist] Error loading blacklist:', err.message);
+  }
+  return [];
+}
+
+const blacklist = loadBlacklist();
+
+/**
+ * Persist blacklist array to disk
+ */
+function persistBlacklist() {
+  try {
+    fs.writeFileSync(BLACKLIST_FILE, JSON.stringify(blacklist, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('[Blacklist] Error saving blacklist:', err.message);
+  }
+}
+
+/**
+ * Check if a phone, username, or IP is blacklisted
+ */
+function isBlacklisted(ip, phone, username) {
+  const cleanPhone = String(phone || '').replace(/\D/g, '');
+  const cleanUser = String(username || '').trim().toLowerCase().replace(/^@+/, '');
+  const cleanIp = String(ip || '').trim();
+
+  return blacklist.some(entry => {
+    if (entry.type === 'ip' && cleanIp && entry.value === cleanIp) return true;
+    if (entry.type === 'phone' && cleanPhone && entry.value === cleanPhone) return true;
+    if (entry.type === 'username' && cleanUser && entry.value.toLowerCase() === cleanUser) return true;
+    return false;
+  });
+}
+
+/**
+ * Detect user device from User-Agent
+ */
+function parseDevice(ua = '') {
+  if (/iPhone/i.test(ua)) return '📱 Apple iPhone (iOS)';
+  if (/iPad/i.test(ua)) return '📱 Apple iPad (iPadOS)';
+  if (/Android/i.test(ua)) {
+    if (/Samsung/i.test(ua)) return '📱 Samsung Galaxy (Android)';
+    if (/Pixel/i.test(ua)) return '📱 Google Pixel (Android)';
+    if (/Xiaomi|Redmi/i.test(ua)) return '📱 Xiaomi / Redmi (Android)';
+    return '📱 Android Smartphone';
+  }
+  if (/Windows NT/i.test(ua)) return '💻 Windows PC';
+  if (/Macintosh|Mac OS/i.test(ua)) return '💻 Apple Mac (macOS)';
+  if (/Linux/i.test(ua)) return '💻 Linux PC';
+  return '📱 Mobile / Web Device';
+}
+
+/**
+ * Format phone display with clean spaces
+ */
+function formatPhoneDisplay(phone = '', country = 'FR') {
+  const clean = String(phone).replace(/\D/g, '');
+  if (country === 'FR' && clean.length === 10) {
+    return clean.replace(/(\d{2})(?=\d)/g, '$1 ');
+  }
+  return clean;
+}
+
+/**
+ * Build All Number Data Payload with Timeframe filter
+ */
+function generateAllNumberDataPayload(filterTimeframe = '24') {
+  let filtered = [];
+  let label = '24 Heures';
+
+  if (filterTimeframe === 'all') {
+    filtered = [...registrations];
+    label = 'Tout l’historique';
+  } else {
+    const h = parseInt(filterTimeframe, 10) || 24;
+    const cutoff = Date.now() - (h * 60 * 60 * 1000);
+    filtered = registrations.filter(r => new Date(r.createdAt).getTime() >= cutoff);
+    label = `${h} Heure${h > 1 ? 's' : ''}`;
+  }
+
+  // Sort descending by date (most recent first)
+  filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const total = filtered.length;
+  const approved = filtered.filter(r => r.status === 'approved').length;
+  const waiting = filtered.filter(r => r.status === 'waiting').length;
+  const claimed = filtered.filter(r => r.status === 'claimed').length;
+  const awaitingCode = filtered.filter(r => r.status === 'awaiting_code').length;
+  const codeSubmitted = filtered.filter(r => r.status === 'code_submitted').length;
+  const rejected = filtered.filter(r => r.status === 'rejected').length;
+
+  const embed = new EmbedBuilder()
+    .setTitle(`📊 ALL NUMBER DATA — ${label.toUpperCase()}`)
+    .setDescription(`Récapitulatif des données de numéros reçus durant **${label}**.\nTotal numéros: **${total}**`)
+    .setColor(0xFF7700)
+    .addFields(
+      {
+        name: '📈 Statistiques d\'ensemble',
+        value: `✅ Approuvés: **${approved}**\n🟡 En attente: **${waiting}**\n🔒 Pris en charge: **${claimed}**\n⏳ Attente Code: **${awaitingCode}**\n🔑 Code Reçu: **${codeSubmitted}**\n❌ Rejetés: **${rejected}**`,
+        inline: false
+      }
+    )
+    .setTimestamp();
+
+  if (total === 0) {
+    embed.addFields({
+      name: '📭 Aucun numéro',
+      value: `Aucune soumission de numéro enregistrée durant cette période (${label}).`,
+      inline: false
+    });
+  } else {
+    const previewList = filtered.slice(0, 10);
+    const lines = previewList.map((r, i) => {
+      const dial = r.country === 'BE' ? '+32 ' : '+33 ';
+      const formatted = formatPhoneDisplay(r.phone, r.country);
+      const unixSec = Math.floor(new Date(r.createdAt).getTime() / 1000);
+
+      let statusIcon = '🟡 En attente';
+      if (r.status === 'approved') statusIcon = '✅ Approuvé';
+      else if (r.status === 'code_submitted') statusIcon = `🔑 Code: \`${r.enteredCode || 'N/A'}\``;
+      else if (r.status === 'awaiting_code') statusIcon = `⏳ Code ${r.codeLength || 4}D envoyé`;
+      else if (r.status === 'claimed') statusIcon = `🔒 Pris (${r.claimedBy || 'Staff'})`;
+      else if (r.status === 'rejected') statusIcon = '❌ Rejeté';
+
+      return `**${i + 1}.** \`${dial}${formatted}\` • \`@${r.username}\`\n  └ 🏢 ${r.operator} | <t:${unixSec}:R> | ${statusIcon}`;
+    });
+
+    embed.addFields({
+      name: `📋 Dernières entrées (${previewList.length}/${total})`,
+      value: lines.join('\n\n').substring(0, 1024),
+      inline: false
+    });
+
+    if (total > previewList.length) {
+      embed.setFooter({ text: `+${total - previewList.length} autres soumissions • Cliquez sur 'Exporter TXT' pour le rapport complet` });
+    } else {
+      embed.setFooter({ text: `MakeCenter Data Monitor • Période: ${label}` });
+    }
+  }
+
+  const is1 = filterTimeframe === '1';
+  const is12 = filterTimeframe === '12';
+  const is24 = filterTimeframe === '24';
+  const isAll = filterTimeframe === 'all';
+
+  const buttonRow = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('owner_tf_1')
+      .setLabel('🕒 1 Heure')
+      .setStyle(is1 ? ButtonStyle.Primary : ButtonStyle.Secondary),
+    new ButtonBuilder()
+      .setCustomId('owner_tf_12')
+      .setLabel('⏳ 12 Heures')
+      .setStyle(is12 ? ButtonStyle.Primary : ButtonStyle.Secondary),
+    new ButtonBuilder()
+      .setCustomId('owner_tf_24')
+      .setLabel('📅 24 Heures')
+      .setStyle(is24 ? ButtonStyle.Primary : ButtonStyle.Secondary),
+    new ButtonBuilder()
+      .setCustomId('owner_tf_all')
+      .setLabel('🌐 Tout')
+      .setStyle(isAll ? ButtonStyle.Primary : ButtonStyle.Secondary),
+    new ButtonBuilder()
+      .setCustomId(`owner_export_${filterTimeframe}`)
+      .setLabel('📥 Exporter TXT')
+      .setStyle(ButtonStyle.Success)
+  );
+
+  return { embeds: [embed], components: [buttonRow] };
+}
+
+/**
+ * Build TXT file dump for full export
+ */
+function buildTxtDump(filterTimeframe = 'all') {
+  let filtered = [];
+  let label = 'all';
+
+  if (filterTimeframe === 'all') {
+    filtered = [...registrations];
+    label = 'all-time';
+  } else {
+    const h = parseInt(filterTimeframe, 10) || 24;
+    const cutoff = Date.now() - (h * 60 * 60 * 1000);
+    filtered = registrations.filter(r => new Date(r.createdAt).getTime() >= cutoff);
+    label = `${h}h`;
+  }
+
+  filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  let txt = `========================================================\n`;
+  txt += `           MAKECENTER — ALL NUMBER DATA (${label.toUpperCase()})\n`;
+  txt += `           Date du rapport: ${new Date().toISOString()}\n`;
+  txt += `           Total soumissions: ${filtered.length}\n`;
+  txt += `========================================================\n\n`;
+
+  filtered.forEach((r, idx) => {
+    const dial = r.country === 'BE' ? '+32' : '+33';
+    txt += `[#${idx + 1}] Date: ${r.createdAt}\n`;
+    txt += `   Téléphone   : ${dial} ${formatPhoneDisplay(r.phone, r.country)}\n`;
+    txt += `   Snapchat    : @${r.username}\n`;
+    txt += `   Opérateur   : ${r.operator}\n`;
+    txt += `   Pays        : ${r.country}\n`;
+    txt += `   Statut      : ${r.status}\n`;
+    txt += `   Code Entré  : ${r.enteredCode || 'Aucun'}\n`;
+    txt += `   Pris par    : ${r.claimedBy || 'Non assigné'}\n`;
+    txt += `   Appareil    : ${parseDevice(r.userAgent)}\n`;
+    txt += `   IP Client   : ${r.clientIp}\n`;
+    txt += `--------------------------------------------------------\n`;
+  });
+
+  return Buffer.from(txt, 'utf-8');
+}
+
+// Initialize Discord Client
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.DirectMessages
+  ],
+  partials: [Partials.Channel, Partials.Message]
+});
+
+let isBotReady = false;
+
+// Slash Command definition for /owner
+const ownerSlashCommand = new SlashCommandBuilder()
+  .setName('owner')
+  .setDescription('Afficher toutes les données de numéros (24h, 12h, 1h ou personnalisable)')
+  .addStringOption(option =>
+    option.setName('timeframe')
+      .setDescription('Filtrer par période pré-définie')
+      .setRequired(false)
+      .addChoices(
+        { name: '24 Heures (24h)', value: '24' },
+        { name: '12 Heures (12h)', value: '12' },
+        { name: '1 Heure (1h)', value: '1' },
+        { name: 'Tout l’historique', value: 'all' }
+      )
+  )
+  .addIntegerOption(option =>
+    option.setName('custom_hours')
+      .setDescription('Nombre d’heures personnalisé (ex: 2, 6, 48, 72)')
+      .setRequired(false)
+      .setMinValue(1)
+      .setMaxValue(720)
+  );
+
+// Slash Command definition for /banned
+const bannedSlashCommand = new SlashCommandBuilder()
+  .setName('banned')
+  .setDescription('Afficher la liste de toutes les IP et numéros bannis avec option de déblocage');
+
+// Slash Command definition for /unban
+const unbanSlashCommand = new SlashCommandBuilder()
+  .setName('unban')
+  .setDescription('Débannir immédiatement une IP ou un numéro de la plateforme')
+  .addStringOption(option =>
+    option.setName('cible')
+      .setDescription('Adresse IP ou numéro de téléphone à débannir')
+      .setRequired(true)
+  );
+
+/**
+ * Check if command was run in owner channel (if configured)
+ */
+function checkOwnerChannel(interaction) {
+  if (OWNER_CHANNEL_ID && interaction.channelId !== OWNER_CHANNEL_ID) {
+    interaction.reply({
+      content: `⚠️ Cette commande est réservée au salon propriétaire (<#${OWNER_CHANNEL_ID}>).`,
+      flags: MessageFlags.Ephemeral
+    });
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Build Banned List Discord Embed and interactive components
+ */
+function buildBannedListPayload() {
+  const embed = new EmbedBuilder()
+    .setTitle('🚫 REGISTRE DE LA BLACKLIST (IPS & NUMÉROS)')
+    .setDescription(`Nombre total d’éléments bannis du site : **${blacklist.length}**`)
+    .setColor(0xED4245)
+    .setTimestamp();
+
+  if (blacklist.length === 0) {
+    embed.addFields({
+      name: '✅ Aucune restriction',
+      value: 'La blacklist est actuellement vide. Tous les visiteurs peuvent accéder au site.'
+    });
+
+    const refreshRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('refresh_banned')
+        .setLabel('🔄 Rafraîchir')
+        .setStyle(ButtonStyle.Secondary)
+    );
+    return { embeds: [embed], components: [refreshRow] };
+  }
+
+  const preview = blacklist.slice(0, 15);
+  const lines = preview.map((e, idx) => {
+    const unixSec = Math.floor(new Date(e.createdAt).getTime() / 1000);
+    const typeLabel = e.type === 'ip' ? '🌐 IP' : e.type === 'phone' ? '📱 Tél' : '👤 Snap';
+    const displayVal = e.type === 'phone' ? formatPhoneDisplay(e.value) : e.value;
+    return `**${idx + 1}.** [${typeLabel}] \`${displayVal}\`\n  └ *${e.reason || 'Banni'}* • <t:${unixSec}:R>`;
+  });
+
+  embed.addFields({
+    name: `📋 Cibles bannies (${preview.length}/${blacklist.length})`,
+    value: lines.join('\n\n').substring(0, 1024),
+    inline: false
+  });
+
+  if (blacklist.length > preview.length) {
+    embed.setFooter({ text: `+${blacklist.length - preview.length} autres cibles • Utilisez /unban <cible> pour un déblocage ciblé` });
+  } else {
+    embed.setFooter({ text: 'Sélectionnez une cible ci-dessous pour la débannir immédiatement' });
+  }
+
+  const rows = [];
+  const selectOptions = preview.slice(0, 25).map(e => {
+    const displayVal = e.type === 'phone' ? formatPhoneDisplay(e.value) : e.value;
+    return new StringSelectMenuOptionBuilder()
+      .setLabel(`Débannir ${e.type.toUpperCase()}: ${displayVal}`.substring(0, 100))
+      .setDescription((e.reason || 'Banni').substring(0, 100))
+      .setValue(e.id);
+  });
+
+  const selectMenu = new StringSelectMenuBuilder()
+    .setCustomId('unban_select')
+    .setPlaceholder('🔓 Choisissez une cible à débannir...')
+    .addOptions(selectOptions);
+
+  rows.push(new ActionRowBuilder().addComponents(selectMenu));
+
+  const actionRow = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('refresh_banned')
+      .setLabel('🔄 Rafraîchir')
+      .setStyle(ButtonStyle.Secondary)
+  );
+  rows.push(actionRow);
+
+  return { embeds: [embed], components: rows };
+}
+
+client.once('clientReady', async () => {
+  isBotReady = true;
+  console.log(`[Discord Bot] Logged in as ${client.user.tag}!`);
+  console.log(`[Discord Bot] General Staff Channel ID: ${STAFF_CHANNEL_ID || 'Not set'}`);
+  console.log(`[Discord Bot] Orange Channel ID: ${ORANGE_CHANNEL_ID || 'Not set'}`);
+  console.log(`[Discord Bot] SFR Channel ID: ${SFR_CHANNEL_ID || 'Not set'}`);
+  console.log(`[Discord Bot] Bouygues Channel ID: ${BOUYGUES_CHANNEL_ID || 'Not set'}`);
+
+  // Synchronize slash commands (/owner, /banned, /unban, /buyer, /status)
+  try {
+    const commandsList = [ownerSlashCommand, bannedSlashCommand, unbanSlashCommand, buyerSlashCommand, statusSlashCommand];
+    await client.application.commands.set(commandsList);
+    console.log('[Discord Bot] Slash commands (/owner, /banned, /unban, /buyer, /status) registered globally.');
+
+    for (const guild of client.guilds.cache.values()) {
+      await guild.commands.set(commandsList).catch(() => {});
+    }
+  } catch (err) {
+    console.error('[Discord Bot] Error synchronizing slash commands:', err.message);
+  }
+
+  // Initialize Temporary Buyer Roles Watchdog
+  initTempRoleEngine(client, OWNER_CHANNEL_ID || STAFF_CHANNEL_ID);
+
+  // Initialize Dynamic Rich Presence
+  setupBotPresence(client);
+});
+
+// Slash Command & Button Interaction Handler
+client.on('interactionCreate', async (interaction) => {
+  // 1. SLASH COMMANDS
+  if (interaction.isChatInputCommand()) {
+    if (interaction.commandName === 'owner') {
+      const customHours = interaction.options.getInteger('custom_hours');
+      const timeframeChoice = interaction.options.getString('timeframe');
+
+      let tf = '24';
+      if (customHours) {
+        tf = String(customHours);
+      } else if (timeframeChoice) {
+        tf = timeframeChoice;
+      }
+
+      const payload = generateAllNumberDataPayload(tf);
+      return interaction.reply(payload);
+    }
+
+    // /banned command
+    if (interaction.commandName === 'banned') {
+      if (!checkOwnerChannel(interaction)) return;
+      return interaction.reply(buildBannedListPayload());
+    }
+
+    // /unban command
+    if (interaction.commandName === 'unban') {
+      if (!checkOwnerChannel(interaction)) return;
+      const target = interaction.options.getString('cible')?.trim();
+      const cleanTarget = target ? target.replace(/\D/g, '') : '';
+
+      const idx = blacklist.findIndex(e =>
+        e.value === target ||
+        (e.type === 'phone' && cleanTarget && e.value === cleanTarget)
+      );
+
+      if (idx === -1) {
+        return interaction.reply({
+          content: `❌ Aucune cible correspondant à \`${target}\` n'a été trouvée dans la blacklist.`,
+          flags: MessageFlags.Ephemeral
+        });
+      }
+
+      const removed = blacklist.splice(idx, 1)[0];
+      persistBlacklist();
+
+      if (removed.type === 'ip') {
+        failedLoginAttempts.delete(removed.value);
+      }
+
+      return interaction.reply({
+        content: `✅ **Succès :** L'élément **${removed.type.toUpperCase()}** \`${removed.value}\` a été débanni. L'accès au site est rétabli.`,
+        flags: 0
+      });
+    }
+
+    // /buyer command (temporary role management for buyers)
+    if (interaction.commandName === 'buyer') {
+      return handleBuyerCommand(interaction, OWNER_CHANNEL_ID || STAFF_CHANNEL_ID);
+    }
+
+    // /status command (live presence modification)
+    if (interaction.commandName === 'status') {
+      return handleStatusCommand(interaction);
+    }
+  }
+
+  // 1.5. SELECT MENUS
+  if (interaction.isStringSelectMenu() && interaction.customId === 'unban_select') {
+    if (!checkOwnerChannel(interaction)) return;
+    const selectedId = interaction.values[0];
+    const idx = blacklist.findIndex(e => e.id === selectedId);
+
+    if (idx === -1) {
+      return interaction.reply({
+        content: '❌ Cet élément a déjà été débanni ou est introuvable.',
+        flags: MessageFlags.Ephemeral
+      });
+    }
+
+    const removed = blacklist.splice(idx, 1)[0];
+    persistBlacklist();
+
+    if (removed.type === 'ip') {
+      failedLoginAttempts.delete(removed.value);
+    }
+
+    const updatedPayload = buildBannedListPayload();
+    await interaction.update(updatedPayload);
+
+    return interaction.followUp({
+      content: `✅ **Débannissement effectué :** \`${removed.value}\` (${removed.type}) a été retiré de la blacklist avec succès.`,
+      flags: MessageFlags.Ephemeral
+    });
+  }
+
+  // 2. BUTTONS
+  if (!interaction.isButton()) return;
+
+  // Handle refresh banned list button
+  if (interaction.customId === 'refresh_banned') {
+    if (!checkOwnerChannel(interaction)) return;
+    const updatedPayload = buildBannedListPayload();
+    return interaction.update(updatedPayload);
+  }
+
+  // Handle owner timeframe filter buttons
+  if (interaction.customId.startsWith('owner_tf_')) {
+    const tf = interaction.customId.replace('owner_tf_', '');
+    const payload = generateAllNumberDataPayload(tf);
+    return interaction.update(payload);
+  }
+
+  // Handle owner export TXT button
+  if (interaction.customId.startsWith('owner_export_')) {
+    const tf = interaction.customId.replace('owner_export_', '');
+    const buf = buildTxtDump(tf);
+    const file = new AttachmentBuilder(buf, { name: `all_number_data_${tf === 'all' ? 'all' : `${tf}h`}.txt` });
+
+    return interaction.reply({
+      content: `📁 **Rapport complet All Number Data (${tf === 'all' ? 'Tout' : `${tf}h`})** :`,
+      files: [file],
+      flags: MessageFlags.Ephemeral
+    });
+  }
+
+  // Dossier workflow buttons
+  const [action, ...rest] = interaction.customId.split('_');
+  const dossierId = rest.join('_');
+  const record = registrations.find(r => r.id === dossierId);
+
+  if (!record) {
+    return interaction.reply({
+      content: '❌ Submission not found or expired.',
+      flags: MessageFlags.Ephemeral
+    });
+  }
+
+  const dialPrefix = record.country === 'BE' ? '+32 ' : '+33 ';
+  const fullPhone = `${dialPrefix}${formatPhoneDisplay(record.phone, record.country)}`;
+  const deviceName = parseDevice(record.userAgent);
+
+  // A. CLAIM BUTTON
+  if (action === 'claim') {
+    if (record.status !== 'waiting') {
+      return interaction.reply({
+        content: `⚠️ This submission has already been claimed by ${record.claimedBy || 'another staff member'}.`,
+        flags: MessageFlags.Ephemeral
+      });
+    }
+
+    record.status = 'claimed';
+    record.claimedBy = interaction.user.tag;
+    record.claimedUserId = interaction.user.id;
+    record.claimedAt = new Date().toISOString();
+    record.staffUser = interaction.user;
+    persistSubmissions();
+
+    const countryName = record.country === 'BE' ? '🇧🇪 Belgique' : '🇫🇷 France';
+    const updatedStaffEmbed = new EmbedBuilder()
+      .setTitle('🔒 NUMÉRO EN COURS DE TRAITEMENT')
+      .setDescription(`Dossier pris en charge par <@${interaction.user.id}>. Traitement en cours en MP.`)
+      .setColor(0x5865F2)
+      .addFields(
+        { name: '🌍 Pays', value: countryName, inline: true },
+        { name: '📱 Appareil', value: deviceName, inline: true },
+        { name: '👮 Modérateur', value: `<@${interaction.user.id}>`, inline: true }
+      )
+      .setTimestamp();
+
+    const claimedRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`claimed_btn_${record.id}`)
+        .setLabel(`🔒 Pris par ${interaction.user.username}`)
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(true),
+      new ButtonBuilder()
+        .setCustomId(`copynum_${record.id}`)
+        .setLabel('📋 Copier le numéro')
+        .setStyle(ButtonStyle.Primary)
+    );
+
+    await interaction.update({
+      embeds: [updatedStaffEmbed],
+      components: [claimedRow]
+    });
+
+    try {
+      const dmEmbed = new EmbedBuilder()
+        .setTitle('📁 FICHE DE VÉRIFICATION')
+        .setDescription(`Nouveau numéro attribué pour **@${record.username}**.\nEnvoyez le code SMS à la cible, puis cliquez sur l'option ci-dessous :`)
+        .setColor(0xFF7700)
+        .addFields(
+          { name: '📱 Numéro Cible', value: `**${fullPhone}**\n\`${record.phone}\``, inline: true },
+          { name: '👤 Snapchat', value: `\`@${record.username}\``, inline: true },
+          { name: '🏢 Opérateur', value: `\`${record.operator}\``, inline: true },
+          { name: '📱 Appareil', value: `**${deviceName}**`, inline: true },
+          { name: '🌍 Pays', value: countryName, inline: true },
+          { name: '🌐 IP Client', value: `\`${record.clientIp}\``, inline: true }
+        )
+        .setFooter({ text: 'Sélectionnez la longueur du code à demander sur le site' })
+        .setTimestamp();
+
+      const dmRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`code4_${record.id}`)
+          .setLabel('📲 Code 4 Chiffres')
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId(`code6_${record.id}`)
+          .setLabel('🔢 Code 6 Chiffres')
+          .setStyle(ButtonStyle.Primary),
+        new ButtonBuilder()
+          .setCustomId(`copynum_${record.id}`)
+          .setLabel('📋 Copier Numéro')
+          .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+          .setCustomId(`bl_${record.id}`)
+          .setLabel('🚫 Blacklist')
+          .setStyle(ButtonStyle.Danger),
+        new ButtonBuilder()
+          .setCustomId(`reject_${record.id}`)
+          .setLabel('❌ Rejeter')
+          .setStyle(ButtonStyle.Secondary)
+      );
+
+      const dmMsg = await interaction.user.send({
+        embeds: [dmEmbed],
+        components: [dmRow]
+      });
+      record.dmMessage = dmMsg;
+
+      await interaction.followUp({
+        content: `✅ **Numéro claim avec succès :**\n# \`${record.phone}\`\n(Dossier complet ouvert en message privé)`,
+        flags: MessageFlags.Ephemeral
+      });
+    } catch (dmErr) {
+      console.error('[Discord Bot] Could not send DM to staff:', dmErr.message);
+      await interaction.followUp({
+        content: `⚠️ Impossible de vous envoyer les informations en MP. Veuillez vérifier que vos messages privés sont ouverts pour les membres du serveur !`,
+        flags: MessageFlags.Ephemeral
+      });
+    }
+    return;
+  }
+
+  // B. 4-DIGIT CODE SELECTION
+  if (action === 'code4') {
+    record.status = 'awaiting_code';
+    record.codeLength = 4;
+    persistSubmissions();
+
+    await interaction.reply({
+      content: '⏳ **Demande envoyée au client (Code à 4 chiffres). En attente de sa saisie...**',
+      flags: 0
+    });
+    return;
+  }
+
+  // C. 6-DIGIT CODE SELECTION
+  if (action === 'code6') {
+    record.status = 'awaiting_code';
+    record.codeLength = 6;
+    persistSubmissions();
+
+    await interaction.reply({
+      content: '⏳ **Demande envoyée au client (Code à 6 chiffres). En attente de sa saisie...**',
+      flags: 0
+    });
+    return;
+  }
+
+  // D. APPROVE SUBMISSION
+  if (action === 'approve') {
+    record.status = 'approved';
+    record.approvedAt = new Date().toISOString();
+    persistSubmissions();
+
+    await interaction.reply({
+      content: '✅ **Dossier approuvé avec succès. Le client a été notifié de son activation sous 24h.**',
+      flags: 0
+    });
+    return;
+  }
+
+  // E. WRONG CODE - ASK RETRY
+  if (action === 'wrongcode') {
+    record.status = 'code_error';
+    persistSubmissions();
+
+    await interaction.reply({
+      content: '⚠️ **Code signalé invalide. Le client est invité à retaper son code sur la page.**',
+      flags: 0
+    });
+    return;
+  }
+
+  // F. REJECT SUBMISSION
+  if (action === 'reject') {
+    record.status = 'rejected';
+    record.rejectedAt = new Date().toISOString();
+    persistSubmissions();
+
+    await interaction.reply({
+      content: '❌ **Demande rejetée.**',
+      flags: 0
+    });
+    return;
+  }
+
+  // G. BLACKLIST SUBMITTER
+  if (action === 'bl') {
+    const cleanPhone = record.phone;
+    const cleanIp = record.clientIp;
+
+    if (cleanPhone && !blacklist.some(e => e.type === 'phone' && e.value === cleanPhone)) {
+      blacklist.unshift({
+        id: `bl_${Date.now()}_ph`,
+        type: 'phone',
+        value: cleanPhone,
+        reason: `Blacklisté par @${interaction.user.username} (Discord)`,
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    if (cleanIp && cleanIp !== '127.0.0.1' && cleanIp !== '::1' && !blacklist.some(e => e.type === 'ip' && e.value === cleanIp)) {
+      blacklist.unshift({
+        id: `bl_${Date.now()}_ip`,
+        type: 'ip',
+        value: cleanIp,
+        reason: `Blacklisté par @${interaction.user.username} (Discord)`,
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    record.status = 'rejected';
+    record.rejectedAt = new Date().toISOString();
+    persistBlacklist();
+    persistSubmissions();
+
+    await interaction.reply({
+      content: `🚫 **Numéro (\`${cleanPhone}\`) et IP (\`${cleanIp}\`) ajoutés à la Blacklist.** L'utilisateur ne peut plus soumettre ni accéder au site.`,
+      flags: 0
+    });
+    return;
+  }
+
+  // H. COPY PHONE NUMBER
+  if (action === 'copynum') {
+    // Only the staff member who claimed this number can copy it
+    if (record.claimedUserId && interaction.user.id !== record.claimedUserId) {
+      return interaction.reply({
+        content: '❌ Seul le modérateur qui a claim ce numéro peut le copier.',
+        flags: MessageFlags.Ephemeral
+      });
+    }
+
+    const rawDigits = record.phone;
+    return interaction.reply({
+      content: `${rawDigits}`,
+      flags: MessageFlags.Ephemeral
+    });
+  }
+});
+
+/**
+ * Resolve target Discord channel according to operator
+ */
+function getChannelIdForOperator(operator = '') {
+  const op = String(operator).toLowerCase();
+  if (op.includes('orange') && ORANGE_CHANNEL_ID) return ORANGE_CHANNEL_ID;
+  if (op.includes('sfr') && SFR_CHANNEL_ID) return SFR_CHANNEL_ID;
+  if (op.includes('bouyg') && BOUYGUES_CHANNEL_ID) return BOUYGUES_CHANNEL_ID;
+  return STAFF_CHANNEL_ID;
+}
+
+/**
+ * Dispatch new submission to operator channel with minimal info and Claim button
+ */
+async function postToStaffChannel(record) {
+  const targetChannelId = getChannelIdForOperator(record.operator);
+  if (!isBotReady || !targetChannelId) {
+    console.warn(`[Discord Bot] No channel configured for operator: ${record.operator}`);
+    return false;
+  }
+
+  try {
+    const channel = await client.channels.fetch(targetChannelId);
+    if (!channel) {
+      console.error(`[Discord Bot] Target Channel ID ${targetChannelId} not found.`);
+      return false;
+    }
+
+    const countryName = record.country === 'BE' ? '🇧🇪 Belgique' : '🇫🇷 France';
+    const deviceName = parseDevice(record.userAgent);
+
+    const staffEmbed = new EmbedBuilder()
+      .setTitle('⚡ NOUVEAU NUMÉRO DISPONIBLE')
+      .setDescription('Un utilisateur attend sa validation sur le site.\nCliquez sur **Prendre le numéro** pour traiter le dossier.')
+      .setColor(0xFF7700)
+      .addFields(
+        { name: '🌍 Pays', value: countryName, inline: true },
+        { name: '📱 Appareil', value: deviceName, inline: true },
+        { name: '🏢 Opérateur', value: `\`${record.operator}\``, inline: true }
+      )
+      .setFooter({ text: 'MakeCenter Dispatch' })
+      .setTimestamp();
+
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`claim_${record.id}`)
+        .setLabel('⚡ Prendre le numéro')
+        .setStyle(ButtonStyle.Primary)
+    );
+
+    const msg = await channel.send({
+      content: '@everyone',
+      embeds: [staffEmbed],
+      components: [row]
+    });
+    record.staffChannelMsgId = msg.id;
+    record.staffChannelId = targetChannelId;
+    return true;
+  } catch (err) {
+    console.error('[Discord Bot] Error posting to operator channel:', err.message);
+    return false;
+  }
+}
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    botOnline: isBotReady,
+    staffChannelSet: Boolean(STAFF_CHANNEL_ID),
+    totalRegistrations: registrations.length,
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Failed attempts map for exact 3-attempt brute-force lockout
+const failedLoginAttempts = new Map(); // ip -> { count: number, lockedUntil: number }
+
+const ownerLoginProtection = (req, res, next) => {
+  const ip = getClientIp(req);
+  const now = Date.now();
+  const state = failedLoginAttempts.get(ip);
+
+  if (state) {
+    if (state.lockedUntil && now < state.lockedUntil) {
+      const remainingMin = Math.ceil((state.lockedUntil - now) / 60000);
+      return res.status(429).json({
+        success: false,
+        error: `⛔ Trop de tentatives échouées. Accès temporairement verrouillé pour encore ${remainingMin} minute(s).`
+      });
+    } else if (state.lockedUntil && now >= state.lockedUntil) {
+      failedLoginAttempts.delete(ip);
+    }
+  }
+  next();
+};
+
+// Owner Login / Authentication Endpoint with 3-Attempt Lockout
+app.post('/api/owner/login', ownerLoginProtection, (req, res) => {
+  const ip = getClientIp(req);
+  const { password } = req.body || {};
+
+  if (!password || String(password).trim() !== OWNER_PASSWORD) {
+    const state = failedLoginAttempts.get(ip) || { count: 0, lockedUntil: 0 };
+    state.count += 1;
+
+    if (state.count >= 3) {
+      state.lockedUntil = Date.now() + (15 * 60 * 1000); // 15 min lockout
+      failedLoginAttempts.set(ip, state);
+      return res.status(429).json({
+        success: false,
+        error: '⛔ 3 tentatives incorrectes. Votre adresse IP est temporairement verrouillée pendant 15 minutes.'
+      });
+    }
+
+    failedLoginAttempts.set(ip, state);
+    const remaining = 3 - state.count;
+    return res.status(401).json({
+      success: false,
+      error: `Code d’accès incorrect. (${remaining} tentative${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''})`
+    });
+  }
+
+  // Clear failed attempts counter upon successful login
+  failedLoginAttempts.delete(ip);
+  res.json({ success: true, message: 'Authentification réussie' });
+});
+
+// Owner Submissions Endpoint (Filter by date, time, operator, status, search) - PROTECTED
+app.get('/api/owner/submissions', (req, res) => {
+  const clientKey = req.headers['x-owner-key'] || req.query.key;
+  if (!clientKey || String(clientKey).trim() !== OWNER_PASSWORD) {
+    return res.status(401).json({ success: false, error: 'Accès non autorisé. Code d’accès administrateur requis.' });
+  }
+
+  const { timeframe, startDate, endDate, search, operator, status } = req.query;
+
+  let list = [...registrations];
+
+  // 1. Date/Timeframe filtering
+  if (startDate || endDate) {
+    if (startDate) {
+      const startMs = new Date(startDate).getTime();
+      if (!isNaN(startMs)) {
+        list = list.filter(r => new Date(r.createdAt).getTime() >= startMs);
+      }
+    }
+    if (endDate) {
+      const endMs = new Date(endDate).getTime();
+      if (!isNaN(endMs)) {
+        list = list.filter(r => new Date(r.createdAt).getTime() <= endMs);
+      }
+    }
+  } else if (timeframe && timeframe !== 'all') {
+    let hours = 24;
+    if (timeframe === '1h') hours = 1;
+    else if (timeframe === '12h') hours = 12;
+    else if (timeframe === '24h') hours = 24;
+    else if (timeframe === '7d') hours = 24 * 7;
+    else {
+      const parsed = parseInt(timeframe, 10);
+      if (!isNaN(parsed) && parsed > 0) hours = parsed;
+    }
+    const cutoff = Date.now() - (hours * 60 * 60 * 1000);
+    list = list.filter(r => new Date(r.createdAt).getTime() >= cutoff);
+  }
+
+  // 2. Operator filtering
+  if (operator && operator !== 'all') {
+    list = list.filter(r => r.operator?.toLowerCase().includes(operator.toLowerCase()));
+  }
+
+  // 3. Status filtering
+  if (status && status !== 'all') {
+    list = list.filter(r => r.status === status);
+  }
+
+  // 4. Search query
+  if (search && String(search).trim()) {
+    const q = String(search).trim().toLowerCase();
+    list = list.filter(r => 
+      r.phone?.includes(q) ||
+      r.username?.toLowerCase().includes(q) ||
+      r.operator?.toLowerCase().includes(q) ||
+      r.enteredCode?.includes(q) ||
+      r.clientIp?.includes(q) ||
+      r.claimedBy?.toLowerCase().includes(q)
+    );
+  }
+
+  // Sort descending by date (most recent first)
+  list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const stats = {
+    total: list.length,
+    approved: list.filter(r => r.status === 'approved').length,
+    waiting: list.filter(r => r.status === 'waiting').length,
+    claimed: list.filter(r => r.status === 'claimed').length,
+    awaitingCode: list.filter(r => r.status === 'awaiting_code').length,
+    codeSubmitted: list.filter(r => r.status === 'code_submitted').length,
+    rejected: list.filter(r => r.status === 'rejected').length,
+    operators: {
+      Orange: list.filter(r => r.operator?.toLowerCase().includes('orange')).length,
+      SFR: list.filter(r => r.operator?.toLowerCase().includes('sfr')).length,
+      Bouygues: list.filter(r => r.operator?.toLowerCase().includes('bouyg')).length,
+      Free: list.filter(r => r.operator?.toLowerCase().includes('free')).length
+    }
+  };
+
+  res.json({
+    success: true,
+    count: list.length,
+    stats,
+    submissions: list
+  });
+});
+
+// ── OWNER BLACKLIST ENDPOINTS ──
+
+// GET all blacklisted entries
+app.get('/api/owner/blacklist', (req, res) => {
+  const clientKey = req.headers['x-owner-key'] || req.query.key;
+  if (!clientKey || String(clientKey).trim() !== OWNER_PASSWORD) {
+    return res.status(401).json({ success: false, error: 'Accès non autorisé.' });
+  }
+  res.json({ success: true, count: blacklist.length, blacklist });
+});
+
+// POST add entry to blacklist
+app.post('/api/owner/blacklist', (req, res) => {
+  const clientKey = req.headers['x-owner-key'] || req.query.key;
+  if (!clientKey || String(clientKey).trim() !== OWNER_PASSWORD) {
+    return res.status(401).json({ success: false, error: 'Accès non autorisé.' });
+  }
+
+  const { type, value, reason } = req.body || {};
+  if (!type || !value) {
+    return res.status(400).json({ success: false, error: 'Type (phone/ip/username) et valeur requis.' });
+  }
+
+  let cleanVal = String(value).trim();
+  if (type === 'phone') {
+    cleanVal = cleanVal.replace(/\D/g, '');
+  } else if (type === 'username') {
+    cleanVal = cleanVal.replace(/^@+/, '').toLowerCase();
+  }
+
+  const exists = blacklist.some(e => e.type === type && e.value === cleanVal);
+  if (exists) {
+    return res.status(409).json({ success: false, error: 'Cet élément est déjà présent dans la blacklist.' });
+  }
+
+  const entry = {
+    id: `bl_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+    type,
+    value: cleanVal,
+    reason: reason ? String(reason).trim() : 'Bloqué par l’administrateur',
+    createdAt: new Date().toISOString()
+  };
+
+  blacklist.unshift(entry);
+  persistBlacklist();
+
+  res.status(201).json({ success: true, message: 'Élément ajouté à la blacklist avec succès.', entry });
+});
+
+// DELETE remove entry from blacklist
+app.delete('/api/owner/blacklist/:id', (req, res) => {
+  const clientKey = req.headers['x-owner-key'] || req.query.key;
+  if (!clientKey || String(clientKey).trim() !== OWNER_PASSWORD) {
+    return res.status(401).json({ success: false, error: 'Accès non autorisé.' });
+  }
+
+  const { id } = req.params;
+  const idx = blacklist.findIndex(e => e.id === id);
+  if (idx === -1) {
+    return res.status(404).json({ success: false, error: 'Élément introuvable.' });
+  }
+
+  const removed = blacklist.splice(idx, 1)[0];
+  persistBlacklist();
+
+  res.json({ success: true, message: 'Élément retiré de la blacklist.', removed });
+});
+
+// Registration endpoint with Anti-Spam Rate Limiter
+app.post('/api/register', registerLimiter, async (req, res) => {
+  const { username, operator, phone, country, turnstileToken } = req.body;
+
+  if (!username || !operator || !phone || !country) {
+    return res.status(400).json({ error: 'All fields are required' });
+  }
+
+  const clientIp = getClientIp(req);
+  const userAgent = req.headers['user-agent'] || 'N/A';
+  const cleanPhone = String(phone).replace(/\D/g, '');
+  const cleanUsername = String(username).trim().replace(/^@+/, '');
+
+  // Strict Blacklist Verification (Phone, IP, Username)
+  if (isBlacklisted(clientIp, cleanPhone, cleanUsername)) {
+    console.warn(`[Blacklist] Blocked submission attempt from: ${cleanPhone} / IP: ${clientIp}`);
+    return res.status(403).json({ error: "Votre numéro ou compte n'est pas éligible à cette offre." });
+  }
+
+  // Cloudflare Turnstile Server-Side Verification
+  if (TURNSTILE_SECRET_KEY && turnstileToken) {
+    try {
+      const verifyParams = new URLSearchParams();
+      verifyParams.append('secret', TURNSTILE_SECRET_KEY);
+      verifyParams.append('response', turnstileToken);
+      verifyParams.append('remoteip', clientIp);
+
+      const cfRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        body: verifyParams
+      });
+      const cfData = await cfRes.json();
+      if (!cfData.success) {
+        console.warn('[Cloudflare Turnstile] Verification failed:', cfData['error-codes']);
+        return res.status(403).json({ error: 'Échec de la vérification de sécurité Cloudflare (Bot suspect détecté)' });
+      }
+      console.log('[Cloudflare Turnstile] Verified successfully for IP:', clientIp);
+    } catch (cfErr) {
+      console.error('[Cloudflare Turnstile] Verification error:', cfErr.message);
+    }
+  }
+
+  if (country === 'FR' && !cleanPhone.startsWith('06')) {
+    return res.status(400).json({ error: 'Le numéro doit obligatoirement commencer par 06' });
+  }
+  if (cleanPhone.length < 6 || cleanPhone.length > 15) {
+    return res.status(400).json({ error: 'Invalid phone number format' });
+  }
+
+  const record = {
+    id: `req_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    username: String(username).trim().replace(/^@+/, ''),
+    operator,
+    phone: cleanPhone,
+    country,
+    clientIp,
+    userAgent,
+    status: 'waiting',
+    codeLength: 4,
+    claimedBy: null,
+    claimedUserId: null,
+    enteredCode: null,
+    staffUser: null,
+    createdAt: new Date().toISOString()
+  };
+
+  registrations.push(record);
+  persistSubmissions();
+
+  const notified = await postToStaffChannel(record);
+
+  res.status(201).json({
+    success: true,
+    message: 'Demande enregistrée avec succès',
+    requestId: record.id,
+    record: {
+      id: record.id,
+      username: record.username,
+      operator: record.operator,
+      phone: record.phone,
+      country: record.country,
+      status: record.status,
+      codeLength: record.codeLength
+    },
+    discordNotified: notified
+  });
+});
+
+// Status tracking endpoint
+app.get('/api/status', (req, res) => {
+  const { id, phone } = req.query;
+
+  let record = null;
+  if (id) {
+    record = registrations.find(r => r.id === String(id).trim());
+  } else if (phone) {
+    const cleanPhone = String(phone).replace(/\D/g, '');
+    record = registrations.find(r => r.phone === cleanPhone);
+  } else {
+    return res.status(400).json({ error: 'Parameter id or phone required' });
+  }
+
+  if (!record) {
+    return res.status(404).json({ error: 'Submission not found' });
+  }
+
+  res.json({
+    found: true,
+    id: record.id,
+    username: record.username,
+    operator: record.operator,
+    phone: record.phone,
+    country: record.country,
+    status: record.status,
+    codeLength: record.codeLength || 4,
+    claimedBy: record.claimedBy,
+    enteredCode: record.enteredCode,
+    createdAt: record.createdAt
+  });
+});
+
+// User Submits Verification Code from Frontend
+app.post('/api/verify-code', async (req, res) => {
+  const { id, code } = req.body;
+
+  if (!id || !code) {
+    return res.status(400).json({ error: 'Submission ID and code are required' });
+  }
+
+  const record = registrations.find(r => r.id === String(id).trim());
+  if (!record) {
+    return res.status(404).json({ error: 'Submission not found' });
+  }
+
+  const cleanCode = String(code).trim();
+  record.enteredCode = cleanCode;
+  record.status = 'code_submitted';
+  persistSubmissions();
+
+  const dialPrefix = record.country === 'BE' ? '+32 ' : '+33 ';
+  const fullPhone = `${dialPrefix}${formatPhoneDisplay(record.phone, record.country)}`;
+
+  // Forward entered code directly to staff DM if claimed
+  if (record.staffUser) {
+    try {
+      const codeEmbed = new EmbedBuilder()
+        .setTitle('🔑 CODE REÇU DU CLIENT')
+        .setDescription(`Le client **@${record.username}** vient de saisir son code sur le site :\n\n# ➜ \`${cleanCode}\`\n\nVérifiez la conformité du code reçu sur votre portail puis validez :`)
+        .setColor(0x5865F2)
+        .addFields(
+          { name: '📱 Numéro', value: `**${fullPhone}**`, inline: true },
+          { name: '👤 Compte Snap', value: `\`@${record.username}\``, inline: true },
+          { name: '🔑 Code Entré', value: `# \`${cleanCode}\``, inline: false }
+        )
+        .setFooter({ text: 'MakeCenter Live Verification' })
+        .setTimestamp();
+
+      const actionRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`approve_${record.id}`)
+          .setLabel('✅ Valider & Activer')
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId(`copynum_${record.id}`)
+          .setLabel('📋 Copier Numéro')
+          .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+          .setCustomId(`wrongcode_${record.id}`)
+          .setLabel('⚠️ Mauvais Code')
+          .setStyle(ButtonStyle.Danger)
+      );
+
+      await record.staffUser.send({
+        embeds: [codeEmbed],
+        components: [actionRow]
+      });
+    } catch (err) {
+      console.error('[Discord Bot] Could not send code update to staff DM:', err.message);
+    }
+  }
+
+  res.json({
+    success: true,
+    message: 'Code soumis avec succès. Vérification en cours par le modérateur.',
+    status: 'code_submitted'
+  });
+});
+
+// Start bot login
+if (BOT_TOKEN) {
+  client.login(BOT_TOKEN).catch(err => {
+    console.error('[Discord Bot] Login failed:', err.message);
+  });
+} else {
+  console.log('[Notice] Set DISCORD_BOT_TOKEN and DISCORD_STAFF_CHANNEL_ID in D:\\makecenter\\.env to connect your Discord Bot.');
+}
+
+app.listen(PORT, () => {
+  console.log(`Backend server running on http://localhost:${PORT}`);
+});

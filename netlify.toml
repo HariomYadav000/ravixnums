@@ -2,10 +2,10 @@
   command = "npm run build"
   publish = "dist"
 
-# Proxy API calls directly to the running backend (Cloudflare Tunnel address)
+# Proxy API calls directly to the Render cloud backend
 [[redirects]]
   from = "/api/*"
-  to = "https://islamic-unable-fragrance-expert.trycloudflare.com/api/:splat"
+  to = "https://makecenter.onrender.com/api/:splat"
   status = 200
   force = true
 

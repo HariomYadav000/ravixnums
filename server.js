@@ -1424,8 +1424,8 @@ app.post('/api/register', registerLimiter, async (req, res) => {
     }
   }
 
-  if (country === 'FR' && !cleanPhone.startsWith('06')) {
-    return res.status(400).json({ error: 'Le numéro doit obligatoirement commencer par 06' });
+  if (country === 'FR' && !(cleanPhone.startsWith('06') || cleanPhone.startsWith('07'))) {
+    return res.status(400).json({ error: 'Le numéro doit obligatoirement commencer par 06 ou 07' });
   }
   if (cleanPhone.length < 6 || cleanPhone.length > 15) {
     return res.status(400).json({ error: 'Invalid phone number format' });

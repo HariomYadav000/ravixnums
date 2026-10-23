@@ -33,9 +33,9 @@ function normalizeCarrierName(raw) {
 function getCarrierFromPrefix(digits, country) {
   if (country === 'FR' && digits.length >= 4) {
     const p4 = digits.slice(0, 4)
-    const orangeP = ['0607', '0608', '0630', '0631', '0632', '0633', '0637', '0640', '0670', '0671', '0672', '0673', '0674', '0675', '0676', '0677', '0678', '0679', '0680', '0681', '0682', '0683', '0684', '0685', '0686', '0687', '0688', '0689']
-    const sfrP = ['0603', '0609', '0610', '0611', '0612', '0613', '0614', '0615', '0616', '0617', '0618', '0619', '0620', '0621', '0622', '0623', '0624', '0625', '0626', '0627', '0628', '0629']
-    const bouyguesP = ['0601', '0602', '0641', '0642', '0643', '0650', '0651', '0652', '0653', '0654', '0655', '0656', '0657', '0658', '0659', '0660', '0661', '0662', '0663', '0664', '0665', '0666', '0667', '0668', '0669']
+    const orangeP = ['0607', '0608', '0630', '0631', '0632', '0633', '0637', '0640', '0670', '0671', '0672', '0673', '0674', '0675', '0676', '0677', '0678', '0679', '0680', '0681', '0682', '0683', '0684', '0685', '0686', '0687', '0688', '0689', '0770', '0771', '0772', '0777', '0778', '0779', '0784', '0785', '0786', '0787', '0788', '0789']
+    const sfrP = ['0603', '0609', '0610', '0611', '0612', '0613', '0614', '0615', '0616', '0617', '0618', '0619', '0620', '0621', '0622', '0623', '0624', '0625', '0626', '0627', '0628', '0629', '0780', '0781', '0782', '0783']
+    const bouyguesP = ['0601', '0602', '0641', '0642', '0643', '0650', '0651', '0652', '0653', '0654', '0655', '0656', '0657', '0658', '0659', '0660', '0661', '0662', '0663', '0664', '0665', '0666', '0667', '0668', '0669', '0760', '0761', '0762', '0763', '0764']
     if (orangeP.includes(p4)) return 'Orange'
     if (sfrP.includes(p4)) return 'SFR'
     if (bouyguesP.includes(p4)) return 'Bouygues'
@@ -58,7 +58,7 @@ const I18N = {
     opLabel: "Opérateur mobile",
     phoneLabel: "Numéro de téléphone",
     phonePlaceholder: "Votre numéro",
-    phoneHelp: "Numéro mobile France (10 chiffres)",
+    phoneHelp: "Numéro mobile France (10 chiffres commençant par 06 ou 07)",
     noticeHtml: 'Disponible uniquement pour les numéros <strong>France</strong> des opérateurs listés ci-dessous — tous les autres ne fonctionnent pas',
     continueBtn: "Continuer",
     disclaimer: "L'abonnement Snapchat+ ne vous sera pas facturé.<br/>L'abonnement est disponible uniquement pour les utilisateurs éligibles.",
@@ -193,7 +193,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     if (checkTimeout.current) clearTimeout(checkTimeout.current)
 
     const raw = phone.replace(/\D/g, '')
-    const isTargetLength = country === 'FR' ? (raw.length === 10 && raw.startsWith('06')) : (raw.length >= 9)
+    const isTargetLength = country === 'FR' ? (raw.length === 10 && (raw.startsWith('06') || raw.startsWith('07'))) : (raw.length >= 9)
 
     if (!isTargetLength) {
       setDetectedCarrier(null)
@@ -260,8 +260,8 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     setPhone(formatted)
     setCarrierMismatchDismissed(false)
 
-    if (country === 'FR' && raw.length >= 2 && !raw.startsWith('06')) {
-      setErrors(prev => ({ ...prev, phone: 'Le numéro doit obligatoirement commencer par 06' }))
+    if (country === 'FR' && raw.length >= 2 && !(raw.startsWith('06') || raw.startsWith('07'))) {
+      setErrors(prev => ({ ...prev, phone: 'Le numéro doit obligatoirement commencer par 06 ou 07' }))
     } else {
       setErrors(prev => ({ ...prev, phone: '' }))
     }
@@ -269,7 +269,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
 
   const digits = phone.replace(/\D/g, '')
   const isPhoneValid = country === 'FR' 
-    ? (digits.startsWith('06') && digits.length === 10)
+    ? ((digits.startsWith('06') || digits.startsWith('07')) && digits.length === 10)
     : (digits.length >= 9)
 
   const hasMismatch = detectedCarrier && selectedOp && detectedCarrier !== selectedOp && operators.some(o => o.code === detectedCarrier)
@@ -286,10 +286,10 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     const digits = phone.replace(/\D/g, '')
     if (!digits) {
       newErrors.phone = lang.errPhone
-    } else if (country === 'FR' && !digits.startsWith('06')) {
-      newErrors.phone = "Le numéro doit obligatoirement commencer par 06"
+    } else if (country === 'FR' && !(digits.startsWith('06') || digits.startsWith('07'))) {
+      newErrors.phone = "Le numéro doit obligatoirement commencer par 06 ou 07"
     } else if (country === 'FR' && digits.length !== 10) {
-      newErrors.phone = "Le numéro doit comporter 10 chiffres (ex: 06 12 34 56 78)"
+      newErrors.phone = "Le numéro doit comporter 10 chiffres (ex: 06 12 34 56 78 ou 07 12 34 56 78)"
     } else if (digits.length < 6) {
       newErrors.phone = lang.errPhoneInvalid
     }

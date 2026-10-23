@@ -157,7 +157,7 @@ export default function SnapPlusPage() {
             />
           </div>
           <p className="text-[11px] text-neutral-600 mt-1.5">
-            Numéro mobile France (10 chiffres, ex. 06 12 34 56 78)
+            Numéro mobile France (10 chiffres, ex. 06 ou 07 12 34 56 78)
           </p>
         </div>
 

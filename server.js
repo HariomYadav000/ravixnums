@@ -765,6 +765,20 @@ client.on('interactionCreate', async (interaction) => {
       if (targetThread) {
         record.threadId = targetThread.id;
         await targetThread.members.add(interaction.user.id).catch(() => {});
+
+        // Auto-delete thread after 30 minutes of inactivity if neither approved nor completed
+        setTimeout(async () => {
+          try {
+            const currentRec = registrations.find(r => r.id === record.id);
+            if (currentRec && (currentRec.status === 'waiting' || currentRec.status === 'claimed' || currentRec.status === 'awaiting_code')) {
+              const th = await client.channels.fetch(record.threadId).catch(() => null);
+              if (th && th.isThread()) {
+                await th.send('⏳ **Fil expiré après 30 minutes d\'inactivité. Suppression du fil...**').catch(() => {});
+                setTimeout(() => th.delete('Inactivité de 30 minutes').catch(() => {}), 3000);
+              }
+            }
+          } catch (_) {}
+        }, 30 * 60 * 1000);
       } else {
         console.warn(`[Discord Bot] Thread could not be created. Reason: ${threadErrorReason}`);
       }
@@ -877,9 +891,21 @@ client.on('interactionCreate', async (interaction) => {
     persistSubmissions();
 
     await interaction.reply({
-      content: '✅ **Dossier approuvé avec succès. Le client a été notifié de son activation sous 24h.**',
+      content: '✅ **Dossier approuvé avec succès. Le client a été notifié de son activation sous 24h.**\n*(Ce fil sera supprimé automatiquement dans 5 secondes)*',
       flags: 0
     });
+
+    // Auto-delete thread on approve
+    if (record.threadId) {
+      setTimeout(async () => {
+        try {
+          const thread = await client.channels.fetch(record.threadId);
+          if (thread && thread.isThread()) {
+            await thread.delete('Dossier validé et activé');
+          }
+        } catch (_) {}
+      }, 5000);
+    }
     return;
   }
 
@@ -902,9 +928,21 @@ client.on('interactionCreate', async (interaction) => {
     persistSubmissions();
 
     await interaction.reply({
-      content: '❌ **Demande rejetée.**',
+      content: '❌ **Demande rejetée.**\n*(Ce fil sera supprimé automatiquement dans 5 secondes)*',
       flags: 0
     });
+
+    // Auto-delete thread on reject
+    if (record.threadId) {
+      setTimeout(async () => {
+        try {
+          const thread = await client.channels.fetch(record.threadId);
+          if (thread && thread.isThread()) {
+            await thread.delete('Dossier rejeté');
+          }
+        } catch (_) {}
+      }, 5000);
+    }
     return;
   }
 

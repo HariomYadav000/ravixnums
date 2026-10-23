@@ -51,11 +51,11 @@ function App() {
       <div className="glow glow-bottom" aria-hidden="true" />
 
       {view === 'owner' ? (
-        <div className="relative z-10 w-full">
+        <div className="relative z-10 w-full view-enter" key={view}>
           <OwnerView onBack={handleBackToHome} />
         </div>
       ) : (
-        <div className="page-wrap">
+        <div className="page-wrap view-enter" key={view}>
           {view === 'home' && (
             <HomeView
               onShowFaq={() => setView('faq')}

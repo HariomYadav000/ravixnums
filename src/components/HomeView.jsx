@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import ProofTicker from './ProofTicker'
+import { OperatorIcon } from './OperatorIcons'
 
 const OPERATORS_BY_COUNTRY = {
   FR: [
@@ -128,6 +129,24 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     const formatted = raw.match(/.{1,2}/g)?.join(' ') || ''
     setPhone(formatted)
     
+    // Auto-detect operator on typing if not already locked
+    if (country === 'FR' && raw.length >= 4) {
+      const prefix = raw.slice(0, 4)
+      const orangePrefixes = ['0607', '0608', '0630', '0631', '0632', '0633', '0637', '0640', '0670', '0671', '0672', '0673', '0674', '0675', '0676', '0677', '0678', '0679', '0680', '0681', '0682', '0683', '0684', '0685', '0686', '0687', '0688', '0689']
+      const sfrPrefixes = ['0603', '0609', '0610', '0611', '0612', '0613', '0614', '0615', '0616', '0617', '0618', '0619', '0620', '0621', '0622', '0623', '0624', '0625', '0626', '0627', '0628', '0629']
+      const bouyguesPrefixes = ['0601', '0602', '0641', '0642', '0643', '0650', '0651', '0652', '0653', '0654', '0655', '0656', '0657', '0658', '0659', '0660', '0661', '0662', '0663', '0664', '0665', '0666', '0667', '0668', '0669']
+
+      if (!selectedOp) {
+        if (orangePrefixes.includes(prefix)) {
+          setSelectedOp('Orange')
+        } else if (sfrPrefixes.includes(prefix)) {
+          setSelectedOp('SFR')
+        } else if (bouyguesPrefixes.includes(prefix)) {
+          setSelectedOp('Bouygues')
+        }
+      }
+    }
+
     if (country === 'FR' && raw.length >= 2 && !raw.startsWith('06')) {
       setErrors(prev => ({ ...prev, phone: 'Le numéro doit obligatoirement commencer par 06' }))
     } else {
@@ -295,10 +314,11 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                 <button
                   key={op.code}
                   type="button"
-                  className={`op-btn ${selectedOp === op.code ? 'selected' : ''}`}
+                  className={`op-btn flex items-center justify-center gap-2 ${selectedOp === op.code ? 'selected' : ''}`}
                   onClick={() => { setSelectedOp(op.code); setErrors(prev => ({ ...prev, operator: '' })) }}
                 >
-                  {op.name}{selectedOp === op.code ? ' ✓' : ''}
+                  <OperatorIcon code={op.code} className="w-4 h-4 shrink-0 rounded" />
+                  <span>{op.name}{selectedOp === op.code ? ' ✓' : ''}</span>
                 </button>
               ))}
             </div>

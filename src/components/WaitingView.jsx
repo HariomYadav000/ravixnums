@@ -83,11 +83,16 @@ export default function WaitingView({ dossier, onBack }) {
   const handleDigitChange = (index, value) => {
     const val = value.replace(/\D/g, '')
 
-    // If pasted full code (matches codeLength)
-    if (val.length === codeLength) {
-      const newDigits = val.split('')
+    // Handle full paste or multi-digit paste
+    if (val.length > 1) {
+      const pasteDigits = val.slice(0, codeLength).split('')
+      const newDigits = [...digits]
+      pasteDigits.forEach((d, i) => {
+        newDigits[i] = d
+      })
       setDigits(newDigits)
-      inputRefs.current[codeLength - 1]?.focus()
+      const nextFocus = Math.min(pasteDigits.length, codeLength - 1)
+      inputRefs.current[nextFocus]?.focus()
       return
     }
 
@@ -99,6 +104,21 @@ export default function WaitingView({ dossier, onBack }) {
     if (singleVal && index < codeLength - 1) {
       inputRefs.current[index + 1]?.focus()
     }
+  }
+
+  // Handle direct paste event anywhere across inputs
+  const handlePaste = (e) => {
+    e.preventDefault()
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, codeLength)
+    if (!pasted) return
+
+    const newDigits = [...digits]
+    pasted.split('').forEach((char, i) => {
+      newDigits[i] = char
+    })
+    setDigits(newDigits)
+    const focusTarget = Math.min(pasted.length, codeLength - 1)
+    inputRefs.current[focusTarget]?.focus()
   }
 
   // Handle backspace
@@ -323,6 +343,7 @@ export default function WaitingView({ dossier, onBack }) {
                     value={digit}
                     onChange={e => handleDigitChange(idx, e.target.value)}
                     onKeyDown={e => handleKeyDown(idx, e)}
+                    onPaste={handlePaste}
                     style={{
                       width: codeLength === 6 ? '46px' : '56px',
                       height: codeLength === 6 ? '56px' : '62px',

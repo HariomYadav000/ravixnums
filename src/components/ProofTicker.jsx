@@ -1,29 +1,31 @@
 import { useState, useEffect } from 'react'
 
 const PROOFS_FR = [
-  { user: '@lucas_75k', city: 'Paris', op: 'Orange 5G', time: 'il y a 6s' },
-  { user: '@emma.off', city: 'Lyon', op: 'SFR 5G', time: 'il y a 14s' },
-  { user: '@enzo_93i', city: 'Marseille', op: 'Bouygues', time: 'il y a 22s' },
-  { user: '@chloe_vibe', city: 'Toulouse', op: 'Orange 5G', time: 'il y a 29s' },
-  { user: '@max.dpr', city: 'Nice', op: 'SFR', time: 'il y a 37s' },
-  { user: '@sarah.k_off', city: 'Bordeaux', op: 'Bouygues 5G', time: 'il y a 44s' },
-  { user: '@thomas_59', city: 'Lille', op: 'Orange', time: 'il y a 51s' },
-  { user: '@manon.bln', city: 'Strasbourg', op: 'SFR 5G', time: 'il y a 58s' },
-  { user: '@hugo.44n', city: 'Nantes', op: 'Bouygues', time: 'il y a 1m' },
-  { user: '@lea_mtp', city: 'Montpellier', op: 'Orange 5G', time: 'il y a 1m' },
-  { user: '@rayan_94', city: 'Paris', op: 'SFR 5G', time: 'il y a 1m' },
-  { user: '@camille_bx', city: 'Rennes', op: 'Orange', time: 'il y a 1m' },
+  { user: '@ilyas.prv', city: 'Paris', op: 'Orange 5G', time: 'il y a 5s' },
+  { user: '@nessa_bby', city: 'Lyon', op: 'SFR 5G', time: 'il y a 12s' },
+  { user: '@khalil_93i', city: 'Marseille', op: 'Bouygues', time: 'il y a 19s' },
+  { user: '@lina.vvs', city: 'Toulouse', op: 'Orange 5G', time: 'il y a 26s' },
+  { user: '@yanis_qtf', city: 'Nice', op: 'SFR', time: 'il y a 33s' },
+  { user: '@melina.off', city: 'Bordeaux', op: 'Bouygues 5G', time: 'il y a 41s' },
+  { user: '@rayane_750', city: 'Lille', op: 'Orange 5G', time: 'il y a 48s' },
+  { user: '@ines.bbyy', city: 'Strasbourg', op: 'SFR 5G', time: 'il y a 54s' },
+  { user: '@mehdi_dz', city: 'Nantes', op: 'Bouygues', time: 'il y a 1m' },
+  { user: '@chloe_vvs', city: 'Montpellier', op: 'Orange 5G', time: 'il y a 1m' },
+  { user: '@samir_69k', city: 'Paris', op: 'SFR 5G', time: 'il y a 1m' },
+  { user: '@kayla.prv', city: 'Rennes', op: 'Orange', time: 'il y a 1m' },
+  { user: '@nabil_skr', city: 'Toulon', op: 'Bouygues 5G', time: 'il y a 2m' },
+  { user: '@safia.off', city: 'Grenoble', op: 'Orange 5G', time: 'il y a 2m' },
 ]
 
 const PROOFS_BE = [
-  { user: '@arthur_bxl', city: 'Bruxelles', op: 'Proximus 5G', time: 'il y a 9s' },
-  { user: '@sophie.lg', city: 'Liège', op: 'BASE', time: 'il y a 18s' },
-  { user: '@noah_be', city: 'Charleroi', op: 'Orange BE', time: 'il y a 25s' },
-  { user: '@camille_nm', city: 'Namur', op: 'Telenet', time: 'il y a 33s' },
-  { user: '@louis.mons', city: 'Mons', op: 'Proximus 5G', time: 'il y a 42s' },
-  { user: '@elena_gnt', city: 'Gand', op: 'BASE', time: 'il y a 50s' },
-  { user: '@jules_anv', city: 'Anvers', op: 'Orange BE', time: 'il y a 57s' },
-  { user: '@zoe.bxl', city: 'Bruges', op: 'Telenet', time: 'il y a 1m' },
+  { user: '@arthur.bxl', city: 'Bruxelles', op: 'Proximus 5G', time: 'il y a 8s' },
+  { user: '@ines_1000', city: 'Liège', op: 'BASE', time: 'il y a 16s' },
+  { user: '@noah_bxl', city: 'Charleroi', op: 'Orange BE', time: 'il y a 24s' },
+  { user: '@lina_lg', city: 'Namur', op: 'Telenet', time: 'il y a 31s' },
+  { user: '@louis.prv', city: 'Mons', op: 'Proximus 5G', time: 'il y a 39s' },
+  { user: '@maya_bxl', city: 'Gand', op: 'BASE', time: 'il y a 47s' },
+  { user: '@jules_6000', city: 'Anvers', op: 'Orange BE', time: 'il y a 55s' },
+  { user: '@zoe.vvs', city: 'Bruges', op: 'Telenet', time: 'il y a 1m' },
 ]
 
 export default function ProofTicker({ country, onTick }) {

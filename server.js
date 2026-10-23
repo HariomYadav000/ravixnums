@@ -26,6 +26,7 @@ import {
   initTempRoleEngine
 } from './tempRoleManager.js';
 import { setupBotPresence, statusSlashCommand, handleStatusCommand } from './presence.js';
+import { initDatabase, saveSubmission, getSubmissionByPhone, isBlacklisted } from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,6 +43,10 @@ const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '
 const OWNER_CHANNEL_ID = process.env.DISCORD_OWNER_CHANNEL_ID?.trim() || '';
 const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || 'owner2026';
 const TURNSTILE_SECRET_KEY = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim() || '';
+const MONGO_URI = process.env.MONGO_URI?.trim() || '';
+
+// Initialize persistent database layer with automatic local fallback
+initDatabase(MONGO_URI, DATA_FILE);
 
 // ── HARDENED SECURITY MATRIX ──
 app.set('trust proxy', 1);

@@ -731,21 +731,23 @@ client.on('interactionCreate', async (interaction) => {
 
     try {
       let targetThread = null;
+      let threadErrorReason = '';
 
-      // 1. Preferred method: start thread directly on the posted staff message
-      if (interaction.message && typeof interaction.message.startThread === 'function') {
-        try {
+      // 1. Try starting a thread on the channel message
+      try {
+        if (interaction.message && typeof interaction.message.startThread === 'function') {
           targetThread = await interaction.message.startThread({
             name: `📁 ${record.operator} - @${record.username}`.substring(0, 100),
             autoArchiveDuration: 1440,
             reason: `Dossier réclamé par ${interaction.user.tag}`
           });
-        } catch (msgThreadErr) {
-          console.warn('[Discord Bot] message.startThread failed, trying channel.threads.create:', msgThreadErr.message);
         }
+      } catch (err1) {
+        threadErrorReason = err1.message;
+        console.error('[Discord Bot] message.startThread error:', err1);
       }
 
-      // 2. Secondary method: create a public thread in the channel
+      // 2. Fallback to channel thread creation
       if (!targetThread && interaction.channel && interaction.channel.threads) {
         try {
           targetThread = await interaction.channel.threads.create({
@@ -754,14 +756,17 @@ client.on('interactionCreate', async (interaction) => {
             type: ChannelType.PublicThread,
             reason: `Dossier réclamé par ${interaction.user.tag}`
           });
-        } catch (chanThreadErr) {
-          console.warn('[Discord Bot] channel.threads.create failed:', chanThreadErr.message);
+        } catch (err2) {
+          threadErrorReason = err2.message;
+          console.error('[Discord Bot] channel.threads.create error:', err2);
         }
       }
 
       if (targetThread) {
         record.threadId = targetThread.id;
         await targetThread.members.add(interaction.user.id).catch(() => {});
+      } else {
+        console.warn(`[Discord Bot] Thread could not be created. Reason: ${threadErrorReason}`);
       }
 
       const dmEmbed = new EmbedBuilder()
@@ -825,7 +830,7 @@ client.on('interactionCreate', async (interaction) => {
         record.dmMessage = targetMessage;
 
         await interaction.followUp({
-          content: `✅ **Numéro claim avec succès :**\n# \`${record.phone}\`\n(Dossier complet ouvert en message privé)`,
+          content: `⚠️ Le fil n'a pas pu être créé (\`${threadErrorReason || 'erreur inconnue'}\`). Dossier envoyé en MP par secours.`,
           flags: MessageFlags.Ephemeral
         });
       }

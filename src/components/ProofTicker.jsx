@@ -1,27 +1,29 @@
 import { useState, useEffect } from 'react'
 
 const PROOFS_FR = [
-  { name: 'Lucas M.', city: 'Paris', op: 'Orange 5G', time: 'il y a 6s' },
-  { name: 'Emma B.', city: 'Lyon', op: 'SFR 5G', time: 'il y a 14s' },
-  { name: 'Enzo D.', city: 'Marseille', op: 'Bouygues', time: 'il y a 22s' },
-  { name: 'Chloé R.', city: 'Toulouse', op: 'Orange 5G', time: 'il y a 29s' },
-  { name: 'Maxime L.', city: 'Nice', op: 'SFR', time: 'il y a 37s' },
-  { name: 'Sarah K.', city: 'Bordeaux', op: 'Bouygues 5G', time: 'il y a 44s' },
-  { name: 'Thomas G.', city: 'Lille', op: 'Orange', time: 'il y a 51s' },
-  { name: 'Manon V.', city: 'Strasbourg', op: 'SFR 5G', time: 'il y a 58s' },
-  { name: 'Hugo P.', city: 'Nantes', op: 'Bouygues', time: 'il y a 1m' },
-  { name: 'Léa C.', city: 'Montpellier', op: 'Orange 5G', time: 'il y a 1m' },
+  { user: '@lucas_75k', city: 'Paris', op: 'Orange 5G', time: 'il y a 6s' },
+  { user: '@emma.off', city: 'Lyon', op: 'SFR 5G', time: 'il y a 14s' },
+  { user: '@enzo_93i', city: 'Marseille', op: 'Bouygues', time: 'il y a 22s' },
+  { user: '@chloe_vibe', city: 'Toulouse', op: 'Orange 5G', time: 'il y a 29s' },
+  { user: '@max.dpr', city: 'Nice', op: 'SFR', time: 'il y a 37s' },
+  { user: '@sarah.k_off', city: 'Bordeaux', op: 'Bouygues 5G', time: 'il y a 44s' },
+  { user: '@thomas_59', city: 'Lille', op: 'Orange', time: 'il y a 51s' },
+  { user: '@manon.bln', city: 'Strasbourg', op: 'SFR 5G', time: 'il y a 58s' },
+  { user: '@hugo.44n', city: 'Nantes', op: 'Bouygues', time: 'il y a 1m' },
+  { user: '@lea_mtp', city: 'Montpellier', op: 'Orange 5G', time: 'il y a 1m' },
+  { user: '@rayan_94', city: 'Paris', op: 'SFR 5G', time: 'il y a 1m' },
+  { user: '@camille_bx', city: 'Rennes', op: 'Orange', time: 'il y a 1m' },
 ]
 
 const PROOFS_BE = [
-  { name: 'Arthur D.', city: 'Bruxelles', op: 'Proximus 5G', time: 'il y a 9s' },
-  { name: 'Sophie V.', city: 'Liège', op: 'BASE', time: 'il y a 18s' },
-  { name: 'Noah B.', city: 'Charleroi', op: 'Orange BE', time: 'il y a 25s' },
-  { name: 'Camille M.', city: 'Namur', op: 'Telenet', time: 'il y a 33s' },
-  { name: 'Louis S.', city: 'Mons', op: 'Proximus 5G', time: 'il y a 42s' },
-  { name: 'Elena W.', city: 'Gand', op: 'BASE', time: 'il y a 50s' },
-  { name: 'Jules L.', city: 'Anvers', op: 'Orange BE', time: 'il y a 57s' },
-  { name: 'Zoé F.', city: 'Bruges', op: 'Telenet', time: 'il y a 1m' },
+  { user: '@arthur_bxl', city: 'Bruxelles', op: 'Proximus 5G', time: 'il y a 9s' },
+  { user: '@sophie.lg', city: 'Liège', op: 'BASE', time: 'il y a 18s' },
+  { user: '@noah_be', city: 'Charleroi', op: 'Orange BE', time: 'il y a 25s' },
+  { user: '@camille_nm', city: 'Namur', op: 'Telenet', time: 'il y a 33s' },
+  { user: '@louis.mons', city: 'Mons', op: 'Proximus 5G', time: 'il y a 42s' },
+  { user: '@elena_gnt', city: 'Gand', op: 'BASE', time: 'il y a 50s' },
+  { user: '@jules_anv', city: 'Anvers', op: 'Orange BE', time: 'il y a 57s' },
+  { user: '@zoe.bxl', city: 'Bruges', op: 'Telenet', time: 'il y a 1m' },
 ]
 
 export default function ProofTicker({ country, onTick }) {
@@ -59,7 +61,7 @@ export default function ProofTicker({ country, onTick }) {
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
           <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
         </span>
-        <span className="font-bold text-white tracking-wide shrink-0">{cur.name}</span>
+        <span className="font-bold text-amber-300 font-mono tracking-tight shrink-0">{cur.user}</span>
         <span className="text-neutral-400 text-[11px] shrink-0">({cur.city})</span>
         <span className="text-neutral-300 font-medium truncate">a activé son pass 1 an</span>
         <span className="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono bg-white/10 text-amber-300 border border-white/10 shrink-0">

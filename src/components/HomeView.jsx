@@ -501,7 +501,6 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                 </span>
               ) : null}
             </div>
-            <p className="help">{lang.phoneHelp}</p>
             {errors.phone && <p className="field-error">{errors.phone}</p>}
 
             {/* Carrier Status & Mismatch Alerts */}

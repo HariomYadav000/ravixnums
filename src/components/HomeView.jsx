@@ -234,7 +234,36 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     setSelectedOp(null)
     setDetectedCarrier(null)
     setCarrierMismatchDismissed(false)
+    document.documentElement.removeAttribute('data-theme')
   }, [country])
+
+  // Full-site adaptive color theme synchronization (Orange, SFR, Bouygues, etc.)
+  useEffect(() => {
+    if (!selectedOp) {
+      document.documentElement.removeAttribute('data-theme')
+      return
+    }
+    const op = selectedOp.toLowerCase()
+    if (op.includes('orange')) {
+      document.documentElement.setAttribute('data-theme', 'orange')
+    } else if (op.includes('sfr')) {
+      document.documentElement.setAttribute('data-theme', 'sfr')
+    } else if (op.includes('bouyg')) {
+      document.documentElement.setAttribute('data-theme', 'bouygues')
+    } else if (op.includes('base')) {
+      document.documentElement.setAttribute('data-theme', 'base')
+    } else if (op.includes('proximus')) {
+      document.documentElement.setAttribute('data-theme', 'proximus')
+    } else if (op.includes('telenet')) {
+      document.documentElement.setAttribute('data-theme', 'telenet')
+    } else {
+      document.documentElement.removeAttribute('data-theme')
+    }
+
+    return () => {
+      document.documentElement.removeAttribute('data-theme')
+    }
+  }, [selectedOp])
 
   const bumpCount = useCallback((increment = 1) => {
     setLiveCount(c => c + increment)

@@ -729,21 +729,30 @@ client.on('interactionCreate', async (interaction) => {
     });
 
     try {
-      // 1. Create a dedicated private thread on the operator message
+      // 1. Create a dedicated thread in the channel or directly on the message
       let targetThread = null;
-      if (interaction.message && interaction.message.startThread) {
-        try {
+      try {
+        const channel = interaction.channel;
+        if (channel && channel.threads) {
+          targetThread = await channel.threads.create({
+            name: `📁 ${record.operator} - @${record.username}`,
+            autoArchiveDuration: 1440,
+            reason: `Dossier réclamé par ${interaction.user.tag}`
+          });
+        } else if (interaction.message && interaction.message.startThread) {
           targetThread = await interaction.message.startThread({
             name: `📁 ${record.operator} - @${record.username}`,
             autoArchiveDuration: 1440,
             reason: `Dossier réclamé par ${interaction.user.tag}`
           });
-          record.threadId = targetThread.id;
-          // Add the claiming staff member to the thread
-          await targetThread.members.add(interaction.user.id).catch(() => {});
-        } catch (threadErr) {
-          console.warn('[Discord Bot] Could not create thread on message, falling back:', threadErr.message);
         }
+
+        if (targetThread) {
+          record.threadId = targetThread.id;
+          await targetThread.members.add(interaction.user.id).catch(() => {});
+        }
+      } catch (threadErr) {
+        console.error('[Discord Bot] Thread creation failed:', threadErr.message);
       }
 
       const dmEmbed = new EmbedBuilder()

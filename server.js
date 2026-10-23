@@ -729,6 +729,23 @@ client.on('interactionCreate', async (interaction) => {
     });
 
     try {
+      // 1. Create a dedicated private thread on the operator message
+      let targetThread = null;
+      if (interaction.message && interaction.message.startThread) {
+        try {
+          targetThread = await interaction.message.startThread({
+            name: `📁 ${record.operator} - @${record.username}`,
+            autoArchiveDuration: 1440,
+            reason: `Dossier réclamé par ${interaction.user.tag}`
+          });
+          record.threadId = targetThread.id;
+          // Add the claiming staff member to the thread
+          await targetThread.members.add(interaction.user.id).catch(() => {});
+        } catch (threadErr) {
+          console.warn('[Discord Bot] Could not create thread on message, falling back:', threadErr.message);
+        }
+      }
+
       const dmEmbed = new EmbedBuilder()
         .setTitle('📁 FICHE DE VÉRIFICATION')
         .setDescription(`Nouveau numéro attribué pour **@${record.username}**.\nEnvoyez le code SMS à la cible, puis cliquez sur l'option ci-dessous :`)
@@ -767,20 +784,37 @@ client.on('interactionCreate', async (interaction) => {
           .setStyle(ButtonStyle.Secondary)
       );
 
-      const dmMsg = await interaction.user.send({
-        embeds: [dmEmbed],
-        components: [dmRow]
-      });
-      record.dmMessage = dmMsg;
+      // Post inside the thread if created, otherwise fallback to DM
+      let targetMessage;
+      if (targetThread) {
+        targetMessage = await targetThread.send({
+          content: `<@${interaction.user.id}> Voici le dossier client :`,
+          embeds: [dmEmbed],
+          components: [dmRow]
+        });
+        record.threadMessage = targetMessage;
+        record.dmMessage = targetMessage;
 
-      await interaction.followUp({
-        content: `✅ **Numéro claim avec succès :**\n# \`${record.phone}\`\n(Dossier complet ouvert en message privé)`,
-        flags: MessageFlags.Ephemeral
-      });
+        await interaction.followUp({
+          content: `✅ **Numéro claim avec succès :**\n# \`${record.phone}\`\n(Dossier ouvert dans le fil : <#${targetThread.id}>)`,
+          flags: MessageFlags.Ephemeral
+        });
+      } else {
+        targetMessage = await interaction.user.send({
+          embeds: [dmEmbed],
+          components: [dmRow]
+        });
+        record.dmMessage = targetMessage;
+
+        await interaction.followUp({
+          content: `✅ **Numéro claim avec succès :**\n# \`${record.phone}\`\n(Dossier complet ouvert en message privé)`,
+          flags: MessageFlags.Ephemeral
+        });
+      }
     } catch (dmErr) {
-      console.error('[Discord Bot] Could not send DM to staff:', dmErr.message);
+      console.error('[Discord Bot] Error creating thread/DM:', dmErr.message);
       await interaction.followUp({
-        content: `⚠️ Impossible de vous envoyer les informations en MP. Veuillez vérifier que vos messages privés sont ouverts pour les membres du serveur !`,
+        content: `⚠️ Erreur lors de l'ouverture du dossier : ${dmErr.message}`,
         flags: MessageFlags.Ephemeral
       });
     }
@@ -1333,43 +1367,61 @@ app.post('/api/verify-code', async (req, res) => {
   const dialPrefix = record.country === 'BE' ? '+32 ' : '+33 ';
   const fullPhone = `${dialPrefix}${formatPhoneDisplay(record.phone, record.country)}`;
 
-  // Forward entered code directly to staff DM if claimed
-  if (record.staffUser) {
-    try {
-      const codeEmbed = new EmbedBuilder()
-        .setTitle('🔑 CODE REÇU DU CLIENT')
-        .setDescription(`Le client **@${record.username}** vient de saisir son code sur le site :\n\n# ➜ \`${cleanCode}\`\n\nVérifiez la conformité du code reçu sur votre portail puis validez :`)
-        .setColor(0x5865F2)
-        .addFields(
-          { name: '📱 Numéro', value: `**${fullPhone}**`, inline: true },
-          { name: '👤 Compte Snap', value: `\`@${record.username}\``, inline: true },
-          { name: '🔑 Code Entré', value: `# \`${cleanCode}\``, inline: false }
-        )
-        .setFooter({ text: 'MakeCenter Live Verification' })
-        .setTimestamp();
+  // Forward entered code directly to thread or staff DM
+  try {
+    const codeEmbed = new EmbedBuilder()
+      .setTitle('🔑 CODE REÇU DU CLIENT')
+      .setDescription(`Le client **@${record.username}** vient de saisir son code sur le site :\n\n# ➜ \`${cleanCode}\`\n\nVérifiez la conformité du code reçu sur votre portail puis validez :`)
+      .setColor(0x5865F2)
+      .addFields(
+        { name: '📱 Numéro', value: `**${fullPhone}**`, inline: true },
+        { name: '👤 Compte Snap', value: `\`@${record.username}\``, inline: true },
+        { name: '🔑 Code Entré', value: `# \`${cleanCode}\``, inline: false }
+      )
+      .setFooter({ text: 'MakeCenter Live Verification' })
+      .setTimestamp();
 
-      const actionRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId(`approve_${record.id}`)
-          .setLabel('✅ Valider & Activer')
-          .setStyle(ButtonStyle.Success),
-        new ButtonBuilder()
-          .setCustomId(`copynum_${record.id}`)
-          .setLabel('📋 Copier Numéro')
-          .setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder()
-          .setCustomId(`wrongcode_${record.id}`)
-          .setLabel('⚠️ Mauvais Code')
-          .setStyle(ButtonStyle.Danger)
-      );
+    const actionRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`approve_${record.id}`)
+        .setLabel('✅ Valider & Activer')
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId(`copynum_${record.id}`)
+        .setLabel('📋 Copier Numéro')
+        .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId(`wrongcode_${record.id}`)
+        .setLabel('⚠️ Mauvais Code')
+        .setStyle(ButtonStyle.Danger)
+    );
 
+    let sent = false;
+    if (record.threadId) {
+      try {
+        const thread = await client.channels.fetch(record.threadId);
+        if (thread) {
+          const mention = record.claimedUserId ? `<@${record.claimedUserId}> ` : '';
+          await thread.send({
+            content: `${mention}🔔 **Nouveau code reçu :**`,
+            embeds: [codeEmbed],
+            components: [actionRow]
+          });
+          sent = true;
+        }
+      } catch (threadErr) {
+        console.warn('[Discord Bot] Could not post to thread, falling back to DM:', threadErr.message);
+      }
+    }
+
+    if (!sent && record.staffUser) {
       await record.staffUser.send({
         embeds: [codeEmbed],
         components: [actionRow]
       });
-    } catch (err) {
-      console.error('[Discord Bot] Could not send code update to staff DM:', err.message);
     }
+  } catch (err) {
+    console.error('[Discord Bot] Could not deliver code update:', err.message);
   }
 
   res.json({

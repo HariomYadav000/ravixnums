@@ -41,6 +41,7 @@ const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '';
 const ORANGE_CHANNEL_ID = process.env.DISCORD_ORANGE_CHANNEL_ID?.trim() || '';
 const SFR_CHANNEL_ID = process.env.DISCORD_SFR_CHANNEL_ID?.trim() || '';
 const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '';
+const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() || '1563237263243087872';
 const OWNER_CHANNEL_ID = process.env.DISCORD_OWNER_CHANNEL_ID?.trim() || '';
 const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || 'owner2026';
 const TURNSTILE_SECRET_KEY = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim() || '';
@@ -96,6 +97,64 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// Helper to archive and mirror full thread logs to the audit channel
+async function archiveThreadToAuditLog(thread, record, reason) {
+  if (!AUDIT_LOG_CHANNEL_ID || !thread) return;
+  try {
+    const auditChannel = await client.channels.fetch(AUDIT_LOG_CHANNEL_ID).catch(() => null);
+    if (!auditChannel) return;
+
+    // Fetch up to 100 recent messages from the thread
+    const fetchedMsgs = await thread.messages.fetch({ limit: 100 }).catch(() => null);
+    const orderedMsgs = fetchedMsgs ? Array.from(fetchedMsgs.values()).reverse() : [];
+
+    let transcript = `=== ARCHIVE FIL : ${thread.name} ===\n`;
+    transcript += `Date : ${new Date().toISOString()}\n`;
+    transcript += `Raison de clôture : ${reason}\n`;
+    transcript += `ID Dossier : ${record.id}\n`;
+    transcript += `Client : @${record.username}\n`;
+    transcript += `Numéro : ${record.phone} (${record.operator})\n`;
+    transcript += `Modérateur : ${record.claimedBy || 'Non assigné'}\n`;
+    transcript += `Code saisi : ${record.enteredCode || 'Aucun'}\n`;
+    transcript += `==========================================\n\n`;
+
+    for (const msg of orderedMsgs) {
+      const time = new Date(msg.createdTimestamp).toLocaleTimeString('fr-FR');
+      transcript += `[${time}] ${msg.author.tag}: ${msg.content || ''}\n`;
+      if (msg.embeds && msg.embeds.length > 0) {
+        msg.embeds.forEach(e => {
+          transcript += `  [EMBED] ${e.title || ''} - ${e.description || ''}\n`;
+        });
+      }
+    }
+
+    const buffer = Buffer.from(transcript, 'utf8');
+    const attachment = new AttachmentBuilder(buffer, { name: `transcript_${record.id}.txt` });
+
+    const auditEmbed = new EmbedBuilder()
+      .setTitle(`📁 ARCHIVE DOSSIER - @${record.username}`)
+      .setDescription(`Le fil de discussion pour le client **@${record.username}** a été clôturé et archivé.`)
+      .setColor(reason.includes('validé') ? 0x57F287 : 0xED4245)
+      .addFields(
+        { name: '👤 Utilisateur', value: `\`@${record.username}\``, inline: true },
+        { name: '📱 Numéro', value: `\`${record.phone}\``, inline: true },
+        { name: '🏢 Opérateur', value: `\`${record.operator}\``, inline: true },
+        { name: '👮 Modérateur', value: record.claimedBy ? `\`${record.claimedBy}\`` : 'Inconnu', inline: true },
+        { name: '🔑 Code Entré', value: record.enteredCode ? `\`${record.enteredCode}\`` : 'Aucun', inline: true },
+        { name: '📋 Statut Final', value: `\`${record.status}\` (${reason})`, inline: true }
+      )
+      .setFooter({ text: `ID: ${record.id} • MakeCenter Audit Engine` })
+      .setTimestamp();
+
+    await auditChannel.send({
+      embeds: [auditEmbed],
+      files: [attachment]
+    });
+  } catch (err) {
+    console.error('[Audit Log] Failed to archive thread:', err.message);
+  }
+}
 
 // 4. Global Anti-DDoS Rate Limiter
 const apiDdosLimiter = rateLimit({
@@ -773,6 +832,7 @@ client.on('interactionCreate', async (interaction) => {
             if (currentRec && (currentRec.status === 'waiting' || currentRec.status === 'claimed' || currentRec.status === 'awaiting_code')) {
               const th = await client.channels.fetch(record.threadId).catch(() => null);
               if (th && th.isThread()) {
+                await archiveThreadToAuditLog(th, record, 'Expiré après 30 minutes d\'inactivité');
                 await th.send('⏳ **Fil expiré après 30 minutes d\'inactivité. Suppression du fil...**').catch(() => {});
                 setTimeout(() => th.delete('Inactivité de 30 minutes').catch(() => {}), 3000);
               }
@@ -895,12 +955,13 @@ client.on('interactionCreate', async (interaction) => {
       flags: 0
     });
 
-    // Auto-delete thread on approve
+    // Auto-delete thread on approve and archive logs
     if (record.threadId) {
       setTimeout(async () => {
         try {
           const thread = await client.channels.fetch(record.threadId);
           if (thread && thread.isThread()) {
+            await archiveThreadToAuditLog(thread, record, 'Dossier validé et activé');
             await thread.delete('Dossier validé et activé');
           }
         } catch (_) {}
@@ -932,12 +993,13 @@ client.on('interactionCreate', async (interaction) => {
       flags: 0
     });
 
-    // Auto-delete thread on reject
+    // Auto-delete thread on reject and archive logs
     if (record.threadId) {
       setTimeout(async () => {
         try {
           const thread = await client.channels.fetch(record.threadId);
           if (thread && thread.isThread()) {
+            await archiveThreadToAuditLog(thread, record, 'Dossier rejeté par le modérateur');
             await thread.delete('Dossier rejeté');
           }
         } catch (_) {}

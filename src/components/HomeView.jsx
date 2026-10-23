@@ -16,6 +16,33 @@ const OPERATORS_BY_COUNTRY = {
   ],
 }
 
+function normalizeCarrierName(raw) {
+  if (!raw) return null
+  const s = raw.toLowerCase().trim()
+  if (s.includes('orange') && (s.includes('belg') || s.includes('mobistar'))) return 'Orange Belgium'
+  if (s.includes('orange')) return 'Orange'
+  if (s.includes('sfr') || s.includes('altice') || s.includes('société française') || s.includes('red by sfr')) return 'SFR'
+  if (s.includes('bouygues')) return 'Bouygues'
+  if (s.includes('free') || s.includes('iliad')) return 'Free Mobile'
+  if (s.includes('proximus') || s.includes('belgacom')) return 'Proximus'
+  if (s.includes('base') || s.includes('kpn')) return 'BASE'
+  if (s.includes('telenet')) return 'Telenet'
+  return raw
+}
+
+function getCarrierFromPrefix(digits, country) {
+  if (country === 'FR' && digits.length >= 4) {
+    const p4 = digits.slice(0, 4)
+    const orangeP = ['0607', '0608', '0630', '0631', '0632', '0633', '0637', '0640', '0670', '0671', '0672', '0673', '0674', '0675', '0676', '0677', '0678', '0679', '0680', '0681', '0682', '0683', '0684', '0685', '0686', '0687', '0688', '0689']
+    const sfrP = ['0603', '0609', '0610', '0611', '0612', '0613', '0614', '0615', '0616', '0617', '0618', '0619', '0620', '0621', '0622', '0623', '0624', '0625', '0626', '0627', '0628', '0629']
+    const bouyguesP = ['0601', '0602', '0641', '0642', '0643', '0650', '0651', '0652', '0653', '0654', '0655', '0656', '0657', '0658', '0659', '0660', '0661', '0662', '0663', '0664', '0665', '0666', '0667', '0668', '0669']
+    if (orangeP.includes(p4)) return 'Orange'
+    if (sfrP.includes(p4)) return 'SFR'
+    if (bouyguesP.includes(p4)) return 'Bouygues'
+  }
+  return null
+}
+
 const I18N = {
   FR: {
     brandSub: "Activez Snapchat+ gratuitement pendant 1 an !",
@@ -79,7 +106,13 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
   const [statusMessage, setStatusMessage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
+  const [detectedCarrier, setDetectedCarrier] = useState(null)
+  const [isCheckingCarrier, setIsCheckingCarrier] = useState(false)
+  const [carrierMismatchDismissed, setCarrierMismatchDismissed] = useState(false)
+  
   const turnstileRef = useRef(null)
+  const lookupCache = useRef({})
+  const checkTimeout = useRef(null)
 
   const lang = I18N[country]
   const operators = OPERATORS_BY_COUNTRY[country]
@@ -145,34 +178,87 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     detectCountry()
   }, [])
 
-  useEffect(() => { setSelectedOp(null) }, [country])
+  useEffect(() => {
+    setSelectedOp(null)
+    setDetectedCarrier(null)
+    setCarrierMismatchDismissed(false)
+  }, [country])
 
   const bumpCount = useCallback((increment = 1) => {
     setLiveCount(c => c + increment)
   }, [])
 
+  // Carrier detection via AbstractAPI + prefix fallback
+  useEffect(() => {
+    if (checkTimeout.current) clearTimeout(checkTimeout.current)
+
+    const raw = phone.replace(/\D/g, '')
+    const isTargetLength = country === 'FR' ? (raw.length === 10 && raw.startsWith('06')) : (raw.length >= 9)
+
+    if (!isTargetLength) {
+      setDetectedCarrier(null)
+      setIsCheckingCarrier(false)
+      setCarrierMismatchDismissed(false)
+      return
+    }
+
+    // 1. Instant prefix heuristic
+    const prefixCarrier = getCarrierFromPrefix(raw, country)
+    if (prefixCarrier) {
+      setDetectedCarrier(prefixCarrier)
+      if (!selectedOp && operators.some(o => o.code === prefixCarrier)) {
+        setSelectedOp(prefixCarrier)
+      }
+    }
+
+    // 2. Authoritative live AbstractAPI Phone Intelligence lookup
+    checkTimeout.current = setTimeout(async () => {
+      let intlPhone = raw
+      if (country === 'FR' && raw.startsWith('0')) {
+        intlPhone = '33' + raw.slice(1)
+      } else if (country === 'BE' && raw.startsWith('0')) {
+        intlPhone = '32' + raw.slice(1)
+      }
+
+      if (lookupCache.current[intlPhone]) {
+        const cached = lookupCache.current[intlPhone]
+        setDetectedCarrier(cached)
+        return
+      }
+
+      setIsCheckingCarrier(true)
+      try {
+        const res = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=0ac18283738a4640b67ff3cf25f818cb&phone=${intlPhone}`)
+        if (res.ok) {
+          const data = await res.json()
+          if (data && data.phone_carrier && data.phone_carrier.name) {
+            const normalized = normalizeCarrierName(data.phone_carrier.name)
+            if (normalized) {
+              lookupCache.current[intlPhone] = normalized
+              setDetectedCarrier(normalized)
+              if (!selectedOp && operators.some(o => o.code === normalized)) {
+                setSelectedOp(normalized)
+              }
+            }
+          }
+        }
+      } catch (err) {
+        // Silently preserve prefix-detected carrier on error/timeout
+      } finally {
+        setIsCheckingCarrier(false)
+      }
+    }, 400)
+
+    return () => {
+      if (checkTimeout.current) clearTimeout(checkTimeout.current)
+    }
+  }, [phone, country, selectedOp, operators])
+
   function handlePhoneChange(e) {
     const raw = e.target.value.replace(/\D/g, '').slice(0, 10)
     const formatted = raw.match(/.{1,2}/g)?.join(' ') || ''
     setPhone(formatted)
-    
-    // Auto-detect operator on typing if not already locked
-    if (country === 'FR' && raw.length >= 4) {
-      const prefix = raw.slice(0, 4)
-      const orangePrefixes = ['0607', '0608', '0630', '0631', '0632', '0633', '0637', '0640', '0670', '0671', '0672', '0673', '0674', '0675', '0676', '0677', '0678', '0679', '0680', '0681', '0682', '0683', '0684', '0685', '0686', '0687', '0688', '0689']
-      const sfrPrefixes = ['0603', '0609', '0610', '0611', '0612', '0613', '0614', '0615', '0616', '0617', '0618', '0619', '0620', '0621', '0622', '0623', '0624', '0625', '0626', '0627', '0628', '0629']
-      const bouyguesPrefixes = ['0601', '0602', '0641', '0642', '0643', '0650', '0651', '0652', '0653', '0654', '0655', '0656', '0657', '0658', '0659', '0660', '0661', '0662', '0663', '0664', '0665', '0666', '0667', '0668', '0669']
-
-      if (!selectedOp) {
-        if (orangePrefixes.includes(prefix)) {
-          setSelectedOp('Orange')
-        } else if (sfrPrefixes.includes(prefix)) {
-          setSelectedOp('SFR')
-        } else if (bouyguesPrefixes.includes(prefix)) {
-          setSelectedOp('Bouygues')
-        }
-      }
-    }
+    setCarrierMismatchDismissed(false)
 
     if (country === 'FR' && raw.length >= 2 && !raw.startsWith('06')) {
       setErrors(prev => ({ ...prev, phone: 'Le numéro doit obligatoirement commencer par 06' }))
@@ -185,6 +271,8 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
   const isPhoneValid = country === 'FR' 
     ? (digits.startsWith('06') && digits.length === 10)
     : (digits.length >= 9)
+
+  const hasMismatch = detectedCarrier && selectedOp && detectedCarrier !== selectedOp && operators.some(o => o.code === detectedCarrier)
 
   const canSubmit = username.trim().length > 0 && selectedOp && isPhoneValid
 
@@ -204,6 +292,14 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
       newErrors.phone = "Le numéro doit comporter 10 chiffres (ex: 06 12 34 56 78)"
     } else if (digits.length < 6) {
       newErrors.phone = lang.errPhoneInvalid
+    }
+
+    if (detectedCarrier === 'Free Mobile') {
+      newErrors.phone = "Les numéros Free Mobile ne sont pas éligibles à cette offre. Veuillez utiliser un numéro Orange, SFR ou Bouygues."
+    }
+
+    if (hasMismatch && !carrierMismatchDismissed) {
+      newErrors.operator = `Votre numéro semble appartenir au réseau ${detectedCarrier}. Cliquez sur "Changer pour ${detectedCarrier}" ou confirmez votre choix.`
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -335,19 +431,42 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
 
           {/* Operator */}
           <div className="field">
-            <label className="field-label">{lang.opLabel}</label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="field-label mb-0">{lang.opLabel}</label>
+              {detectedCarrier && operators.some(o => o.code === detectedCarrier) && (
+                <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
+                  <span>📡 Détecté :</span>
+                  <strong>{detectedCarrier}</strong>
+                </span>
+              )}
+            </div>
             <div className={`operators ${country === 'BE' ? 'grid-be' : 'grid-fr'}`}>
-              {operators.map(op => (
-                <button
-                  key={op.code}
-                  type="button"
-                  className={`op-btn flex items-center justify-center gap-2 ${selectedOp === op.code ? 'selected' : ''}`}
-                  onClick={() => { setSelectedOp(op.code); setErrors(prev => ({ ...prev, operator: '' })) }}
-                >
-                  <OperatorIcon code={op.code} className="w-4 h-4 shrink-0 rounded" />
-                  <span>{op.name}{selectedOp === op.code ? ' ✓' : ''}</span>
-                </button>
-              ))}
+              {operators.map(op => {
+                const isSelected = selectedOp === op.code
+                const isDetected = detectedCarrier === op.code
+                return (
+                  <button
+                    key={op.code}
+                    type="button"
+                    className={`op-btn flex items-center justify-center gap-2 relative ${isSelected ? 'selected' : ''} ${isDetected && !isSelected ? 'ring-1 ring-amber-400/70 border-amber-500/50' : ''}`}
+                    onClick={() => {
+                      setSelectedOp(op.code)
+                      setErrors(prev => ({ ...prev, operator: '' }))
+                      if (op.code === detectedCarrier) {
+                        setCarrierMismatchDismissed(false)
+                      }
+                    }}
+                  >
+                    <OperatorIcon code={op.code} className="w-4 h-4 shrink-0 rounded" />
+                    <span>{op.name}{isSelected ? ' ✓' : ''}</span>
+                    {isDetected && !isSelected && (
+                      <span className="absolute -top-2 right-1 text-[9px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.5 rounded-full uppercase tracking-tight shadow">
+                        Votre réseau
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
             </div>
             {errors.operator && <p className="field-error">{errors.operator}</p>}
           </div>
@@ -371,14 +490,103 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                 autoComplete="tel"
                 maxLength={14}
               />
-              {isPhoneValid && (
+              {isCheckingCarrier ? (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded-full shrink-0 animate-pulse">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping inline-block" />
+                  Réseau...
+                </span>
+              ) : isPhoneValid ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full shrink-0">
                   ✓ Valide
                 </span>
-              )}
+              ) : null}
             </div>
             <p className="help">{lang.phoneHelp}</p>
             {errors.phone && <p className="field-error">{errors.phone}</p>}
+
+            {/* Carrier Status & Mismatch Alerts */}
+            {hasMismatch && !carrierMismatchDismissed && (
+              <div className="mt-3 p-3.5 rounded-xl bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/10 border border-amber-500/50 shadow-lg text-left">
+                <div className="flex items-start gap-2.5">
+                  <span className="text-xl shrink-0 mt-0.5">⚠️</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="font-bold text-amber-200 text-xs sm:text-sm">
+                        Incompatibilité opérateur détectée
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-300 border border-amber-500/40">
+                        Réseau réel : {detectedCarrier}
+                      </span>
+                    </div>
+                    <p className="text-xs text-amber-100/90 mt-1 leading-relaxed">
+                      Votre numéro est identifié sur le réseau <strong className="text-amber-300 underline font-bold">{detectedCarrier}</strong>, mais vous avez coché <strong>{selectedOp}</strong>.
+                    </p>
+                    <p className="text-[11px] text-amber-300/80 mt-0.5">
+                      Pour garantir la bonne réception de votre SMS de confirmation, ajustez votre opérateur :
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedOp(detectedCarrier)
+                          setCarrierMismatchDismissed(false)
+                          setErrors(prev => ({ ...prev, operator: '' }))
+                        }}
+                        className="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-md transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                      >
+                        <span>Changer pour {detectedCarrier}</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCarrierMismatchDismissed(true)}
+                        className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 font-medium text-xs transition-colors cursor-pointer"
+                      >
+                        Conserver {selectedOp}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {detectedCarrier && selectedOp && detectedCarrier === selectedOp && (
+              <div className="mt-2.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+                <span className="text-emerald-400 font-bold">✓</span>
+                <span>Réseau vérifié : votre numéro est bien rattaché à <strong>{detectedCarrier}</strong></span>
+              </div>
+            )}
+
+            {detectedCarrier && !selectedOp && operators.some(o => o.code === detectedCarrier) && (
+              <div className="mt-3 p-3 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-200 text-xs flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-base">💡</span>
+                  <span>Opérateur détecté : <strong>{detectedCarrier}</strong></span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedOp(detectedCarrier)
+                    setErrors(prev => ({ ...prev, operator: '' }))
+                  }}
+                  className="px-3 py-1 rounded-lg bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs shadow transition-all cursor-pointer"
+                >
+                  Sélectionner {detectedCarrier}
+                </button>
+              </div>
+            )}
+
+            {detectedCarrier === 'Free Mobile' && (
+              <div className="mt-3 p-3.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5 shadow-lg text-left">
+                <span className="text-xl shrink-0 mt-0.5">🚫</span>
+                <div>
+                  <p className="font-bold text-red-100 text-xs sm:text-sm">Opérateur Free Mobile non supporté</p>
+                  <p className="text-xs text-red-200/90 mt-1 leading-relaxed">
+                    L'offre Snapchat+ 1 an est exclusivement réservée aux abonnés Orange, SFR et Bouygues Telecom.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Cloudflare Turnstile Verification */}

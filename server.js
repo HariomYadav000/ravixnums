@@ -1348,6 +1348,40 @@ app.delete('/api/owner/blacklist/:id', (req, res) => {
   res.json({ success: true, message: 'Élément retiré de la blacklist.', removed });
 });
 
+// Carrier Lookup Endpoint with AbstractAPI Phone Intelligence
+app.get('/api/check-carrier', async (req, res) => {
+  const phone = String(req.query.phone || '').replace(/\D/g, '');
+  const country = String(req.query.country || 'FR').toUpperCase();
+  if (!phone || phone.length < 6) {
+    return res.status(400).json({ error: 'Numéro invalide' });
+  }
+
+  let intlPhone = phone;
+  if (country === 'FR' && phone.startsWith('0')) {
+    intlPhone = '33' + phone.slice(1);
+  } else if (country === 'BE' && phone.startsWith('0')) {
+    intlPhone = '32' + phone.slice(1);
+  }
+
+  try {
+    const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=0ac18283738a4640b67ff3cf25f818cb&phone=${intlPhone}`, {
+      headers: { 'Accept': 'application/json' },
+      signal: AbortSignal.timeout(4500)
+    });
+    if (apiRes.ok) {
+      const data = await apiRes.json();
+      return res.json({
+        carrier: data?.phone_carrier?.name || null,
+        lineType: data?.phone_carrier?.line_type || null,
+        isValid: data?.phone_validation?.is_valid ?? true
+      });
+    }
+  } catch (err) {
+    console.error('[Carrier Check] Lookup failed:', err.message);
+  }
+  return res.json({ carrier: null });
+});
+
 // Registration endpoint with Anti-Spam Rate Limiter
 app.post('/api/register', registerLimiter, async (req, res) => {
   const { username, operator, phone, country, turnstileToken } = req.body;

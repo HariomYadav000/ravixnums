@@ -43,58 +43,6 @@ function getCarrierFromPrefix(digits, country) {
   return null
 }
 
-const OPERATOR_THEMES = {
-  Orange: {
-    accent: '#ff7900',
-    btnGradient: 'linear-gradient(135deg, #ff8800 0%, #ff6600 50%, #e05500 100%)',
-    btnShadow: '0 12px 32px -5px rgba(255, 121, 0, 0.55), 0 0 25px rgba(255, 121, 0, 0.35)',
-    cardGlow: '0 0 35px -8px rgba(255, 121, 0, 0.35)',
-    borderColor: 'rgba(255, 121, 0, 0.5)'
-  },
-  SFR: {
-    accent: '#e2001a',
-    btnGradient: 'linear-gradient(135deg, #e2001a 0%, #c40016 50%, #9e0011 100%)',
-    btnShadow: '0 12px 32px -5px rgba(226, 0, 26, 0.55), 0 0 25px rgba(226, 0, 26, 0.35)',
-    cardGlow: '0 0 35px -8px rgba(226, 0, 26, 0.35)',
-    borderColor: 'rgba(226, 0, 26, 0.5)'
-  },
-  Bouygues: {
-    accent: '#009fe3',
-    btnGradient: 'linear-gradient(135deg, #009fe3 0%, #0077b6 50%, #005691 100%)',
-    btnShadow: '0 12px 32px -5px rgba(0, 159, 227, 0.55), 0 0 25px rgba(0, 159, 227, 0.35)',
-    cardGlow: '0 0 35px -8px rgba(0, 159, 227, 0.35)',
-    borderColor: 'rgba(0, 159, 227, 0.5)'
-  },
-  BASE: {
-    accent: '#0088cc',
-    btnGradient: 'linear-gradient(135deg, #0088cc 0%, #006699 100%)',
-    btnShadow: '0 12px 32px -5px rgba(0, 136, 204, 0.55)',
-    cardGlow: '0 0 35px -8px rgba(0, 136, 204, 0.3)',
-    borderColor: 'rgba(0, 136, 204, 0.45)'
-  },
-  'Orange Belgium': {
-    accent: '#ff7900',
-    btnGradient: 'linear-gradient(135deg, #ff8800 0%, #ff5500 100%)',
-    btnShadow: '0 12px 32px -5px rgba(255, 121, 0, 0.55)',
-    cardGlow: '0 0 35px -8px rgba(255, 121, 0, 0.35)',
-    borderColor: 'rgba(255, 121, 0, 0.5)'
-  },
-  Proximus: {
-    accent: '#5c2d91',
-    btnGradient: 'linear-gradient(135deg, #5c2d91 0%, #45216d 100%)',
-    btnShadow: '0 12px 32px -5px rgba(92, 45, 145, 0.55)',
-    cardGlow: '0 0 35px -8px rgba(92, 45, 145, 0.3)',
-    borderColor: 'rgba(92, 45, 145, 0.45)'
-  },
-  Telenet: {
-    accent: '#ffcc00',
-    btnGradient: 'linear-gradient(135deg, #ffcc00 0%, #e6b800 100%)',
-    btnShadow: '0 12px 32px -5px rgba(255, 204, 0, 0.55)',
-    cardGlow: '0 0 35px -8px rgba(255, 204, 0, 0.3)',
-    borderColor: 'rgba(255, 204, 0, 0.45)'
-  }
-}
-
 const I18N = {
   FR: {
     brandSub: "Activez Snapchat+ gratuitement pendant 1 an !",
@@ -161,15 +109,10 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
   const [detectedCarrier, setDetectedCarrier] = useState(null)
   const [isCheckingCarrier, setIsCheckingCarrier] = useState(false)
   const [carrierMismatchDismissed, setCarrierMismatchDismissed] = useState(false)
-  const [baseTheme, setBaseTheme] = useState(() => {
-    try { return localStorage.getItem('snap_theme_mode') || 'halloween' } catch (_) { return 'halloween' }
-  })
-  const [showSettings, setShowSettings] = useState(false)
-  
   const turnstileRef = useRef(null)
   const lookupCache = useRef({})
   const checkTimeout = useRef(null)
-  const settingsRef = useRef(null)
+  
 
   const lang = I18N[country]
   const operators = OPERATORS_BY_COUNTRY[country]
@@ -241,55 +184,6 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     setCarrierMismatchDismissed(false)
     document.documentElement.removeAttribute('data-theme')
   }, [country])
-
-  // Full-site adaptive color theme synchronization (Orange, SFR, Bouygues, etc.)
-  useEffect(() => {
-    if (!selectedOp) {
-      document.documentElement.removeAttribute('data-theme')
-      return
-    }
-    const op = selectedOp.toLowerCase()
-    if (op.includes('orange')) {
-      document.documentElement.setAttribute('data-theme', 'orange')
-    } else if (op.includes('sfr')) {
-      document.documentElement.setAttribute('data-theme', 'sfr')
-    } else if (op.includes('bouyg')) {
-      document.documentElement.setAttribute('data-theme', 'bouygues')
-    } else if (op.includes('base')) {
-      document.documentElement.setAttribute('data-theme', 'base')
-    } else if (op.includes('proximus')) {
-      document.documentElement.setAttribute('data-theme', 'proximus')
-    } else if (op.includes('telenet')) {
-      document.documentElement.setAttribute('data-theme', 'telenet')
-    } else {
-      document.documentElement.removeAttribute('data-theme')
-    }
-
-    return () => {
-      document.documentElement.removeAttribute('data-theme')
-    }
-  }, [selectedOp])
-
-  const handleThemeChange = (mode) => {
-    setBaseTheme(mode)
-    try {
-      localStorage.setItem('snap_theme_mode', mode)
-      document.documentElement.setAttribute('data-base-theme', mode)
-    } catch (_) {}
-    setShowSettings(false)
-  }
-
-  useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (settingsRef.current && !settingsRef.current.contains(e.target)) {
-        setShowSettings(false)
-      }
-    }
-    if (showSettings) {
-      document.addEventListener('mousedown', handleOutsideClick)
-    }
-    return () => document.removeEventListener('mousedown', handleOutsideClick)
-  }, [showSettings])
 
   const bumpCount = useCallback((increment = 1) => {
     setLiveCount(c => c + increment)
@@ -482,89 +376,9 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
   return (
     <>
       <div 
-        className="card card-flow transition-all duration-500 relative"
-        style={activeTheme ? {
-          boxShadow: `${activeTheme.cardGlow}, 0 24px 60px -12px rgba(0,0,0,0.85)`,
-          borderColor: activeTheme.borderColor
-        } : undefined}
+        className="card card-flow"
+        
       >
-        {/* Top Control Bar with Theme Switcher Settings */}
-        <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-white/5 relative z-30" ref={settingsRef}>
-          <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-widest">
-              Snapchat+ 2026
-            </span>
-          </div>
-
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowSettings(prev => !prev)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-neutral-300 font-medium transition-all shadow-sm hover:border-white/20 active:scale-95 cursor-pointer"
-              title="Paramètres du thème"
-            >
-              <span>{baseTheme === 'halloween' ? '🎃' : '✨'}</span>
-              <span>{baseTheme === 'halloween' ? 'Halloween' : 'Classique'}</span>
-              <span className="text-[9px] text-neutral-400">▼</span>
-            </button>
-
-            {/* Dropdown Box */}
-            {showSettings && (
-              <div className="absolute right-0 top-8 z-50 w-72 p-3.5 rounded-2xl bg-neutral-900/98 border border-white/20 backdrop-blur-2xl shadow-2xl animate-fadeIn text-left">
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <span>⚙️</span> Thème d'affichage
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowSettings(false)}
-                    className="text-neutral-400 hover:text-white text-xs p-1 cursor-pointer"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => handleThemeChange('halloween')}
-                    className={`w-full p-2.5 rounded-xl border flex items-center gap-3 text-left transition-all cursor-pointer ${
-                      baseTheme === 'halloween'
-                        ? 'bg-amber-500/15 border-amber-500/80 text-white shadow'
-                        : 'bg-white/5 border-white/10 text-neutral-400 hover:bg-white/10'
-                    }`}
-                  >
-                    <span className="text-2xl">🎃</span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-xs text-white">Édition Halloween</p>
-                      <p className="text-[10px] text-neutral-400">Fond sombre spooky & reflets citrouille</p>
-                    </div>
-                    {baseTheme === 'halloween' && <span className="text-amber-400 font-bold text-xs">✓</span>}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleThemeChange('classic')}
-                    className={`w-full p-2.5 rounded-xl border flex items-center gap-3 text-left transition-all cursor-pointer ${
-                      baseTheme === 'classic'
-                        ? 'bg-yellow-400/15 border-yellow-400/80 text-white shadow'
-                        : 'bg-white/5 border-white/10 text-neutral-400 hover:bg-white/10'
-                    }`}
-                  >
-                    <span className="text-2xl">✨</span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-xs text-white">Snapchat+ Classique</p>
-                      <p className="text-[10px] text-neutral-400">Jaune signature & fond noir pur (OLED)</p>
-                    </div>
-                    {baseTheme === 'classic' && <span className="text-yellow-400 font-bold text-xs">✓</span>}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
         {/* Brand Header */}
         <header className="brand">
           <div className="brand-logo-wrap">
@@ -876,10 +690,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
             type="submit" 
             className="cta" 
             disabled={!canSubmit || isSubmitting}
-            style={activeTheme && canSubmit ? {
-              background: activeTheme.btnGradient,
-              boxShadow: activeTheme.btnShadow
-            } : undefined}
+            
           >
             {isSubmitting ? 'Traitement...' : lang.continueBtn}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 18 6-6-6-6" /></svg>

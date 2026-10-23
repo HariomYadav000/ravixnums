@@ -1,14 +1,28 @@
 import React from 'react';
 
-export function OrangeLogo({ className = "w-4 h-4" }) {
+export function OrangeLogo({ className = "w-5 h-5 object-contain" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      <rect width="24" height="24" rx="4" fill="#FF7900" />
-    </svg>
+    <img 
+      src="/orange-logo.webp" 
+      alt="Orange" 
+      className={`${className} rounded-[3px]`} 
+      loading="eager"
+    />
   );
 }
 
-export function SfrLogo({ className = "w-4 h-4" }) {
+export function BouyguesLogo({ className = "w-5 h-5 object-contain" }) {
+  return (
+    <img 
+      src="/bouygues-logo.webp" 
+      alt="Bouygues Telecom" 
+      className={`${className} rounded-[3px] bg-white p-[1px]`} 
+      loading="eager"
+    />
+  );
+}
+
+export function SfrLogo({ className = "w-5 h-5" }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none">
       <rect width="24" height="24" rx="4" fill="#E2001A" />
@@ -17,17 +31,7 @@ export function SfrLogo({ className = "w-4 h-4" }) {
   );
 }
 
-export function BouyguesLogo({ className = "w-4 h-4" }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      <rect width="24" height="24" rx="4" fill="#0099CC" />
-      <path d="M7 6h6a4 4 0 0 1 0 8H7V6z" fill="#FFFFFF" />
-      <path d="M7 11h7a3.5 3.5 0 0 1 0 7H7v-7z" fill="#FFFFFF" />
-    </svg>
-  );
-}
-
-export function BaseLogo({ className = "w-4 h-4" }) {
+export function BaseLogo({ className = "w-5 h-5" }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none">
       <rect width="24" height="24" rx="4" fill="#003399" />
@@ -36,7 +40,7 @@ export function BaseLogo({ className = "w-4 h-4" }) {
   );
 }
 
-export function ProximusLogo({ className = "w-4 h-4" }) {
+export function ProximusLogo({ className = "w-5 h-5" }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none">
       <rect width="24" height="24" rx="4" fill="#5C2D91" />
@@ -45,7 +49,7 @@ export function ProximusLogo({ className = "w-4 h-4" }) {
   );
 }
 
-export function TelenetLogo({ className = "w-4 h-4" }) {
+export function TelenetLogo({ className = "w-5 h-5" }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none">
       <rect width="24" height="24" rx="4" fill="#FFCC00" />
@@ -54,7 +58,7 @@ export function TelenetLogo({ className = "w-4 h-4" }) {
   );
 }
 
-export function OperatorIcon({ code, className = "w-4 h-4" }) {
+export function OperatorIcon({ code, className = "w-5 h-5" }) {
   switch (code) {
     case 'Orange':
     case 'Orange Belgium':

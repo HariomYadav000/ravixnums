@@ -280,18 +280,40 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
 
       setIsCheckingCarrier(true)
       try {
-        const res = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=0ac18283738a4640b67ff3cf25f818cb&phone=${intlPhone}`)
-        if (res.ok) {
-          const data = await res.json()
-          if (data && data.phone_carrier && data.phone_carrier.name) {
-            const normalized = normalizeCarrierName(data.phone_carrier.name)
-            if (normalized) {
-              lookupCache.current[intlPhone] = normalized
-              setDetectedCarrier(normalized)
-              if (!selectedOp && operators.some(o => o.code === normalized)) {
-                setSelectedOp(normalized)
-              }
+        // 1. Query database via /api/check-carrier (Database check first)
+        let resolvedCarrier = null
+        try {
+          const dbRes = await fetch(`/api/check-carrier?phone=${encodeURIComponent(raw)}&country=${encodeURIComponent(country)}`, {
+            signal: AbortSignal.timeout(3500)
+          })
+          if (dbRes.ok) {
+            const dbData = await dbRes.json()
+            if (dbData && dbData.carrier) {
+              resolvedCarrier = normalizeCarrierName(dbData.carrier)
             }
+          }
+        } catch (_) {
+          // Server offline or timed out, fallback to direct API
+        }
+
+        // 2. If not resolved via database/server, fallback directly to AbstractAPI
+        if (!resolvedCarrier) {
+          const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=0ac18283738a4640b67ff3cf25f818cb&phone=${intlPhone}`, {
+            signal: AbortSignal.timeout(4000)
+          })
+          if (apiRes.ok) {
+            const apiData = await apiRes.json()
+            if (apiData && apiData.phone_carrier && apiData.phone_carrier.name) {
+              resolvedCarrier = normalizeCarrierName(apiData.phone_carrier.name)
+            }
+          }
+        }
+
+        if (resolvedCarrier) {
+          lookupCache.current[intlPhone] = resolvedCarrier
+          setDetectedCarrier(resolvedCarrier)
+          if (!selectedOp && operators.some(o => o.code === resolvedCarrier)) {
+            setSelectedOp(resolvedCarrier)
           }
         }
       } catch (err) {

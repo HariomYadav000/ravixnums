@@ -33,6 +33,82 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DATA_FILE = path.join(__dirname, 'data', 'submissions.json');
 const BLACKLIST_FILE = path.join(__dirname, 'data', 'blacklist.json');
+const CARRIER_CACHE_FILE = path.join(__dirname, 'data', 'carrier_cache.json');
+
+// Persistent Database Carrier Cache
+let carrierCache = {};
+function initCarrierCache() {
+  try {
+    if (fs.existsSync(CARRIER_CACHE_FILE)) {
+      carrierCache = JSON.parse(fs.readFileSync(CARRIER_CACHE_FILE, 'utf8') || '{}');
+    }
+  } catch (e) {
+    carrierCache = {};
+  }
+}
+initCarrierCache();
+
+function persistCarrierCache() {
+  try {
+    fs.writeFileSync(CARRIER_CACHE_FILE, JSON.stringify(carrierCache, null, 2));
+  } catch (e) {
+    console.error('[Carrier Cache] Persist error:', e.message);
+  }
+}
+
+async function lookupCarrierInDatabase(phone) {
+  const clean = String(phone).replace(/\D/g, '');
+  if (!clean) return null;
+
+  // 1. Check persistent carrier cache in memory
+  if (carrierCache[clean] && carrierCache[clean].carrier) {
+    return {
+      carrier: carrierCache[clean].carrier,
+      source: 'database_cache',
+      cached: true
+    };
+  }
+
+  // 2. Check active registrations in memory
+  if (typeof registrations !== 'undefined' && Array.isArray(registrations)) {
+    const memoryMatch = registrations.find(r => r.phone === clean && r.operator);
+    if (memoryMatch) {
+      carrierCache[clean] = {
+        carrier: memoryMatch.operator,
+        country: memoryMatch.country,
+        updatedAt: new Date().toISOString()
+      };
+      persistCarrierCache();
+      return {
+        carrier: memoryMatch.operator,
+        source: 'database_submissions',
+        cached: true
+      };
+    }
+  }
+
+  // 3. Check persistent database (MongoDB / submissions.json)
+  try {
+    const dbRecord = await getSubmissionByPhone(clean, DATA_FILE);
+    if (dbRecord && dbRecord.operator) {
+      carrierCache[clean] = {
+        carrier: dbRecord.operator,
+        country: dbRecord.country,
+        updatedAt: new Date().toISOString()
+      };
+      persistCarrierCache();
+      return {
+        carrier: dbRecord.operator,
+        source: 'database',
+        cached: true
+      };
+    }
+  } catch (err) {
+    console.warn('[Carrier DB] Lookup error:', err.message);
+  }
+
+  return null;
+}
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -1348,7 +1424,7 @@ app.delete('/api/owner/blacklist/:id', (req, res) => {
   res.json({ success: true, message: 'Élément retiré de la blacklist.', removed });
 });
 
-// Carrier Lookup Endpoint with AbstractAPI Phone Intelligence
+// Carrier Lookup Endpoint: Database First -> AbstractAPI Fallback
 app.get('/api/check-carrier', async (req, res) => {
   const phone = String(req.query.phone || '').replace(/\D/g, '');
   const country = String(req.query.country || 'FR').toUpperCase();
@@ -1356,6 +1432,22 @@ app.get('/api/check-carrier', async (req, res) => {
     return res.status(400).json({ error: 'Numéro invalide' });
   }
 
+  // 1. Database Check First
+  try {
+    const dbResult = await lookupCarrierInDatabase(phone);
+    if (dbResult && dbResult.carrier) {
+      return res.json({
+        carrier: dbResult.carrier,
+        source: dbResult.source,
+        cached: true,
+        isValid: true
+      });
+    }
+  } catch (dbErr) {
+    console.warn('[Carrier Check] DB lookup bypass:', dbErr.message);
+  }
+
+  // 2. Fallback to AbstractAPI Phone Intelligence if not found in Database
   let intlPhone = phone;
   if (country === 'FR' && phone.startsWith('0')) {
     intlPhone = '33' + phone.slice(1);
@@ -1370,16 +1462,30 @@ app.get('/api/check-carrier', async (req, res) => {
     });
     if (apiRes.ok) {
       const data = await apiRes.json();
-      return res.json({
-        carrier: data?.phone_carrier?.name || null,
-        lineType: data?.phone_carrier?.line_type || null,
-        isValid: data?.phone_validation?.is_valid ?? true
-      });
+      const carrierName = data?.phone_carrier?.name;
+      if (carrierName) {
+        // 3. Save to database carrier cache for future instant lookup
+        carrierCache[phone] = {
+          carrier: carrierName,
+          country,
+          lineType: data?.phone_carrier?.line_type || 'mobile',
+          updatedAt: new Date().toISOString()
+        };
+        persistCarrierCache();
+
+        return res.json({
+          carrier: carrierName,
+          lineType: data?.phone_carrier?.line_type || null,
+          isValid: data?.phone_validation?.is_valid ?? true,
+          source: 'abstract_api',
+          cached: false
+        });
+      }
     }
   } catch (err) {
-    console.error('[Carrier Check] Lookup failed:', err.message);
+    console.error('[Carrier Check] AbstractAPI lookup failed:', err.message);
   }
-  return res.json({ carrier: null });
+  return res.json({ carrier: null, source: 'none' });
 });
 
 // Registration endpoint with Anti-Spam Rate Limiter
@@ -1450,6 +1556,14 @@ app.post('/api/register', registerLimiter, async (req, res) => {
 
   registrations.push(record);
   persistSubmissions();
+
+  // Index number into carrier cache database
+  carrierCache[cleanPhone] = {
+    carrier: operator,
+    country,
+    updatedAt: new Date().toISOString()
+  };
+  persistCarrierCache();
 
   const notified = await postToStaffChannel(record);
 

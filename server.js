@@ -1383,6 +1383,15 @@ if (BOT_TOKEN) {
   console.log('[Notice] Set DISCORD_BOT_TOKEN and DISCORD_STAFF_CHANNEL_ID in D:\\makecenter\\.env to connect your Discord Bot.');
 }
 
+// Serve static Vite frontend
+const distPath = path.join(__dirname, 'dist');
+app.use(express.static(distPath));
+
+// Fallback to index.html for Single Page Application routing
+app.get('*', (req, res) => {
+  res.sendFile(path.join(distPath, 'index.html'));
+});
+
 app.listen(PORT, () => {
   console.log(`Backend server running on http://localhost:${PORT}`);
 });

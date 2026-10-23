@@ -1,64 +1,71 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 
-const PROOF_NAMES = ['Elo***', 'Luc***', 'Mar***', 'Cam***', 'Noa***', 'Zoe***', 'Tom***', 'Léa***', 'Axe***', 'Jul***', 'Eli***', 'Man***', 'Mat***', 'Ant***', 'Sar***', 'Nic***']
-
-const PROOF_PATTERNS_FR = [
-  '🎉 {name} a débloqué son Snapchat+ 3 mois !',
-  '🎉 {name} vient de recevoir son Snap+ !',
-  '🎉 {name} vient de recevoir son Snap+ !',
-  '🎉 {name} vient de recevoir son Snap+ !',
-  '⚡ {name} a activé son offre 3 mois gratuits !',
+const PROOFS_FR = [
+  { name: 'Lucas M.', city: 'Paris', op: 'Orange 5G', time: 'il y a 6s' },
+  { name: 'Emma B.', city: 'Lyon', op: 'SFR 5G', time: 'il y a 14s' },
+  { name: 'Enzo D.', city: 'Marseille', op: 'Bouygues', time: 'il y a 22s' },
+  { name: 'Chloé R.', city: 'Toulouse', op: 'Orange 5G', time: 'il y a 29s' },
+  { name: 'Maxime L.', city: 'Nice', op: 'SFR', time: 'il y a 37s' },
+  { name: 'Sarah K.', city: 'Bordeaux', op: 'Bouygues 5G', time: 'il y a 44s' },
+  { name: 'Thomas G.', city: 'Lille', op: 'Orange', time: 'il y a 51s' },
+  { name: 'Manon V.', city: 'Strasbourg', op: 'SFR 5G', time: 'il y a 58s' },
+  { name: 'Hugo P.', city: 'Nantes', op: 'Bouygues', time: 'il y a 1m' },
+  { name: 'Léa C.', city: 'Montpellier', op: 'Orange 5G', time: 'il y a 1m' },
 ]
 
-const PROOF_PATTERNS_BE = [
-  '🎉 {name} heeft zijn Snapchat+ geactiveerd!',
-  '🎉 {name} heeft zijn Snapchat+ geactiveerd!',
-  '🎉 {name} heeft zijn Snapchat+ geactiveerd!',
-  '🎉 {name} heeft zijn Snapchat+ geactiveerd!',
-  '⚡ {name} heeft 3 maanden gratis toegang geactiveerd!',
+const PROOFS_BE = [
+  { name: 'Arthur D.', city: 'Bruxelles', op: 'Proximus 5G', time: 'il y a 9s' },
+  { name: 'Sophie V.', city: 'Liège', op: 'BASE', time: 'il y a 18s' },
+  { name: 'Noah B.', city: 'Charleroi', op: 'Orange BE', time: 'il y a 25s' },
+  { name: 'Camille M.', city: 'Namur', op: 'Telenet', time: 'il y a 33s' },
+  { name: 'Louis S.', city: 'Mons', op: 'Proximus 5G', time: 'il y a 42s' },
+  { name: 'Elena W.', city: 'Gand', op: 'BASE', time: 'il y a 50s' },
+  { name: 'Jules L.', city: 'Anvers', op: 'Orange BE', time: 'il y a 57s' },
+  { name: 'Zoé F.', city: 'Bruges', op: 'Telenet', time: 'il y a 1m' },
 ]
 
 export default function ProofTicker({ country, onTick }) {
   const [index, setIndex] = useState(0)
   const [isOut, setIsOut] = useState(false)
-  const intervalRef = useRef(null)
 
-  const patterns = country === 'BE' ? PROOF_PATTERNS_BE : PROOF_PATTERNS_FR
+  const items = country === 'BE' ? PROOFS_BE : PROOFS_FR
 
   useEffect(() => {
-    let timeoutId;
-
+    let timeoutId
     const scheduleNext = () => {
-      // Randomized interval between 4.5 and 9.5 seconds
-      const randomDelay = Math.floor(Math.random() * 5000) + 4500;
+      const randomDelay = Math.floor(Math.random() * 4000) + 4000
       timeoutId = setTimeout(() => {
-        setIsOut(true);
+        setIsOut(true)
         setTimeout(() => {
-          setIndex(prev => prev + 1);
-          setIsOut(false);
-          // 30% chance to increment by 2, otherwise 1
-          const increment = Math.random() < 0.3 ? 2 : 1;
-          if (onTick) onTick(increment);
-          scheduleNext();
-        }, 350);
-      }, randomDelay);
-    };
+          setIndex(prev => prev + 1)
+          setIsOut(false)
+          const increment = Math.random() < 0.35 ? 2 : 1
+          if (onTick) onTick(increment)
+          scheduleNext()
+        }, 320)
+      }, randomDelay)
+    }
 
-    scheduleNext();
+    scheduleNext()
+    return () => clearTimeout(timeoutId)
+  }, [country, onTick])
 
-    return () => clearTimeout(timeoutId);
-  }, [country, onTick]);
-
-  const name = PROOF_NAMES[index % PROOF_NAMES.length]
-  const pattern = patterns[index % patterns.length]
-  const parts = pattern.split('{name}')
+  const cur = items[index % items.length]
 
   return (
-    <div className="proof-track">
-      <div className={`proof-slide ${isOut ? 'is-out' : ''}`}>
-        {parts[0]}
-        <span className="proof-name">{name}</span>
-        {parts[1]}
+    <div className="proof-track my-2.5 overflow-hidden">
+      <div className={`proof-slide flex items-center justify-center gap-2 text-xs transition-all duration-300 ${isOut ? 'opacity-0 -translate-y-2' : 'opacity-100 translate-y-0'}`}>
+        <span className="relative flex h-2 w-2 shrink-0">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+        </span>
+        <span className="font-bold text-white tracking-wide shrink-0">{cur.name}</span>
+        <span className="text-neutral-400 text-[11px] shrink-0">({cur.city})</span>
+        <span className="text-neutral-300 font-medium truncate">a activé son pass 1 an</span>
+        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono bg-white/10 text-amber-300 border border-white/10 shrink-0">
+          {cur.op}
+        </span>
+        <span className="text-[10px] text-neutral-500 hidden sm:inline shrink-0">• {cur.time}</span>
       </div>
     </div>
   )

@@ -4,6 +4,7 @@ import FaqView from './components/FaqView'
 import TrackView from './components/TrackView'
 import WaitingView from './components/WaitingView'
 import OwnerView from './components/OwnerView'
+import AmbientParticles from './components/AmbientParticles'
 
 function App() {
   const getInitialView = () => {
@@ -46,6 +47,7 @@ function App() {
 
   return (
     <div className="page-shell">
+      <AmbientParticles />
       <div className="fog-overlay" aria-hidden="true" />
       <div className="glow glow-top" aria-hidden="true" />
       <div className="glow glow-bottom" aria-hidden="true" />

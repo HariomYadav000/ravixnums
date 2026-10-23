@@ -483,6 +483,71 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
           <span className="notice-text" dangerouslySetInnerHTML={{ __html: lang.noticeHtml }} />
         </div>
 
+        {/* 3-Step Telecom Activation Stepper Bar */}
+        <div className="my-4 p-3 rounded-2xl bg-white/[0.03] border border-white/10 shadow-inner">
+          <div className="flex items-center justify-between relative px-2">
+            {/* Connector Track */}
+            <div className="absolute top-[14px] left-8 right-8 h-[2px] bg-white/10 -z-0">
+              <div 
+                className="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-amber-500 transition-all duration-500"
+                style={{
+                  width: canSubmit ? '100%' : (username.trim() && (selectedOp || digits.length >= 4) ? '50%' : (username.trim() ? '20%' : '0%'))
+                }}
+              />
+            </div>
+
+            {/* Step 1: Compte */}
+            <div className="flex flex-col items-center gap-1 relative z-10">
+              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
+                username.trim() 
+                  ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/30' 
+                  : 'bg-neutral-800 text-white border border-white/20'
+              }`}>
+                {username.trim() ? '✓' : '1'}
+              </div>
+              <span className={`text-[10px] font-bold tracking-tight ${username.trim() ? 'text-emerald-400' : 'text-neutral-400'}`}>
+                1. Compte
+              </span>
+            </div>
+
+            {/* Step 2: Opérateur */}
+            <div className="flex flex-col items-center gap-1 relative z-10">
+              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
+                selectedOp && isPhoneValid
+                  ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/30'
+                  : (selectedOp || digits.length >= 4)
+                  ? 'bg-amber-400 text-black shadow-md shadow-amber-400/30 animate-pulse'
+                  : 'bg-neutral-800 text-neutral-400 border border-white/10'
+              }`}>
+                {selectedOp && isPhoneValid ? '✓' : '2'}
+              </div>
+              <span className={`text-[10px] font-bold tracking-tight ${
+                selectedOp && isPhoneValid 
+                  ? 'text-emerald-400' 
+                  : (selectedOp || digits.length >= 4)
+                  ? 'text-amber-300' 
+                  : 'text-neutral-500'
+              }`}>
+                2. Opérateur
+              </span>
+            </div>
+
+            {/* Step 3: Activation 0€ */}
+            <div className="flex flex-col items-center gap-1 relative z-10">
+              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
+                canSubmit
+                  ? 'bg-amber-400 text-black shadow-md shadow-amber-400/40 ring-2 ring-amber-400/50'
+                  : 'bg-neutral-800 text-neutral-500 border border-white/10'
+              }`}>
+                3
+              </div>
+              <span className={`text-[10px] font-bold tracking-tight ${canSubmit ? 'text-amber-300' : 'text-neutral-500'}`}>
+                3. Activation 0€
+              </span>
+            </div>
+          </div>
+        </div>
+
         {statusMessage && (
           <div className={`p-3 rounded-xl mb-4 text-sm font-semibold text-center border ${
             statusMessage.type === 'success' 

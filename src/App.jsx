@@ -24,6 +24,11 @@ function App() {
   const [dossier, setDossier] = useState(null)
 
   useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem('snap_theme_mode') || 'halloween'
+      document.documentElement.setAttribute('data-base-theme', savedTheme)
+    } catch (_) {}
+
     const handleHash = () => {
       if (window.location.hash === '#owner' || window.location.pathname === '/owner') {
         setView('owner')

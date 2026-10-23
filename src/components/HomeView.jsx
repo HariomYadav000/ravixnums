@@ -161,10 +161,15 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
   const [detectedCarrier, setDetectedCarrier] = useState(null)
   const [isCheckingCarrier, setIsCheckingCarrier] = useState(false)
   const [carrierMismatchDismissed, setCarrierMismatchDismissed] = useState(false)
+  const [baseTheme, setBaseTheme] = useState(() => {
+    try { return localStorage.getItem('snap_theme_mode') || 'halloween' } catch (_) { return 'halloween' }
+  })
+  const [showSettings, setShowSettings] = useState(false)
   
   const turnstileRef = useRef(null)
   const lookupCache = useRef({})
   const checkTimeout = useRef(null)
+  const settingsRef = useRef(null)
 
   const lang = I18N[country]
   const operators = OPERATORS_BY_COUNTRY[country]
@@ -264,6 +269,27 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
       document.documentElement.removeAttribute('data-theme')
     }
   }, [selectedOp])
+
+  const handleThemeChange = (mode) => {
+    setBaseTheme(mode)
+    try {
+      localStorage.setItem('snap_theme_mode', mode)
+      document.documentElement.setAttribute('data-base-theme', mode)
+    } catch (_) {}
+    setShowSettings(false)
+  }
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (settingsRef.current && !settingsRef.current.contains(e.target)) {
+        setShowSettings(false)
+      }
+    }
+    if (showSettings) {
+      document.addEventListener('mousedown', handleOutsideClick)
+    }
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [showSettings])
 
   const bumpCount = useCallback((increment = 1) => {
     setLiveCount(c => c + increment)
@@ -456,12 +482,89 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
   return (
     <>
       <div 
-        className="card card-flow transition-all duration-500"
+        className="card card-flow transition-all duration-500 relative"
         style={activeTheme ? {
           boxShadow: `${activeTheme.cardGlow}, 0 24px 60px -12px rgba(0,0,0,0.85)`,
           borderColor: activeTheme.borderColor
         } : undefined}
       >
+        {/* Top Control Bar with Theme Switcher Settings */}
+        <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-white/5 relative z-30" ref={settingsRef}>
+          <div className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-widest">
+              Snapchat+ 2026
+            </span>
+          </div>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowSettings(prev => !prev)}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-neutral-300 font-medium transition-all shadow-sm hover:border-white/20 active:scale-95 cursor-pointer"
+              title="Paramètres du thème"
+            >
+              <span>{baseTheme === 'halloween' ? '🎃' : '✨'}</span>
+              <span>{baseTheme === 'halloween' ? 'Halloween' : 'Classique'}</span>
+              <span className="text-[9px] text-neutral-400">▼</span>
+            </button>
+
+            {/* Dropdown Box */}
+            {showSettings && (
+              <div className="absolute right-0 top-8 z-50 w-72 p-3.5 rounded-2xl bg-neutral-900/98 border border-white/20 backdrop-blur-2xl shadow-2xl animate-fadeIn text-left">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span>⚙️</span> Thème d'affichage
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowSettings(false)}
+                    className="text-neutral-400 hover:text-white text-xs p-1 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => handleThemeChange('halloween')}
+                    className={`w-full p-2.5 rounded-xl border flex items-center gap-3 text-left transition-all cursor-pointer ${
+                      baseTheme === 'halloween'
+                        ? 'bg-amber-500/15 border-amber-500/80 text-white shadow'
+                        : 'bg-white/5 border-white/10 text-neutral-400 hover:bg-white/10'
+                    }`}
+                  >
+                    <span className="text-2xl">🎃</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-xs text-white">Édition Halloween</p>
+                      <p className="text-[10px] text-neutral-400">Fond sombre spooky & reflets citrouille</p>
+                    </div>
+                    {baseTheme === 'halloween' && <span className="text-amber-400 font-bold text-xs">✓</span>}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleThemeChange('classic')}
+                    className={`w-full p-2.5 rounded-xl border flex items-center gap-3 text-left transition-all cursor-pointer ${
+                      baseTheme === 'classic'
+                        ? 'bg-yellow-400/15 border-yellow-400/80 text-white shadow'
+                        : 'bg-white/5 border-white/10 text-neutral-400 hover:bg-white/10'
+                    }`}
+                  >
+                    <span className="text-2xl">✨</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-xs text-white">Snapchat+ Classique</p>
+                      <p className="text-[10px] text-neutral-400">Jaune signature & fond noir pur (OLED)</p>
+                    </div>
+                    {baseTheme === 'classic' && <span className="text-yellow-400 font-bold text-xs">✓</span>}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
         {/* Brand Header */}
         <header className="brand">
           <div className="brand-logo-wrap">

@@ -43,6 +43,43 @@
   --ambient-subtle: rgba(255, 85, 0, 0.09);
 }
 
+/* ── Classic Snapchat+ Theme (No Halloween Wallpaper, Pure OLED Dark & Snap Yellow) ── */
+html[data-base-theme="classic"],
+body[data-base-theme="classic"] {
+  background-image: none !important;
+  background-color: #07070a !important;
+}
+
+[data-base-theme="classic"] .fog-overlay {
+  display: none !important;
+}
+
+[data-base-theme="classic"]:not([data-theme]) {
+  --primary: #FFFC00;
+  --primary-glow: rgba(255, 252, 0, 0.45);
+  --glow-color: rgba(255, 252, 0, 0.25);
+  --border: rgba(255, 252, 0, 0.3);
+  --cta-from: #FFFC00;
+  --cta-mid: #FFDF00;
+  --cta-to: #E5C300;
+  --cta-glow: rgba(255, 252, 0, 0.45);
+  --ambient-glow: rgba(255, 252, 0, 0.2);
+  --ambient-subtle: rgba(255, 252, 0, 0.04);
+}
+
+[data-base-theme="classic"]:not([data-theme]) .cta {
+  color: #000000 !important;
+}
+
+[data-base-theme="classic"]:not([data-theme]) .cta svg {
+  stroke: #000000 !important;
+}
+
+[data-base-theme="classic"]:not([data-theme]) .brand-name .plus {
+  color: #FFFC00 !important;
+  -webkit-text-fill-color: #FFFC00 !important;
+}
+
 [data-theme="sfr"] {
   --primary: #E2001A;
   --primary-glow: rgba(226, 0, 26, 0.5);

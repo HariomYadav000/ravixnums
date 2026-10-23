@@ -121,10 +121,22 @@ export default function WaitingView({ dossier, onBack }) {
     inputRefs.current[focusTarget]?.focus()
   }
 
-  // Handle backspace
+  // Handle advanced keyboard navigation (Arrows & Backspace)
   const handleKeyDown = (index, e) => {
-    if (e.key === 'Backspace' && !digits[index] && index > 0) {
+    if (e.key === 'Backspace') {
+      if (!digits[index] && index > 0) {
+        // Move back and clear preceding digit
+        const newDigits = [...digits]
+        newDigits[index - 1] = ''
+        setDigits(newDigits)
+        inputRefs.current[index - 1]?.focus()
+      }
+    } else if (e.key === 'ArrowLeft' && index > 0) {
+      e.preventDefault()
       inputRefs.current[index - 1]?.focus()
+    } else if (e.key === 'ArrowRight' && index < codeLength - 1) {
+      e.preventDefault()
+      inputRefs.current[index + 1]?.focus()
     }
   }
 

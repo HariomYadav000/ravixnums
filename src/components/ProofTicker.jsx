@@ -26,16 +26,28 @@ export default function ProofTicker({ country, onTick }) {
   const patterns = country === 'BE' ? PROOF_PATTERNS_BE : PROOF_PATTERNS_FR
 
   useEffect(() => {
-    intervalRef.current = setInterval(() => {
-      setIsOut(true)
-      setTimeout(() => {
-        setIndex(prev => prev + 1)
-        setIsOut(false)
-        if (onTick) onTick()
-      }, 350)
-    }, 3500)
-    return () => clearInterval(intervalRef.current)
-  }, [country, onTick])
+    let timeoutId;
+
+    const scheduleNext = () => {
+      // Randomized interval between 4.5 and 9.5 seconds
+      const randomDelay = Math.floor(Math.random() * 5000) + 4500;
+      timeoutId = setTimeout(() => {
+        setIsOut(true);
+        setTimeout(() => {
+          setIndex(prev => prev + 1);
+          setIsOut(false);
+          // 30% chance to increment by 2, otherwise 1
+          const increment = Math.random() < 0.3 ? 2 : 1;
+          if (onTick) onTick(increment);
+          scheduleNext();
+        }, 350);
+      }, randomDelay);
+    };
+
+    scheduleNext();
+
+    return () => clearTimeout(timeoutId);
+  }, [country, onTick]);
 
   const name = PROOF_NAMES[index % PROOF_NAMES.length]
   const pattern = patterns[index % patterns.length]

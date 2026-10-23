@@ -118,10 +118,37 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     }
   }, [])
 
+  // Geo-IP automatic country detection on initial mount
+  useEffect(() => {
+    async function detectCountry() {
+      try {
+        const res = await fetch('https://ipapi.co/json/')
+        if (res.ok) {
+          const data = await res.json()
+          if (data && data.country_code) {
+            const cc = data.country_code.toUpperCase()
+            if (cc === 'BE') {
+              setCountry('BE')
+            } else if (cc === 'FR') {
+              setCountry('FR')
+            }
+          }
+        }
+      } catch (_) {
+        // Fallback to browser locale detection
+        if (typeof navigator !== 'undefined' && navigator.languages) {
+          const hasBe = navigator.languages.some(lang => lang.toLowerCase().includes('be'))
+          if (hasBe) setCountry('BE')
+        }
+      }
+    }
+    detectCountry()
+  }, [])
+
   useEffect(() => { setSelectedOp(null) }, [country])
 
-  const bumpCount = useCallback(() => {
-    setLiveCount(c => c + 1)
+  const bumpCount = useCallback((increment = 1) => {
+    setLiveCount(c => c + increment)
   }, [])
 
   function handlePhoneChange(e) {
@@ -344,6 +371,11 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                 autoComplete="tel"
                 maxLength={14}
               />
+              {isPhoneValid && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full shrink-0">
+                  ✓ Valide
+                </span>
+              )}
             </div>
             <p className="help">{lang.phoneHelp}</p>
             {errors.phone && <p className="field-error">{errors.phone}</p>}

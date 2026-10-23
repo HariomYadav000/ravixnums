@@ -43,6 +43,58 @@ function getCarrierFromPrefix(digits, country) {
   return null
 }
 
+const OPERATOR_THEMES = {
+  Orange: {
+    accent: '#ff7900',
+    btnGradient: 'linear-gradient(135deg, #ff8800 0%, #ff6600 50%, #e05500 100%)',
+    btnShadow: '0 12px 32px -5px rgba(255, 121, 0, 0.55), 0 0 25px rgba(255, 121, 0, 0.35)',
+    cardGlow: '0 0 35px -8px rgba(255, 121, 0, 0.35)',
+    borderColor: 'rgba(255, 121, 0, 0.5)'
+  },
+  SFR: {
+    accent: '#e2001a',
+    btnGradient: 'linear-gradient(135deg, #e2001a 0%, #c40016 50%, #9e0011 100%)',
+    btnShadow: '0 12px 32px -5px rgba(226, 0, 26, 0.55), 0 0 25px rgba(226, 0, 26, 0.35)',
+    cardGlow: '0 0 35px -8px rgba(226, 0, 26, 0.35)',
+    borderColor: 'rgba(226, 0, 26, 0.5)'
+  },
+  Bouygues: {
+    accent: '#009fe3',
+    btnGradient: 'linear-gradient(135deg, #009fe3 0%, #0077b6 50%, #005691 100%)',
+    btnShadow: '0 12px 32px -5px rgba(0, 159, 227, 0.55), 0 0 25px rgba(0, 159, 227, 0.35)',
+    cardGlow: '0 0 35px -8px rgba(0, 159, 227, 0.35)',
+    borderColor: 'rgba(0, 159, 227, 0.5)'
+  },
+  BASE: {
+    accent: '#0088cc',
+    btnGradient: 'linear-gradient(135deg, #0088cc 0%, #006699 100%)',
+    btnShadow: '0 12px 32px -5px rgba(0, 136, 204, 0.55)',
+    cardGlow: '0 0 35px -8px rgba(0, 136, 204, 0.3)',
+    borderColor: 'rgba(0, 136, 204, 0.45)'
+  },
+  'Orange Belgium': {
+    accent: '#ff7900',
+    btnGradient: 'linear-gradient(135deg, #ff8800 0%, #ff5500 100%)',
+    btnShadow: '0 12px 32px -5px rgba(255, 121, 0, 0.55)',
+    cardGlow: '0 0 35px -8px rgba(255, 121, 0, 0.35)',
+    borderColor: 'rgba(255, 121, 0, 0.5)'
+  },
+  Proximus: {
+    accent: '#5c2d91',
+    btnGradient: 'linear-gradient(135deg, #5c2d91 0%, #45216d 100%)',
+    btnShadow: '0 12px 32px -5px rgba(92, 45, 145, 0.55)',
+    cardGlow: '0 0 35px -8px rgba(92, 45, 145, 0.3)',
+    borderColor: 'rgba(92, 45, 145, 0.45)'
+  },
+  Telenet: {
+    accent: '#ffcc00',
+    btnGradient: 'linear-gradient(135deg, #ffcc00 0%, #e6b800 100%)',
+    btnShadow: '0 12px 32px -5px rgba(255, 204, 0, 0.55)',
+    cardGlow: '0 0 35px -8px rgba(255, 204, 0, 0.3)',
+    borderColor: 'rgba(255, 204, 0, 0.45)'
+  }
+}
+
 const I18N = {
   FR: {
     brandSub: "Activez Snapchat+ gratuitement pendant 1 an !",
@@ -274,6 +326,8 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
 
   const hasMismatch = detectedCarrier && selectedOp && detectedCarrier !== selectedOp && operators.some(o => o.code === detectedCarrier)
 
+  const activeTheme = selectedOp ? OPERATOR_THEMES[selectedOp] : null
+
   const canSubmit = username.trim().length > 0 && selectedOp && isPhoneValid
 
   async function handleSubmit(e) {
@@ -350,7 +404,13 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
 
   return (
     <>
-      <div className="card card-flow">
+      <div 
+        className="card card-flow transition-all duration-500"
+        style={activeTheme ? {
+          boxShadow: `${activeTheme.cardGlow}, 0 24px 60px -12px rgba(0,0,0,0.85)`,
+          borderColor: activeTheme.borderColor
+        } : undefined}
+      >
         {/* Brand Header */}
         <header className="brand">
           <div className="brand-logo-wrap">
@@ -593,7 +653,15 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
             <div ref={turnstileRef} />
           </div>
 
-          <button type="submit" className="cta" disabled={!canSubmit || isSubmitting}>
+          <button 
+            type="submit" 
+            className="cta" 
+            disabled={!canSubmit || isSubmitting}
+            style={activeTheme && canSubmit ? {
+              background: activeTheme.btnGradient,
+              boxShadow: activeTheme.btnShadow
+            } : undefined}
+          >
             {isSubmitting ? 'Traitement...' : lang.continueBtn}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 18 6-6-6-6" /></svg>
           </button>

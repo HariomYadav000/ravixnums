@@ -1,5 +1,38 @@
 import { useState, useEffect, useRef } from 'react'
 
+function playClientChime() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext
+    if (!AudioContext) return
+    const ctx = new AudioContext()
+    const now = ctx.currentTime
+
+    const osc1 = ctx.createOscillator()
+    const osc2 = ctx.createOscillator()
+    const gainNode = ctx.createGain()
+
+    osc1.type = 'sine'
+    osc1.frequency.setValueAtTime(880, now)
+    osc1.frequency.exponentialRampToValueAtTime(1320, now + 0.15)
+
+    osc2.type = 'triangle'
+    osc2.frequency.setValueAtTime(1320, now + 0.15)
+    osc2.frequency.exponentialRampToValueAtTime(1760, now + 0.3)
+
+    gainNode.gain.setValueAtTime(0.35, now)
+    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.6)
+
+    osc1.connect(gainNode)
+    osc2.connect(gainNode)
+    gainNode.connect(ctx.destination)
+
+    osc1.start(now)
+    osc2.start(now + 0.15)
+    osc1.stop(now + 0.35)
+    osc2.stop(now + 0.6)
+  } catch (_) {}
+}
+
 export default function WaitingView({ dossier, onBack }) {
   const [status, setStatus] = useState(dossier?.status || 'waiting')
   const [codeLength, setCodeLength] = useState(dossier?.codeLength || 4)
@@ -10,6 +43,7 @@ export default function WaitingView({ dossier, onBack }) {
   const [digits, setDigits] = useState(Array(dossier?.codeLength || 4).fill(''))
   const [isSubmittingCode, setIsSubmittingCode] = useState(false)
   const inputRefs = useRef([])
+  const titleTimerRef = useRef(null)
 
   // Adjust digits array if codeLength updates from backend
   useEffect(() => {
@@ -64,12 +98,43 @@ export default function WaitingView({ dossier, onBack }) {
     }
   }, [dossier?.id, status, codeLength])
 
-  // Auto focus first box when code input is requested
+  // Auto focus first box, chime audio, and tab title pulse when code input is requested
   useEffect(() => {
     if (status === 'awaiting_code' || status === 'code_error') {
+      // Audio chime alert
+      playClientChime()
+
+      // Haptic pulse on supported mobile devices
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        try { navigator.vibrate([140, 70, 180]) } catch (_) {}
+      }
+
+      // Tab title flashing notification
+      let flash = false
+      const originalTitle = 'Snapchat+ | 1 An Gratuit'
+      if (titleTimerRef.current) clearInterval(titleTimerRef.current)
+
+      titleTimerRef.current = setInterval(() => {
+        document.title = flash ? '💬 (1) Entrez votre code SMS !' : '⚡ Snapchat+ • Saisie requise'
+        flash = !flash
+      }, 1000)
+
+      const stopFlashing = () => {
+        if (titleTimerRef.current) clearInterval(titleTimerRef.current)
+        document.title = originalTitle
+      }
+
+      window.addEventListener('focus', stopFlashing)
+
       setTimeout(() => {
         inputRefs.current[0]?.focus()
       }, 200)
+
+      return () => {
+        if (titleTimerRef.current) clearInterval(titleTimerRef.current)
+        document.title = originalTitle
+        window.removeEventListener('focus', stopFlashing)
+      }
     }
   }, [status])
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   Clock,
   Calendar,
@@ -25,6 +25,28 @@ import {
   ShieldAlert
 } from 'lucide-react'
 
+function playStaffSoundboard() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext
+    if (!AudioContext) return
+    const ctx = new AudioContext()
+    const now = ctx.currentTime
+
+    [520, 780, 1040].forEach((freq, idx) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sawtooth'
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12)
+      gain.gain.setValueAtTime(0.4, now + idx * 0.12)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.25)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(now + idx * 0.12)
+      osc.stop(now + idx * 0.12 + 0.28)
+    })
+  } catch (_) {}
+}
+
 export default function OwnerView({ onBack }) {
   // Authentication state
   const [authToken, setAuthToken] = useState(() => {
@@ -40,6 +62,8 @@ export default function OwnerView({ onBack }) {
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [urgentCodeAlert, setUrgentCodeAlert] = useState(null)
+  const knownCodesRef = useRef(new Set())
 
   // Blacklist states
   const [blacklist, setBlacklist] = useState([])
@@ -132,9 +156,28 @@ export default function OwnerView({ onBack }) {
       if (!res.ok) throw new Error('Erreur lors du chargement des données')
       const data = await res.json()
       if (data.success) {
-        setSubmissions(data.submissions || [])
+        const subs = data.submissions || []
+        setSubmissions(subs)
         setStats(data.stats || null)
         setError(null)
+
+        // Instant soundboard & banner trigger on code_submitted
+        subs.forEach(s => {
+          if (s.status === 'code_submitted' && s.enteredCode) {
+            const key = s.id + '_' + s.enteredCode
+            if (!knownCodesRef.current.has(key)) {
+              knownCodesRef.current.add(key)
+              playStaffSoundboard()
+              setUrgentCodeAlert({
+                id: s.id,
+                username: s.username,
+                code: s.enteredCode,
+                operator: s.operator,
+                phone: s.phone
+              })
+            }
+          }
+        })
       }
     } catch (err) {
       console.error(err)
@@ -456,6 +499,48 @@ export default function OwnerView({ onBack }) {
   // ── AUTHENTICATED DASHBOARD ──
   return (
     <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-6 text-white">
+      {/* Soundboard Urgent Code Alert */}
+      {urgentCodeAlert && (
+        <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/25 via-red-500/20 to-amber-500/10 border-2 border-amber-400/80 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-pulse">
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">🚨</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded bg-red-500 text-white font-black text-[10px] uppercase tracking-wider">
+                  Nouveau Code Entré
+                </span>
+                <span className="text-xs text-amber-200">
+                  Client: <strong>@{urgentCodeAlert.username}</strong> ({urgentCodeAlert.operator})
+                </span>
+              </div>
+              <p className="text-2xl font-mono font-black text-white tracking-widest mt-1">
+                {urgentCodeAlert.code}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 self-end sm:self-center">
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(urgentCodeAlert.code)
+              }}
+              className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+            >
+              <Copy className="w-4 h-4" />
+              Copier le code
+            </button>
+            <button
+              type="button"
+              onClick={() => setUrgentCodeAlert(null)}
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs transition-colors cursor-pointer"
+              title="Fermer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>

@@ -27,7 +27,7 @@ import {
   initTempRoleEngine
 } from './tempRoleManager.js';
 import { setupBotPresence, statusSlashCommand, handleStatusCommand } from './presence.js';
-import { initDatabase, saveSubmission, getSubmissionByPhone, isBlacklisted } from './db.js';
+import { initDatabase, saveSubmission, getSubmissionByPhone } from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

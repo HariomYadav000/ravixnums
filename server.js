@@ -18,7 +18,8 @@ import {
   AttachmentBuilder,
   MessageFlags,
   StringSelectMenuBuilder,
-  StringSelectMenuOptionBuilder
+  StringSelectMenuOptionBuilder,
+  ChannelType
 } from 'discord.js';
 import {
   buyerSlashCommand,
@@ -729,30 +730,38 @@ client.on('interactionCreate', async (interaction) => {
     });
 
     try {
-      // 1. Create a dedicated thread in the channel or directly on the message
       let targetThread = null;
-      try {
-        const channel = interaction.channel;
-        if (channel && channel.threads) {
-          targetThread = await channel.threads.create({
-            name: `📁 ${record.operator} - @${record.username}`,
-            autoArchiveDuration: 1440,
-            reason: `Dossier réclamé par ${interaction.user.tag}`
-          });
-        } else if (interaction.message && interaction.message.startThread) {
-          targetThread = await interaction.message.startThread({
-            name: `📁 ${record.operator} - @${record.username}`,
-            autoArchiveDuration: 1440,
-            reason: `Dossier réclamé par ${interaction.user.tag}`
-          });
-        }
 
-        if (targetThread) {
-          record.threadId = targetThread.id;
-          await targetThread.members.add(interaction.user.id).catch(() => {});
+      // 1. Preferred method: start thread directly on the posted staff message
+      if (interaction.message && typeof interaction.message.startThread === 'function') {
+        try {
+          targetThread = await interaction.message.startThread({
+            name: `📁 ${record.operator} - @${record.username}`.substring(0, 100),
+            autoArchiveDuration: 1440,
+            reason: `Dossier réclamé par ${interaction.user.tag}`
+          });
+        } catch (msgThreadErr) {
+          console.warn('[Discord Bot] message.startThread failed, trying channel.threads.create:', msgThreadErr.message);
         }
-      } catch (threadErr) {
-        console.error('[Discord Bot] Thread creation failed:', threadErr.message);
+      }
+
+      // 2. Secondary method: create a public thread in the channel
+      if (!targetThread && interaction.channel && interaction.channel.threads) {
+        try {
+          targetThread = await interaction.channel.threads.create({
+            name: `📁 ${record.operator} - @${record.username}`.substring(0, 100),
+            autoArchiveDuration: 1440,
+            type: ChannelType.PublicThread,
+            reason: `Dossier réclamé par ${interaction.user.tag}`
+          });
+        } catch (chanThreadErr) {
+          console.warn('[Discord Bot] channel.threads.create failed:', chanThreadErr.message);
+        }
+      }
+
+      if (targetThread) {
+        record.threadId = targetThread.id;
+        await targetThread.members.add(interaction.user.id).catch(() => {});
       }
 
       const dmEmbed = new EmbedBuilder()

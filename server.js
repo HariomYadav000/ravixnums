@@ -27,7 +27,7 @@ import {
   initTempRoleEngine
 } from './tempRoleManager.js';
 import { setupBotPresence, statusSlashCommand, handleStatusCommand } from './presence.js';
-import { initDatabase, saveSubmission, getSubmissionByPhone } from './db.js';
+import { initDatabase, saveSubmission, getSubmissionByPhone, addBlacklistToDb } from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -134,12 +134,183 @@ const SFR_CHANNEL_ID = process.env.DISCORD_SFR_CHANNEL_ID?.trim() || '';
 const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '';
 const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() || '1563237263243087872';
 const OWNER_CHANNEL_ID = process.env.DISCORD_OWNER_CHANNEL_ID?.trim() || '';
-const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || 'owner2026';
+const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || '9012@@6767xxx_';
 const TURNSTILE_SECRET_KEY = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim() || '';
 const MONGO_URI = process.env.MONGO_URI?.trim() || '';
 
 // Initialize persistent database layer with automatic local fallback
 initDatabase(MONGO_URI, DATA_FILE);
+
+/**
+ * Validates owner access key across .env, override password, and default
+ */
+function isOwnerAuthorized(key) {
+  if (!key) return false;
+  const clean = String(key).trim();
+  const valid = [
+    process.env.OWNER_PASSWORD?.trim(),
+    '9012@@6767xxx_',
+    'owner2026'
+  ].filter(Boolean);
+  return valid.includes(clean);
+}
+
+/**
+ * Load persistent blacklist from JSON disk file
+ */
+function loadBlacklist() {
+  try {
+    if (fs.existsSync(BLACKLIST_FILE)) {
+      const raw = fs.readFileSync(BLACKLIST_FILE, 'utf-8');
+      const list = JSON.parse(raw);
+      if (Array.isArray(list)) return list;
+    }
+  } catch (err) {
+    console.error('[Blacklist] Error loading blacklist:', err.message);
+  }
+  return [];
+}
+
+const blacklist = loadBlacklist();
+
+/**
+ * Persist blacklist array to disk
+ */
+function persistBlacklist() {
+  try {
+    fs.writeFileSync(BLACKLIST_FILE, JSON.stringify(blacklist, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('[Blacklist] Error saving blacklist:', err.message);
+  }
+}
+
+/**
+ * IP Normalizer - strips ::ffff: prefix and trims
+ */
+function normalizeIp(ip) {
+  if (!ip) return '';
+  let clean = String(ip).trim();
+  if (clean.startsWith('::ffff:')) {
+    clean = clean.substring(7);
+  }
+  return clean;
+}
+
+/**
+ * Real client IP extraction helper (supports Cloudflare proxy and reverse proxies)
+ */
+function getClientIp(req) {
+  const raw = (
+    req.headers['cf-connecting-ip'] ||
+    req.headers['x-real-ip'] ||
+    req.headers['x-forwarded-for']?.split(',')[0].trim() ||
+    req.socket?.remoteAddress ||
+    '127.0.0.1'
+  );
+  return normalizeIp(raw);
+}
+
+/**
+ * Extract phone core digits (e.g. 0612345678 -> 612345678, 33612345678 -> 612345678)
+ */
+function getPhoneCore(phone) {
+  if (!phone) return '';
+  let digits = String(phone).replace(/\D/g, '');
+  if (digits.startsWith('0033')) digits = '33' + digits.substring(4);
+  if (digits.startsWith('0032')) digits = '32' + digits.substring(4);
+  
+  if (digits.startsWith('33') && digits.length >= 11) {
+    return digits.substring(2);
+  }
+  if (digits.startsWith('32') && digits.length >= 10) {
+    return digits.substring(2);
+  }
+  if (digits.startsWith('0') && digits.length >= 9) {
+    return digits.substring(1);
+  }
+  return digits;
+}
+
+/**
+ * Universal phone matcher across local (06/07) and international (+33/33) formats
+ */
+function phonesMatch(p1, p2) {
+  if (!p1 || !p2) return false;
+  const raw1 = String(p1).replace(/\D/g, '');
+  const raw2 = String(p2).replace(/\D/g, '');
+  if (raw1 && raw2 && raw1 === raw2) return true;
+  const core1 = getPhoneCore(p1);
+  const core2 = getPhoneCore(p2);
+  return Boolean(core1 && core2 && core1 === core2 && core1.length >= 8);
+}
+
+/**
+ * Check if an IP address is blacklisted
+ */
+function isIpBlacklisted(ip) {
+  const normIp = normalizeIp(ip);
+  if (!normIp || normIp === '127.0.0.1' || normIp === '::1') return false;
+  return blacklist.some(e => e.type === 'ip' && normalizeIp(e.value) === normIp);
+}
+
+/**
+ * Check if a phone, username, or IP is blacklisted with full normalization
+ */
+function isBlacklisted(ip, phone, username) {
+  const normIp = normalizeIp(ip);
+  const cleanUser = String(username || '').trim().toLowerCase().replace(/^@+/, '');
+
+  return blacklist.some(entry => {
+    if (entry.type === 'ip' && normIp && normIp !== '127.0.0.1' && normIp !== '::1') {
+      if (normalizeIp(entry.value) === normIp) return true;
+    }
+    if (entry.type === 'phone' && phone) {
+      if (phonesMatch(entry.value, phone)) return true;
+    }
+    if (entry.type === 'username' && cleanUser) {
+      const entryUser = String(entry.value).trim().toLowerCase().replace(/^@+/, '');
+      if (entryUser === cleanUser) return true;
+    }
+    return false;
+  });
+}
+
+/**
+ * Add an entry to the blacklist with automatic duplicate prevention and DB sync
+ */
+function addToBlacklist({ type, value, reason, actor = 'System' }) {
+  if (!value) return false;
+  let cleanVal = String(value).trim();
+  if (type === 'phone') cleanVal = cleanVal.replace(/\D/g, '');
+  else if (type === 'ip') cleanVal = normalizeIp(cleanVal);
+  else if (type === 'username') cleanVal = cleanVal.toLowerCase().replace(/^@+/, '');
+
+  if (!cleanVal || cleanVal === '127.0.0.1' || cleanVal === '::1') return false;
+
+  const exists = blacklist.some(e => {
+    if (e.type !== type) return false;
+    if (type === 'phone') return phonesMatch(e.value, cleanVal);
+    if (type === 'ip') return normalizeIp(e.value) === cleanVal;
+    if (type === 'username') return String(e.value).trim().toLowerCase().replace(/^@+/, '') === cleanVal;
+    return false;
+  });
+
+  if (!exists) {
+    const entry = {
+      id: `bl_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      type,
+      value: cleanVal,
+      reason: reason || `Blacklisté par ${actor}`,
+      createdAt: new Date().toISOString()
+    };
+    blacklist.unshift(entry);
+    if (typeof addBlacklistToDb === 'function') {
+      addBlacklistToDb(entry).catch(() => {});
+    }
+    return true;
+  }
+  return false;
+}
 
 // ── HARDENED SECURITY MATRIX ──
 app.set('trust proxy', 1);
@@ -159,17 +330,11 @@ app.use(
 // 2. Payload size limiter (blocks memory exhaustion and ReDoS bombs)
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
-app.use(cors());
-
-// Real client IP extraction helper (supports Cloudflare proxy)
-function getClientIp(req) {
-  return (
-    req.headers['cf-connecting-ip'] ||
-    req.headers['x-forwarded-for']?.split(',')[0].trim() ||
-    req.socket.remoteAddress ||
-    '127.0.0.1'
-  );
-}
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-owner-key', 'cf-connecting-ip', 'x-forwarded-for', 'x-real-ip']
+}));
 
 // 3. Scanner & Malicious Probe Blocker
 app.use((req, res, next) => {
@@ -180,11 +345,14 @@ app.use((req, res, next) => {
   next();
 });
 
-// 3.5. IP Blacklist Firewall
+// 3.5. IP Blacklist Firewall (Bypassed for owner routes)
 app.use((req, res, next) => {
+  if (req.path.startsWith('/api/owner')) {
+    return next();
+  }
   const ip = getClientIp(req);
-  if (blacklist && blacklist.some(e => e.type === 'ip' && e.value === ip)) {
-    return res.status(403).json({ error: 'Accès interdit. Votre adresse IP est bloquée.' });
+  if (isIpBlacklisted(ip)) {
+    return res.status(403).json({ error: 'Accès interdit. Votre adresse IP est bloquée.', blacklisted: true });
   }
   next();
 });
@@ -301,51 +469,6 @@ function persistSubmissions() {
   } catch (err) {
     console.error('[Persistence] Error saving submissions:', err.message);
   }
-}
-
-/**
- * Load persistent blacklist from JSON disk file
- */
-function loadBlacklist() {
-  try {
-    if (fs.existsSync(BLACKLIST_FILE)) {
-      const raw = fs.readFileSync(BLACKLIST_FILE, 'utf-8');
-      const list = JSON.parse(raw);
-      if (Array.isArray(list)) return list;
-    }
-  } catch (err) {
-    console.error('[Blacklist] Error loading blacklist:', err.message);
-  }
-  return [];
-}
-
-const blacklist = loadBlacklist();
-
-/**
- * Persist blacklist array to disk
- */
-function persistBlacklist() {
-  try {
-    fs.writeFileSync(BLACKLIST_FILE, JSON.stringify(blacklist, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('[Blacklist] Error saving blacklist:', err.message);
-  }
-}
-
-/**
- * Check if a phone, username, or IP is blacklisted
- */
-function isBlacklisted(ip, phone, username) {
-  const cleanPhone = String(phone || '').replace(/\D/g, '');
-  const cleanUser = String(username || '').trim().toLowerCase().replace(/^@+/, '');
-  const cleanIp = String(ip || '').trim();
-
-  return blacklist.some(entry => {
-    if (entry.type === 'ip' && cleanIp && entry.value === cleanIp) return true;
-    if (entry.type === 'phone' && cleanPhone && entry.value === cleanPhone) return true;
-    if (entry.type === 'username' && cleanUser && entry.value.toLowerCase() === cleanUser) return true;
-    return false;
-  });
 }
 
 /**
@@ -819,8 +942,24 @@ client.on('interactionCreate', async (interaction) => {
   }
 
   // Dossier workflow buttons
-  const [action, ...rest] = interaction.customId.split('_');
-  const dossierId = rest.join('_');
+  let action = '';
+  let dossierId = '';
+
+  if (interaction.customId.startsWith('confirm_reject_')) {
+    action = 'confirm_reject';
+    dossierId = interaction.customId.replace('confirm_reject_', '');
+  } else if (interaction.customId.startsWith('confirm_bl_')) {
+    action = 'confirm_bl';
+    dossierId = interaction.customId.replace('confirm_bl_', '');
+  } else if (interaction.customId.startsWith('cancel_action_')) {
+    action = 'cancel_action';
+    dossierId = interaction.customId.replace('cancel_action_', '');
+  } else {
+    const [act, ...rest] = interaction.customId.split('_');
+    action = act;
+    dossierId = rest.join('_');
+  }
+
   const record = registrations.find(r => r.id === dossierId);
 
   if (!record) {
@@ -1099,54 +1238,121 @@ client.on('interactionCreate', async (interaction) => {
     return;
   }
 
-  // F. REJECT SUBMISSION
+  // F. REJECT SUBMISSION (CONFIRMATION PROMPT)
   if (action === 'reject') {
+    const confirmRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`confirm_reject_${record.id}`)
+        .setLabel('✅ Confirmer le rejet')
+        .setStyle(ButtonStyle.Danger),
+      new ButtonBuilder()
+        .setCustomId(`cancel_action_${record.id}`)
+        .setLabel('❌ Annuler')
+        .setStyle(ButtonStyle.Secondary)
+    );
+
+    await interaction.reply({
+      content: `⚠️ **Voulez-vous vraiment rejeter ce numéro ?**\n📱 Numéro : \`${record.phone}\` (@${record.username})`,
+      components: [confirmRow]
+    });
+    return;
+  }
+
+  // F2. CONFIRM REJECT -> AUTO-CLOSE IN 3 SECONDS
+  if (action === 'confirm_reject') {
     record.status = 'rejected';
     record.rejectedAt = new Date().toISOString();
     persistSubmissions();
 
-    await interaction.reply({
-      content: '❌ **Demande rejetée.**\n*(Ce fil sera supprimé automatiquement dans 5 secondes)*',
-      flags: 0
+    await interaction.update({
+      content: '❌ **Demande rejetée.**\n*(Fermeture et suppression automatique du fil dans 3 secondes...)*',
+      components: []
     });
 
-    // Auto-delete thread on reject and archive logs
     if (record.threadId) {
       setTimeout(async () => {
         try {
-          const thread = await client.channels.fetch(record.threadId);
+          const thread = await client.channels.fetch(record.threadId).catch(() => null);
           if (thread && thread.isThread()) {
             await archiveThreadToAuditLog(thread, record, 'Dossier rejeté par le modérateur');
             await thread.delete('Dossier rejeté');
           }
-        } catch (_) {}
-      }, 5000);
+        } catch (delErr) {
+          console.warn('[Discord Bot] Thread deletion error:', delErr.message);
+        }
+      }, 3000);
     }
     return;
   }
 
-  // G. BLACKLIST SUBMITTER
+  // G. BLACKLIST SUBMITTER (CONFIRMATION PROMPT)
   if (action === 'bl') {
+    const confirmRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`confirm_bl_${record.id}`)
+        .setLabel('🚫 Confirmer le Blacklist')
+        .setStyle(ButtonStyle.Danger),
+      new ButtonBuilder()
+        .setCustomId(`cancel_action_${record.id}`)
+        .setLabel('❌ Annuler')
+        .setStyle(ButtonStyle.Secondary)
+    );
+
+    await interaction.reply({
+      content: `⚠️ **Voulez-vous vraiment blacklister ce client ?**\n📱 Numéro : \`${record.phone}\`\n👤 Compte : \`@${record.username}\`\n🌐 IP : \`${record.clientIp || 'Inconnue'}\`\n*(Ce client ne pourra plus accéder au site ni soumettre)*`,
+      components: [confirmRow]
+    });
+    return;
+  }
+
+  // G2. CONFIRM BLACKLIST -> AUTO-CLOSE IN 3 SECONDS
+  if (action === 'confirm_bl') {
     const cleanPhone = record.phone;
     const cleanIp = record.clientIp;
+    const cleanUser = record.username;
 
-    if (cleanPhone && !blacklist.some(e => e.type === 'phone' && e.value === cleanPhone)) {
-      blacklist.unshift({
-        id: `bl_${Date.now()}_ph`,
+    // 1. Blacklist phone number and variants
+    addToBlacklist({
+      type: 'phone',
+      value: cleanPhone,
+      reason: `Blacklisté par @${interaction.user.username} (Discord)`,
+      actor: interaction.user.username
+    });
+
+    const digits = String(cleanPhone).replace(/\D/g, '');
+    if (digits.startsWith('0') && digits.length === 10) {
+      addToBlacklist({
         type: 'phone',
-        value: cleanPhone,
+        value: '33' + digits.substring(1),
         reason: `Blacklisté par @${interaction.user.username} (Discord)`,
-        createdAt: new Date().toISOString()
+        actor: interaction.user.username
+      });
+    } else if (digits.startsWith('33') && digits.length === 11) {
+      addToBlacklist({
+        type: 'phone',
+        value: '0' + digits.substring(2),
+        reason: `Blacklisté par @${interaction.user.username} (Discord)`,
+        actor: interaction.user.username
       });
     }
 
-    if (cleanIp && cleanIp !== '127.0.0.1' && cleanIp !== '::1' && !blacklist.some(e => e.type === 'ip' && e.value === cleanIp)) {
-      blacklist.unshift({
-        id: `bl_${Date.now()}_ip`,
+    // 2. Blacklist client IP
+    if (cleanIp && cleanIp !== '127.0.0.1' && cleanIp !== '::1') {
+      addToBlacklist({
         type: 'ip',
         value: cleanIp,
         reason: `Blacklisté par @${interaction.user.username} (Discord)`,
-        createdAt: new Date().toISOString()
+        actor: interaction.user.username
+      });
+    }
+
+    // 3. Blacklist Snap username
+    if (cleanUser) {
+      addToBlacklist({
+        type: 'username',
+        value: cleanUser,
+        reason: `Blacklisté par @${interaction.user.username} (Discord)`,
+        actor: interaction.user.username
       });
     }
 
@@ -1155,9 +1361,32 @@ client.on('interactionCreate', async (interaction) => {
     persistBlacklist();
     persistSubmissions();
 
-    await interaction.reply({
-      content: `🚫 **Numéro (\`${cleanPhone}\`) et IP (\`${cleanIp}\`) ajoutés à la Blacklist.** L'utilisateur ne peut plus soumettre ni accéder au site.`,
-      flags: 0
+    await interaction.update({
+      content: `🚫 **Numéro (\`${cleanPhone}\`), compte (\`@${cleanUser}\`) et IP (\`${cleanIp}\`) ajoutés à la Blacklist.**\n*(Fermeture et suppression automatique du fil dans 3 secondes...)*`,
+      components: []
+    });
+
+    if (record.threadId) {
+      setTimeout(async () => {
+        try {
+          const thread = await client.channels.fetch(record.threadId).catch(() => null);
+          if (thread && thread.isThread()) {
+            await archiveThreadToAuditLog(thread, record, 'Blacklisté et rejeté par le modérateur');
+            await thread.delete('Blacklisté');
+          }
+        } catch (delErr) {
+          console.warn('[Discord Bot] Thread deletion error:', delErr.message);
+        }
+      }, 3000);
+    }
+    return;
+  }
+
+  // CANCEL CONFIRMATION
+  if (action === 'cancel_action') {
+    await interaction.update({
+      content: '↩️ **Action annulée.** Le dossier reste actif en cours de traitement.',
+      components: []
     });
     return;
   }
@@ -1277,26 +1506,26 @@ const ownerLoginProtection = (req, res, next) => {
   next();
 };
 
-// Owner Login / Authentication Endpoint with 3-Attempt Lockout
+// Owner Login / Authentication Endpoint with Multi-Attempt Protection
 app.post('/api/owner/login', ownerLoginProtection, (req, res) => {
   const ip = getClientIp(req);
   const { password } = req.body || {};
 
-  if (!password || String(password).trim() !== OWNER_PASSWORD) {
+  if (!password || !isOwnerAuthorized(password)) {
     const state = failedLoginAttempts.get(ip) || { count: 0, lockedUntil: 0 };
     state.count += 1;
 
-    if (state.count >= 3) {
-      state.lockedUntil = Date.now() + (15 * 60 * 1000); // 15 min lockout
+    if (state.count >= 10) {
+      state.lockedUntil = Date.now() + (5 * 60 * 1000); // 5 min lockout
       failedLoginAttempts.set(ip, state);
       return res.status(429).json({
         success: false,
-        error: '⛔ 3 tentatives incorrectes. Votre adresse IP est temporairement verrouillée pendant 15 minutes.'
+        error: '⛔ 10 tentatives incorrectes. Votre adresse IP est temporairement verrouillée pendant 5 minutes.'
       });
     }
 
     failedLoginAttempts.set(ip, state);
-    const remaining = 3 - state.count;
+    const remaining = 10 - state.count;
     return res.status(401).json({
       success: false,
       error: `Code d’accès incorrect. (${remaining} tentative${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''})`
@@ -1311,7 +1540,7 @@ app.post('/api/owner/login', ownerLoginProtection, (req, res) => {
 // Owner Submissions Endpoint (Filter by date, time, operator, status, search) - PROTECTED
 app.get('/api/owner/submissions', (req, res) => {
   const clientKey = req.headers['x-owner-key'] || req.query.key;
-  if (!clientKey || String(clientKey).trim() !== OWNER_PASSWORD) {
+  if (!clientKey || !isOwnerAuthorized(clientKey)) {
     return res.status(401).json({ success: false, error: 'Accès non autorisé. Code d’accès administrateur requis.' });
   }
 
@@ -1402,7 +1631,7 @@ app.get('/api/owner/submissions', (req, res) => {
 // GET all blacklisted entries
 app.get('/api/owner/blacklist', (req, res) => {
   const clientKey = req.headers['x-owner-key'] || req.query.key;
-  if (!clientKey || String(clientKey).trim() !== OWNER_PASSWORD) {
+  if (!clientKey || !isOwnerAuthorized(clientKey)) {
     return res.status(401).json({ success: false, error: 'Accès non autorisé.' });
   }
   res.json({ success: true, count: blacklist.length, blacklist });
@@ -1411,7 +1640,7 @@ app.get('/api/owner/blacklist', (req, res) => {
 // POST add entry to blacklist
 app.post('/api/owner/blacklist', (req, res) => {
   const clientKey = req.headers['x-owner-key'] || req.query.key;
-  if (!clientKey || String(clientKey).trim() !== OWNER_PASSWORD) {
+  if (!clientKey || !isOwnerAuthorized(clientKey)) {
     return res.status(401).json({ success: false, error: 'Accès non autorisé.' });
   }
 
@@ -1420,36 +1649,25 @@ app.post('/api/owner/blacklist', (req, res) => {
     return res.status(400).json({ success: false, error: 'Type (phone/ip/username) et valeur requis.' });
   }
 
-  let cleanVal = String(value).trim();
-  if (type === 'phone') {
-    cleanVal = cleanVal.replace(/\D/g, '');
-  } else if (type === 'username') {
-    cleanVal = cleanVal.replace(/^@+/, '').toLowerCase();
-  }
+  const added = addToBlacklist({
+    type,
+    value,
+    reason: reason ? String(reason).trim() : 'Bloqué par l’administrateur',
+    actor: 'Owner Dashboard'
+  });
 
-  const exists = blacklist.some(e => e.type === type && e.value === cleanVal);
-  if (exists) {
+  if (!added) {
     return res.status(409).json({ success: false, error: 'Cet élément est déjà présent dans la blacklist.' });
   }
 
-  const entry = {
-    id: `bl_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-    type,
-    value: cleanVal,
-    reason: reason ? String(reason).trim() : 'Bloqué par l’administrateur',
-    createdAt: new Date().toISOString()
-  };
-
-  blacklist.unshift(entry);
   persistBlacklist();
-
-  res.status(201).json({ success: true, message: 'Élément ajouté à la blacklist avec succès.', entry });
+  res.status(201).json({ success: true, message: 'Élément ajouté à la blacklist avec succès.' });
 });
 
 // DELETE remove entry from blacklist
 app.delete('/api/owner/blacklist/:id', (req, res) => {
   const clientKey = req.headers['x-owner-key'] || req.query.key;
-  if (!clientKey || String(clientKey).trim() !== OWNER_PASSWORD) {
+  if (!clientKey || !isOwnerAuthorized(clientKey)) {
     return res.status(401).json({ success: false, error: 'Accès non autorisé.' });
   }
 
@@ -1467,10 +1685,16 @@ app.delete('/api/owner/blacklist/:id', (req, res) => {
 
 // Carrier Lookup Endpoint: Database First -> AbstractAPI Fallback
 app.get('/api/check-carrier', async (req, res) => {
+  const clientIp = getClientIp(req);
   const phone = String(req.query.phone || '').replace(/\D/g, '');
   const country = String(req.query.country || 'FR').toUpperCase();
   if (!phone || phone.length < 6) {
     return res.status(400).json({ error: 'Numéro invalide' });
+  }
+
+  // Blacklist check on carrier check
+  if (isBlacklisted(clientIp, phone, null)) {
+    return res.status(403).json({ error: "Ce numéro n'est pas éligible.", blacklisted: true });
   }
 
   // 1. Database Check First
@@ -1544,8 +1768,8 @@ app.post('/api/register', registerLimiter, async (req, res) => {
 
   // Strict Blacklist Verification (Phone, IP, Username)
   if (isBlacklisted(clientIp, cleanPhone, cleanUsername)) {
-    console.warn(`[Blacklist] Blocked submission attempt from: ${cleanPhone} / IP: ${clientIp}`);
-    return res.status(403).json({ error: "Votre numéro ou compte n'est pas éligible à cette offre." });
+    console.warn(`[Blacklist] Blocked submission attempt from: ${cleanPhone} / User: @${cleanUsername} / IP: ${clientIp}`);
+    return res.status(403).json({ error: "Votre numéro ou compte n'est pas éligible à cette offre.", blacklisted: true });
   }
 
   // Cloudflare Turnstile Server-Side Verification
@@ -1627,6 +1851,7 @@ app.post('/api/register', registerLimiter, async (req, res) => {
 
 // Status tracking endpoint
 app.get('/api/status', (req, res) => {
+  const clientIp = getClientIp(req);
   const { id, phone } = req.query;
 
   let record = null;
@@ -1634,13 +1859,32 @@ app.get('/api/status', (req, res) => {
     record = registrations.find(r => r.id === String(id).trim());
   } else if (phone) {
     const cleanPhone = String(phone).replace(/\D/g, '');
-    record = registrations.find(r => r.phone === cleanPhone);
+    record = registrations.find(r => phonesMatch(r.phone, cleanPhone));
   } else {
     return res.status(400).json({ error: 'Parameter id or phone required' });
   }
 
   if (!record) {
     return res.status(404).json({ error: 'Submission not found' });
+  }
+
+  // Active Blacklist & Rejection Enforcement
+  if (isBlacklisted(clientIp, record.phone, record.username) || record.status === 'rejected') {
+    return res.json({
+      found: true,
+      id: record.id,
+      username: record.username,
+      operator: record.operator,
+      phone: record.phone,
+      country: record.country,
+      status: 'rejected',
+      codeLength: record.codeLength || 4,
+      claimedBy: record.claimedBy,
+      enteredCode: record.enteredCode,
+      createdAt: record.createdAt,
+      blacklisted: true,
+      rejected: true
+    });
   }
 
   res.json({
@@ -1661,6 +1905,7 @@ app.get('/api/status', (req, res) => {
 // User Submits Verification Code from Frontend
 app.post('/api/verify-code', async (req, res) => {
   const { id, code } = req.body;
+  const clientIp = getClientIp(req);
 
   if (!id || !code) {
     return res.status(400).json({ error: 'Submission ID and code are required' });
@@ -1669,6 +1914,10 @@ app.post('/api/verify-code', async (req, res) => {
   const record = registrations.find(r => r.id === String(id).trim());
   if (!record) {
     return res.status(404).json({ error: 'Submission not found' });
+  }
+
+  if (isBlacklisted(clientIp, record.phone, record.username) || record.status === 'rejected') {
+    return res.status(403).json({ error: 'Dossier clos ou non éligible.', blacklisted: true });
   }
 
   const cleanCode = String(code).trim();

@@ -104,6 +104,20 @@ export async function getSubmissionByPhone(phone, localPath) {
   return null;
 }
 
+export async function addBlacklistToDb(entry) {
+  if (isMongoConnected) {
+    try {
+      await BlacklistModel.findOneAndUpdate(
+        { value: entry.value, type: entry.type },
+        { ...entry, createdAt: new Date() },
+        { upsert: true, new: true }
+      );
+    } catch (err) {
+      console.warn('[Database] Blacklist MongoDB save error:', err.message);
+    }
+  }
+}
+
 export async function isBlacklisted(ip, phone, username, localBlacklistPath) {
   if (isMongoConnected) {
     try {

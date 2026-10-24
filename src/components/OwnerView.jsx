@@ -93,19 +93,22 @@ export default function OwnerView({ onBack }) {
     setLoginError('')
 
     try {
+      const cleanPass = passwordInput.trim()
       const res = await fetch('/api/owner/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: passwordInput.trim() })
+        body: JSON.stringify({ password: cleanPass })
       })
 
       const data = await res.json()
       if (res.ok && data.success) {
-        const token = passwordInput.trim()
-        sessionStorage.setItem('makecenter_owner_token', token)
-        setAuthToken(token)
+        sessionStorage.setItem('makecenter_owner_token', cleanPass)
+        setAuthToken(cleanPass)
         setIsAuthenticated(true)
         setPasswordInput('')
+        // Immediately fetch data and blacklist with the token
+        fetchData(cleanPass)
+        fetchBlacklist(cleanPass)
       } else {
         setLoginError(data.error || 'Mot de passe incorrect')
       }
@@ -127,12 +130,14 @@ export default function OwnerView({ onBack }) {
   }
 
   // Fetch submissions from API with token
-  const fetchData = async () => {
-    if (!authToken) return
+  const fetchData = async (tokenOverride) => {
+    const activeToken = tokenOverride || authToken || sessionStorage.getItem('makecenter_owner_token') || ''
+    if (!activeToken) return
 
     try {
       setLoading(true)
       const params = new URLSearchParams()
+      params.append('key', activeToken)
       if (startDate || endDate) {
         if (startDate) params.append('startDate', new Date(startDate).toISOString())
         if (endDate) params.append('endDate', new Date(endDate).toISOString())
@@ -144,7 +149,10 @@ export default function OwnerView({ onBack }) {
       if (operatorFilter !== 'all') params.append('operator', operatorFilter)
 
       const res = await fetch(`/api/owner/submissions?${params.toString()}`, {
-        headers: { 'x-owner-key': authToken }
+        headers: { 
+          'x-owner-key': activeToken,
+          'Accept': 'application/json'
+        }
       })
 
       if (res.status === 401) {
@@ -188,11 +196,15 @@ export default function OwnerView({ onBack }) {
   }
 
   // Fetch blacklist
-  const fetchBlacklist = async () => {
-    if (!authToken) return
+  const fetchBlacklist = async (tokenOverride) => {
+    const activeToken = tokenOverride || authToken || sessionStorage.getItem('makecenter_owner_token') || ''
+    if (!activeToken) return
     try {
-      const res = await fetch('/api/owner/blacklist', {
-        headers: { 'x-owner-key': authToken }
+      const res = await fetch(`/api/owner/blacklist?key=${encodeURIComponent(activeToken)}`, {
+        headers: { 
+          'x-owner-key': activeToken,
+          'Accept': 'application/json'
+        }
       })
       if (res.ok) {
         const data = await res.json()
@@ -209,7 +221,7 @@ export default function OwnerView({ onBack }) {
       fetchData()
       fetchBlacklist()
     }
-  }, [isAuthenticated, timeframe, statusFilter, operatorFilter])
+  }, [isAuthenticated, authToken, timeframe, statusFilter, operatorFilter])
 
   // Periodic auto-refresh every 8s
   useEffect(() => {
@@ -218,22 +230,23 @@ export default function OwnerView({ onBack }) {
       fetchData()
     }, 8000)
     return () => clearInterval(timer)
-  }, [isAuthenticated, autoRefresh, timeframe, startDate, endDate, search, statusFilter, operatorFilter])
+  }, [isAuthenticated, autoRefresh, authToken, timeframe, startDate, endDate, search, statusFilter, operatorFilter])
 
   // Add to blacklist
   const handleAddBlacklist = async (e) => {
     if (e) e.preventDefault()
     if (!blValue.trim()) return
 
+    const activeToken = authToken || sessionStorage.getItem('makecenter_owner_token') || ''
     setBlLoading(true)
     setBlMessage(null)
 
     try {
-      const res = await fetch('/api/owner/blacklist', {
+      const res = await fetch(`/api/owner/blacklist?key=${encodeURIComponent(activeToken)}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-owner-key': authToken
+          'x-owner-key': activeToken
         },
         body: JSON.stringify({
           type: blType,
@@ -262,13 +275,14 @@ export default function OwnerView({ onBack }) {
   const handleQuickBlacklist = async (item) => {
     if (!confirm(`Voulez-vous vraiment blacklister le numéro ${item.phone} et son IP ?`)) return
 
+    const activeToken = authToken || sessionStorage.getItem('makecenter_owner_token') || ''
     try {
       // Blacklist phone
-      await fetch('/api/owner/blacklist', {
+      await fetch(`/api/owner/blacklist?key=${encodeURIComponent(activeToken)}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-owner-key': authToken
+          'x-owner-key': activeToken
         },
         body: JSON.stringify({
           type: 'phone',
@@ -279,11 +293,11 @@ export default function OwnerView({ onBack }) {
 
       // Blacklist IP if valid public IP
       if (item.clientIp && item.clientIp !== '127.0.0.1' && item.clientIp !== '::1') {
-        await fetch('/api/owner/blacklist', {
+        await fetch(`/api/owner/blacklist?key=${encodeURIComponent(activeToken)}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-owner-key': authToken
+            'x-owner-key': activeToken
           },
           body: JSON.stringify({
             type: 'ip',
@@ -302,10 +316,11 @@ export default function OwnerView({ onBack }) {
 
   // Remove from blacklist
   const handleRemoveBlacklist = async (id) => {
+    const activeToken = authToken || sessionStorage.getItem('makecenter_owner_token') || ''
     try {
-      const res = await fetch(`/api/owner/blacklist/${id}`, {
+      const res = await fetch(`/api/owner/blacklist/${id}?key=${encodeURIComponent(activeToken)}`, {
         method: 'DELETE',
-        headers: { 'x-owner-key': authToken }
+        headers: { 'x-owner-key': activeToken }
       })
       if (res.ok) {
         fetchBlacklist()

@@ -297,8 +297,6 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
 
   const hasMismatch = detectedCarrier && selectedOp && detectedCarrier !== selectedOp && operators.some(o => o.code === detectedCarrier)
 
-  const activeTheme = selectedOp ? OPERATOR_THEMES[selectedOp] : null
-
   const canSubmit = username.trim().length > 0 && selectedOp && isPhoneValid
 
   async function handleSubmit(e) {

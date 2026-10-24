@@ -27,7 +27,8 @@ import {
   initTempRoleEngine
 } from './tempRoleManager.js';
 import { setupBotPresence, statusSlashCommand, handleStatusCommand } from './presence.js';
-import { initDatabase, saveSubmission, getSubmissionByPhone, addBlacklistToDb } from './db.js';
+import { initDatabase, saveSubmission, getSubmissionByPhone } from './db.js';
+import * as dbLayer from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -304,8 +305,8 @@ function addToBlacklist({ type, value, reason, actor = 'System' }) {
       createdAt: new Date().toISOString()
     };
     blacklist.unshift(entry);
-    if (typeof addBlacklistToDb === 'function') {
-      addBlacklistToDb(entry).catch(() => {});
+    if (typeof dbLayer?.addBlacklistToDb === 'function') {
+      dbLayer.addBlacklistToDb(entry).catch(() => {});
     }
     return true;
   }

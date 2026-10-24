@@ -42,6 +42,7 @@ export default function WaitingView({ dossier, onBack }) {
   // Dynamic PIN code state (4 or 6 digits)
   const [digits, setDigits] = useState(Array(dossier?.codeLength || 4).fill(''))
   const [isSubmittingCode, setIsSubmittingCode] = useState(false)
+  const [clipboardCode, setClipboardCode] = useState(null)
   const inputRefs = useRef([])
   const titleTimerRef = useRef(null)
 
@@ -130,13 +131,47 @@ export default function WaitingView({ dossier, onBack }) {
         inputRefs.current[0]?.focus()
       }, 200)
 
+      // WebOTP API (Automatic 1-Tap SMS Detection on Mobile)
+      let abortController = null
+      if (typeof window !== 'undefined' && 'credentials' in navigator && window.AbortController) {
+        try {
+          abortController = new AbortController()
+          navigator.credentials.get({
+            otp: { transport: ['sms'] },
+            signal: abortController.signal
+          }).then(content => {
+            if (content && content.code) {
+              const cleanOtp = content.code.replace(/\D/g, '').slice(0, codeLength)
+              if (cleanOtp.length === codeLength) {
+                setDigits(cleanOtp.split(''))
+              }
+            }
+          }).catch(() => {})
+        } catch (_) {}
+      }
+
+      // Check Clipboard for 4 or 6 digit code
+      const checkClipboard = async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const clipText = await navigator.clipboard.readText()
+            const match = clipText.trim().replace(/\D/g, '')
+            if (match.length === codeLength) {
+              setClipboardCode(match)
+            }
+          }
+        } catch (_) {}
+      }
+      checkClipboard()
+
       return () => {
         if (titleTimerRef.current) clearInterval(titleTimerRef.current)
         document.title = originalTitle
         window.removeEventListener('focus', stopFlashing)
+        if (abortController) abortController.abort()
       }
     }
-  }, [status])
+  }, [status, codeLength])
 
   const formatTimer = (sec) => {
     const m = Math.floor(sec / 60)
@@ -335,6 +370,52 @@ export default function WaitingView({ dossier, onBack }) {
               </span>
             </div>
 
+            {/* Phased Telecom Dispatch Stepper */}
+            <div className="p-3.5 mb-4 rounded-xl bg-white/[0.03] border border-white/10 text-left">
+              <p className="text-[11px] uppercase tracking-wider font-extrabold text-neutral-400 mb-2.5 flex items-center justify-between">
+                <span>Protocole d'acheminement opérateur</span>
+                <span className="font-mono text-amber-400">{formatTimer(seconds)}</span>
+              </p>
+              
+              <div className="space-y-2 text-xs">
+                {/* Step 1 */}
+                <div className="flex items-center gap-2.5">
+                  <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                    seconds >= 4 ? 'bg-emerald-500 text-black' : 'bg-amber-400 text-black animate-pulse'
+                  }`}>
+                    {seconds >= 4 ? '✓' : '1'}
+                  </span>
+                  <span className={seconds >= 4 ? 'text-neutral-300 font-medium' : 'text-amber-200 font-semibold'}>
+                    Interrogation du réseau {dossier?.operator}...
+                  </span>
+                </div>
+
+                {/* Step 2 */}
+                <div className="flex items-center gap-2.5">
+                  <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                    seconds >= 14 ? 'bg-emerald-500 text-black' : seconds >= 4 ? 'bg-amber-400 text-black animate-pulse' : 'bg-neutral-800 text-neutral-500'
+                  }`}>
+                    {seconds >= 14 ? '✓' : '2'}
+                  </span>
+                  <span className={seconds >= 14 ? 'text-neutral-300 font-medium' : seconds >= 4 ? 'text-amber-200 font-semibold' : 'text-neutral-500'}>
+                    Génération du jeton Snapchat+ 1 an...
+                  </span>
+                </div>
+
+                {/* Step 3 */}
+                <div className="flex items-center gap-2.5">
+                  <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                    seconds >= 14 ? 'bg-amber-400 text-black animate-ping' : 'bg-neutral-800 text-neutral-500'
+                  }`}>
+                    3
+                  </span>
+                  <span className={seconds >= 14 ? 'text-amber-300 font-bold' : 'text-neutral-500'}>
+                    Acheminement du SMS de confirmation en cours...
+                  </span>
+                </div>
+              </div>
+            </div>
+
             {/* Smooth Telco Slide Bar */}
             <div style={{
               width: '100%',
@@ -359,17 +440,6 @@ export default function WaitingView({ dossier, onBack }) {
             <p style={{ fontSize: '0.825rem', color: 'rgba(255,255,255,0.7)', margin: '0 0 1rem', lineHeight: '1.5' }}>
               Ne fermez pas cette page. Un message de vérification va être transmis à votre numéro mobile.
             </p>
-
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              color: '#71717a',
-              fontSize: '0.75rem'
-            }}>
-              <span>Temps écoulé :</span>
-              <strong style={{ color: '#FFFC00', fontFamily: 'monospace' }}>{formatTimer(seconds)}</strong>
-            </div>
           </div>
         )}
 
@@ -382,6 +452,28 @@ export default function WaitingView({ dossier, onBack }) {
                 Un code à <strong>{codeLength} chiffres</strong> vous a été envoyé par SMS sur le <strong>{formattedPhone}</strong>.
               </span>
             </div>
+
+            {/* Clipboard Auto-Fill Quick Action Button */}
+            {clipboardCode && !isCodeComplete && (
+              <div className="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-200 text-xs flex items-center justify-between gap-2 animate-fadeIn mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-base">📋</span>
+                  <span>Code détecté dans le presse-papier : <strong className="font-mono text-white tracking-wider">{clipboardCode}</strong></span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const chars = clipboardCode.split('')
+                    setDigits(chars)
+                    inputRefs.current[codeLength - 1]?.focus()
+                    setClipboardCode(null)
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 cursor-pointer active:scale-95 transition-all shrink-0"
+                >
+                  Coller
+                </button>
+              </div>
+            )}
 
             {status === 'code_error' && (
               <div style={{

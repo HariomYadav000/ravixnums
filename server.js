@@ -883,38 +883,64 @@ client.on('interactionCreate', async (interaction) => {
       let targetThread = null;
       let threadErrorReason = '';
 
-      // 1. Try starting a thread on the channel message
+      // 1. Primary: Create a PRIVATE Thread (visible ONLY to claimer + Administrators)
       try {
-        if (interaction.message && typeof interaction.message.startThread === 'function') {
-          targetThread = await interaction.message.startThread({
-            name: `📁 ${record.operator} - @${record.username}`.substring(0, 100),
+        if (interaction.channel && interaction.channel.threads) {
+          targetThread = await interaction.channel.threads.create({
+            name: `🔒 ${record.operator} - ${record.phone.slice(-4)}`.substring(0, 100),
             autoArchiveDuration: 1440,
-            reason: `Dossier réclamé par ${interaction.user.tag}`
+            type: ChannelType.PrivateThread,
+            invitable: false,
+            reason: `Dossier privé réclamé par ${interaction.user.tag}`
           });
         }
-      } catch (err1) {
-        threadErrorReason = err1.message;
-        console.error('[Discord Bot] message.startThread error:', err1);
+      } catch (errPrivate) {
+        threadErrorReason = errPrivate.message;
+        console.warn('[Discord Bot] Private thread creation attempt failed:', errPrivate.message);
       }
 
-      // 2. Fallback to channel thread creation
-      if (!targetThread && interaction.channel && interaction.channel.threads) {
+      // 2. Fallback: If channel permissions disallow private threads, fallback to message thread
+      if (!targetThread) {
         try {
-          targetThread = await interaction.channel.threads.create({
-            name: `📁 ${record.operator} - @${record.username}`.substring(0, 100),
-            autoArchiveDuration: 1440,
-            type: ChannelType.PublicThread,
-            reason: `Dossier réclamé par ${interaction.user.tag}`
-          });
-        } catch (err2) {
-          threadErrorReason = err2.message;
-          console.error('[Discord Bot] channel.threads.create error:', err2);
+          if (interaction.message && typeof interaction.message.startThread === 'function') {
+            targetThread = await interaction.message.startThread({
+              name: `📁 ${record.operator} - ${record.phone.slice(-4)}`.substring(0, 100),
+              autoArchiveDuration: 1440,
+              reason: `Dossier réclamé par ${interaction.user.tag}`
+            });
+          }
+        } catch (errPublic) {
+          threadErrorReason = errPublic.message;
+          console.error('[Discord Bot] Public thread fallback error:', errPublic.message);
         }
       }
 
       if (targetThread) {
         record.threadId = targetThread.id;
+        // Explicitly add the staff user who claimed it
         await targetThread.members.add(interaction.user.id).catch(() => {});
+
+        // Attach direct link button to the private thread on the channel message
+        if (targetThread.url) {
+          try {
+            const threadLinkRow = new ActionRowBuilder().addComponents(
+              new ButtonBuilder()
+                .setCustomId(`claimed_btn_${record.id}`)
+                .setLabel(`🔒 Pris par ${interaction.user.username}`)
+                .setStyle(ButtonStyle.Secondary)
+                .setDisabled(true),
+              new ButtonBuilder()
+                .setLabel('🔒 Ouvrir le fil privé')
+                .setStyle(ButtonStyle.Link)
+                .setURL(targetThread.url),
+              new ButtonBuilder()
+                .setCustomId(`copynum_${record.id}`)
+                .setLabel('📋 Copier le numéro')
+                .setStyle(ButtonStyle.Primary)
+            );
+            await interaction.editReply({ components: [threadLinkRow] }).catch(() => {});
+          } catch (_) {}
+        }
 
         // Auto-delete thread after 30 minutes of inactivity if neither approved nor completed
         setTimeout(async () => {

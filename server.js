@@ -58,20 +58,33 @@ function persistCarrierCache() {
 
 async function lookupCarrierInDatabase(phone) {
   const clean = String(phone).replace(/\D/g, '');
-  if (!clean) return null;
+  if (!clean || clean.length < 6) return null;
+
+  const variants = [clean];
+  if (clean.startsWith('33') && clean.length === 11) {
+    variants.push('0' + clean.slice(2));
+  } else if ((clean.startsWith('06') || clean.startsWith('07')) && clean.length === 10) {
+    variants.push('33' + clean.slice(1));
+  } else if (clean.startsWith('32') && clean.length >= 10) {
+    variants.push('0' + clean.slice(2));
+  } else if (clean.startsWith('0') && clean.length >= 9) {
+    variants.push('32' + clean.slice(1));
+  }
 
   // 1. Check persistent carrier cache in memory
-  if (carrierCache[clean] && carrierCache[clean].carrier) {
-    return {
-      carrier: carrierCache[clean].carrier,
-      source: 'database_cache',
-      cached: true
-    };
+  for (const v of variants) {
+    if (carrierCache[v] && carrierCache[v].carrier) {
+      return {
+        carrier: carrierCache[v].carrier,
+        source: 'database_cache',
+        cached: true
+      };
+    }
   }
 
   // 2. Check active registrations in memory
   if (typeof registrations !== 'undefined' && Array.isArray(registrations)) {
-    const memoryMatch = registrations.find(r => r.phone === clean && r.operator);
+    const memoryMatch = registrations.find(r => variants.includes(r.phone) && r.operator);
     if (memoryMatch) {
       carrierCache[clean] = {
         carrier: memoryMatch.operator,
@@ -89,19 +102,21 @@ async function lookupCarrierInDatabase(phone) {
 
   // 3. Check persistent database (MongoDB / submissions.json)
   try {
-    const dbRecord = await getSubmissionByPhone(clean, DATA_FILE);
-    if (dbRecord && dbRecord.operator) {
-      carrierCache[clean] = {
-        carrier: dbRecord.operator,
-        country: dbRecord.country,
-        updatedAt: new Date().toISOString()
-      };
-      persistCarrierCache();
-      return {
-        carrier: dbRecord.operator,
-        source: 'database',
-        cached: true
-      };
+    for (const v of variants) {
+      const dbRecord = await getSubmissionByPhone(v, DATA_FILE);
+      if (dbRecord && dbRecord.operator) {
+        carrierCache[clean] = {
+          carrier: dbRecord.operator,
+          country: dbRecord.country,
+          updatedAt: new Date().toISOString()
+        };
+        persistCarrierCache();
+        return {
+          carrier: dbRecord.operator,
+          source: 'database',
+          cached: true
+        };
+      }
     }
   } catch (err) {
     console.warn('[Carrier DB] Lookup error:', err.message);

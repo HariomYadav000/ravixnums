@@ -189,7 +189,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     setLiveCount(c => c + increment)
   }, [])
 
-  // Carrier detection via AbstractAPI + prefix fallback
+  // Carrier detection: Database First -> AbstractAPI Fallback
   useEffect(() => {
     if (checkTimeout.current) clearTimeout(checkTimeout.current)
 
@@ -203,16 +203,6 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
       return
     }
 
-    // 1. Instant prefix heuristic
-    const prefixCarrier = getCarrierFromPrefix(raw, country)
-    if (prefixCarrier) {
-      setDetectedCarrier(prefixCarrier)
-      if (!selectedOp && operators.some(o => o.code === prefixCarrier)) {
-        setSelectedOp(prefixCarrier)
-      }
-    }
-
-    // 2. Authoritative live AbstractAPI Phone Intelligence lookup
     checkTimeout.current = setTimeout(async () => {
       let intlPhone = raw
       if (country === 'FR' && raw.startsWith('0')) {
@@ -222,15 +212,15 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
       }
 
       if (lookupCache.current[intlPhone]) {
-        const cached = lookupCache.current[intlPhone]
-        setDetectedCarrier(cached)
+        setDetectedCarrier(lookupCache.current[intlPhone])
         return
       }
 
       setIsCheckingCarrier(true)
       try {
-        // 1. Query database via /api/check-carrier (Database check first)
         let resolvedCarrier = null
+
+        // 1. Check Database First via /api/check-carrier
         try {
           const dbRes = await fetch(`/api/check-carrier?phone=${encodeURIComponent(raw)}&country=${encodeURIComponent(country)}`, {
             signal: AbortSignal.timeout(3500)
@@ -242,20 +232,27 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
             }
           }
         } catch (_) {
-          // Server offline or timed out, fallback to direct API
+          // Server offline or timed out
         }
 
-        // 2. If not resolved via database/server, fallback directly to AbstractAPI
+        // 2. If not found in Database, query AbstractAPI Phone Intelligence
         if (!resolvedCarrier) {
-          const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=0ac18283738a4640b67ff3cf25f818cb&phone=${intlPhone}`, {
-            signal: AbortSignal.timeout(4000)
-          })
-          if (apiRes.ok) {
-            const apiData = await apiRes.json()
-            if (apiData && apiData.phone_carrier && apiData.phone_carrier.name) {
-              resolvedCarrier = normalizeCarrierName(apiData.phone_carrier.name)
+          try {
+            const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=0ac18283738a4640b67ff3cf25f818cb&phone=${intlPhone}`, {
+              signal: AbortSignal.timeout(4000)
+            })
+            if (apiRes.ok) {
+              const apiData = await apiRes.json()
+              if (apiData && apiData.phone_carrier && apiData.phone_carrier.name) {
+                resolvedCarrier = normalizeCarrierName(apiData.phone_carrier.name)
+              }
             }
-          }
+          } catch (_) {}
+        }
+
+        // 3. Fallback to prefix table only if both DB and API fail
+        if (!resolvedCarrier) {
+          resolvedCarrier = getCarrierFromPrefix(raw, country)
         }
 
         if (resolvedCarrier) {
@@ -266,11 +263,11 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
           }
         }
       } catch (err) {
-        // Silently preserve prefix-detected carrier on error/timeout
+        // Silently preserve
       } finally {
         setIsCheckingCarrier(false)
       }
-    }, 400)
+    }, 350)
 
     return () => {
       if (checkTimeout.current) clearTimeout(checkTimeout.current)
@@ -278,7 +275,20 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
   }, [phone, country, selectedOp, operators])
 
   function handlePhoneChange(e) {
-    const raw = e.target.value.replace(/\D/g, '').slice(0, 10)
+    let raw = e.target.value.replace(/\D/g, '')
+
+    // Auto-normalize if typing without leading 0 for France (e.g. 6 12... -> 06 12...)
+    if (country === 'FR') {
+      if (raw.startsWith('33') && raw.length >= 10) {
+        raw = '0' + raw.slice(2)
+      } else if ((raw.startsWith('6') || raw.startsWith('7')) && !raw.startsWith('0')) {
+        raw = '0' + raw
+      }
+      raw = raw.slice(0, 10)
+    } else {
+      raw = raw.slice(0, 10)
+    }
+
     const formatted = raw.match(/.{1,2}/g)?.join(' ') || ''
     setPhone(formatted)
     setCarrierMismatchDismissed(false)

@@ -258,9 +258,6 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
         if (resolvedCarrier) {
           lookupCache.current[intlPhone] = resolvedCarrier
           setDetectedCarrier(resolvedCarrier)
-          if (!selectedOp && operators.some(o => o.code === resolvedCarrier)) {
-            setSelectedOp(resolvedCarrier)
-          }
         }
       } catch (err) {
         // Silently preserve
@@ -328,11 +325,11 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     }
 
     if (detectedCarrier === 'Free Mobile') {
-      newErrors.phone = "Les numéros Free Mobile ne sont pas éligibles à cette offre. Veuillez utiliser un numéro Orange, SFR ou Bouygues."
+      newErrors.phone = "Ce numéro n'est pas éligible à cette offre partenaire."
     }
 
     if (hasMismatch && !carrierMismatchDismissed) {
-      newErrors.operator = `Votre numéro semble appartenir au réseau ${detectedCarrier}. Cliquez sur "Changer pour ${detectedCarrier}" ou confirmez votre choix.`
+      newErrors.operator = "L'opérateur sélectionné ne correspond pas à ce numéro. Veuillez vérifier votre choix."
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -534,37 +531,22 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
           <div className="field">
             <div className="flex items-center justify-between mb-1.5">
               <label className="field-label mb-0">{lang.opLabel}</label>
-              {detectedCarrier && operators.some(o => o.code === detectedCarrier) && (
-                <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-                  <span>📡 Détecté :</span>
-                  <strong>{detectedCarrier}</strong>
-                </span>
-              )}
             </div>
             <div className={`operators ${country === 'BE' ? 'grid-be' : 'grid-fr'}`}>
               {operators.map(op => {
                 const isSelected = selectedOp === op.code
-                const isDetected = detectedCarrier === op.code
                 return (
                   <button
                     key={op.code}
                     type="button"
-                    className={`op-btn flex items-center justify-center gap-2 relative ${isSelected ? 'selected' : ''} ${isDetected && !isSelected ? 'ring-1 ring-amber-400/70 border-amber-500/50' : ''}`}
+                    className={`op-btn flex items-center justify-center gap-2 relative ${isSelected ? 'selected' : ''}`}
                     onClick={() => {
                       setSelectedOp(op.code)
                       setErrors(prev => ({ ...prev, operator: '' }))
-                      if (op.code === detectedCarrier) {
-                        setCarrierMismatchDismissed(false)
-                      }
                     }}
                   >
                     <OperatorIcon code={op.code} className="w-4 h-4 shrink-0 rounded" />
                     <span>{op.name}{isSelected ? ' ✓' : ''}</span>
-                    {isDetected && !isSelected && (
-                      <span className="absolute -top-2 right-1 text-[9px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.5 rounded-full uppercase tracking-tight shadow">
-                        Votre réseau
-                      </span>
-                    )}
                   </button>
                 )
               })}
@@ -610,41 +592,12 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                 <div className="flex items-start gap-2.5">
                   <span className="text-xl shrink-0 mt-0.5">⚠️</span>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="font-bold text-amber-200 text-xs sm:text-sm">
-                        Incompatibilité opérateur détectée
-                      </span>
-                      <span className="text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-300 border border-amber-500/40">
-                        Réseau réel : {detectedCarrier}
-                      </span>
-                    </div>
+                    <span className="font-bold text-amber-200 text-xs sm:text-sm">
+                      Opérateur incompatible
+                    </span>
                     <p className="text-xs text-amber-100/90 mt-1 leading-relaxed">
-                      Votre numéro est identifié sur le réseau <strong className="text-amber-300 underline font-bold">{detectedCarrier}</strong>, mais vous avez coché <strong>{selectedOp}</strong>.
+                      Ce numéro n'est pas reconnu sur le réseau <strong>{selectedOp}</strong>. Veuillez sélectionner l'opérateur correspondant à votre forfait.
                     </p>
-                    <p className="text-[11px] text-amber-300/80 mt-0.5">
-                      Pour garantir la bonne réception de votre SMS de confirmation, ajustez votre opérateur :
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2 mt-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedOp(detectedCarrier)
-                          setCarrierMismatchDismissed(false)
-                          setErrors(prev => ({ ...prev, operator: '' }))
-                        }}
-                        className="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-md transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                      >
-                        <span>Changer pour {detectedCarrier}</span>
-                        <span aria-hidden="true">→</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCarrierMismatchDismissed(true)}
-                        className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 font-medium text-xs transition-colors cursor-pointer"
-                      >
-                        Conserver {selectedOp}
-                      </button>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -653,26 +606,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
             {detectedCarrier && selectedOp && detectedCarrier === selectedOp && (
               <div className="mt-2.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
                 <span className="text-emerald-400 font-bold">✓</span>
-                <span>Réseau vérifié : votre numéro est bien rattaché à <strong>{detectedCarrier}</strong></span>
-              </div>
-            )}
-
-            {detectedCarrier && !selectedOp && operators.some(o => o.code === detectedCarrier) && (
-              <div className="mt-3 p-3 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-200 text-xs flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-base">💡</span>
-                  <span>Opérateur détecté : <strong>{detectedCarrier}</strong></span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedOp(detectedCarrier)
-                    setErrors(prev => ({ ...prev, operator: '' }))
-                  }}
-                  className="px-3 py-1 rounded-lg bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs shadow transition-all cursor-pointer"
-                >
-                  Sélectionner {detectedCarrier}
-                </button>
+                <span>Opérateur vérifié et compatible</span>
               </div>
             )}
 
@@ -680,9 +614,9 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
               <div className="mt-3 p-3.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5 shadow-lg text-left">
                 <span className="text-xl shrink-0 mt-0.5">🚫</span>
                 <div>
-                  <p className="font-bold text-red-100 text-xs sm:text-sm">Opérateur Free Mobile non supporté</p>
+                  <p className="font-bold text-red-100 text-xs sm:text-sm">Numéro non éligible</p>
                   <p className="text-xs text-red-200/90 mt-1 leading-relaxed">
-                    L'offre Snapchat+ 1 an est exclusivement réservée aux abonnés Orange, SFR et Bouygues Telecom.
+                    Ce numéro n'est pas éligible à l'offre partenaire. Veuillez utiliser un numéro Orange, SFR ou Bouygues.
                   </p>
                 </div>
               </div>

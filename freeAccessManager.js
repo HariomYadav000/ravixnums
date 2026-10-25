@@ -146,11 +146,11 @@ export function buildSupporterRewardsMessage() {
         value: [
           `**🇬🇧 English:**`,
           `• **Status:** Set your custom status to \`${config.statusLink}\``,
-          `• **Server Tag:** Put \`${config.tag}\` in your username or display name`,
+          `• **Server Tag:** Set your Server Tag To \`${config.tag}\``,
           ``,
           `**🇫🇷 Français :**`,
-          `• **Statut :** Mettez \`${config.statusLink}\` dans votre statut personnalisé`,
-          `• **Tag Serveur :** Ajoutez \`${config.tag}\` dans votre pseudo ou nom`
+          `• **Statut :** Définissez votre statut personnalisé sur \`${config.statusLink}\``,
+          `• **Tag Serveur :** Définissez votre tag de serveur sur \`${config.tag}\``
         ].join('\n'),
         inline: false
       },
@@ -309,8 +309,8 @@ export async function handleFreeAccessInteraction(interaction) {
         {
           name: '🏷️ Server Tag / Tag du Serveur',
           value: check.hasTag
-            ? `✅ **Passed / Validé**\n• \`${config.tag}\` detected in username / nickname.\n• \`${config.tag}\` détecté dans votre pseudo.`
-            : `❌ **Missing / Manquant**\n• Put \`${config.tag}\` in your username or display name.\n• Ajoutez \`${config.tag}\` dans votre pseudo ou nom d'affichage.`,
+            ? `✅ **Passed / Validé**\n• \`${config.tag}\` detected.\n• \`${config.tag}\` détecté.`
+            : `❌ **Missing / Manquant**\n• Set your Server Tag To \`${config.tag}\`\n• Définissez votre tag de serveur sur \`${config.tag}\``,
           inline: false
         }
       )

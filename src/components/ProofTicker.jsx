@@ -28,11 +28,20 @@ const PROOFS_BE = [
   { user: '@zoe.vvs', city: 'Bruges', time: 'il y a 1m' },
 ]
 
+const PROOFS_CH = [
+  { user: '@noah.zrh', city: 'Genève', time: 'il y a 6s' },
+  { user: '@mia.ge', city: 'Lausanne', time: 'il y a 14s' },
+  { user: '@leon_swiss', city: 'Zürich', time: 'il y a 22s' },
+  { user: '@emma.vvs', city: 'Bâle', time: 'il y a 35s' },
+  { user: '@luca_ch', city: 'Fribourg', time: 'il y a 44s' },
+  { user: '@chloe.vd', city: 'Neuchâtel', time: 'il y a 58s' },
+]
+
 export default function ProofTicker({ country, onTick }) {
   const [index, setIndex] = useState(0)
   const [isOut, setIsOut] = useState(false)
 
-  const items = country === 'BE' ? PROOFS_BE : PROOFS_FR
+  const items = country === 'BE' ? PROOFS_BE : country === 'CH' ? PROOFS_CH : PROOFS_FR
 
   useEffect(() => {
     let timeoutId

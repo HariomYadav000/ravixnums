@@ -223,6 +223,10 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     document.documentElement.removeAttribute('data-theme')
   }, [country])
 
+  const bumpCount = useCallback((increment = 1) => {
+    setLiveCount(c => c + increment)
+  }, [])
+
   // Dynamic Snapchat Bitmoji / Snapcode Fetcher
   useEffect(() => {
     if (avatarTimeout.current) clearTimeout(avatarTimeout.current)

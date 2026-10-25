@@ -27,6 +27,12 @@ import {
   initTempRoleEngine
 } from './tempRoleManager.js';
 import { setupBotPresence, statusSlashCommand, handleStatusCommand } from './presence.js';
+import {
+  freeAccessSlashCommand,
+  handleFreeAccessCommand,
+  handleFreeAccessInteraction,
+  initFreeAccessEngine
+} from './freeAccessManager.js';
 import { initDatabase, saveSubmission, getSubmissionByPhone } from './db.js';
 import * as dbLayer from './db.js';
 
@@ -658,7 +664,9 @@ const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.DirectMessages
+    GatewayIntentBits.DirectMessages,
+    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.GuildPresences
   ],
   partials: [Partials.Channel, Partials.Message]
 });
@@ -797,11 +805,11 @@ client.once('clientReady', async () => {
   console.log(`[Discord Bot] SFR Channel ID: ${SFR_CHANNEL_ID || 'Not set'}`);
   console.log(`[Discord Bot] Bouygues Channel ID: ${BOUYGUES_CHANNEL_ID || 'Not set'}`);
 
-  // Synchronize slash commands (/owner, /banned, /unban, /buyer, /status)
+  // Synchronize slash commands (/owner, /banned, /unban, /buyer, /status, /freeaccess)
   try {
-    const commandsList = [ownerSlashCommand, bannedSlashCommand, unbanSlashCommand, buyerSlashCommand, statusSlashCommand];
+    const commandsList = [ownerSlashCommand, bannedSlashCommand, unbanSlashCommand, buyerSlashCommand, statusSlashCommand, freeAccessSlashCommand];
     await client.application.commands.set(commandsList);
-    console.log('[Discord Bot] Slash commands (/owner, /banned, /unban, /buyer, /status) registered globally.');
+    console.log('[Discord Bot] Slash commands (/owner, /banned, /unban, /buyer, /status, /freeaccess) registered globally.');
 
     for (const guild of client.guilds.cache.values()) {
       await guild.commands.set(commandsList).catch(() => {});
@@ -812,6 +820,9 @@ client.once('clientReady', async () => {
 
   // Initialize Temporary Buyer Roles Watchdog
   initTempRoleEngine(client, OWNER_CHANNEL_ID || STAFF_CHANNEL_ID);
+
+  // Initialize Supporter Free Access Watchdog Engine
+  initFreeAccessEngine(client);
 
   // Initialize Dynamic Rich Presence
   setupBotPresence(client);
@@ -882,6 +893,11 @@ client.on('interactionCreate', async (interaction) => {
     if (interaction.commandName === 'status') {
       return handleStatusCommand(interaction);
     }
+
+    // /freeaccess command (supporter rewards and setup)
+    if (interaction.commandName === 'freeaccess') {
+      return handleFreeAccessCommand(interaction);
+    }
   }
 
   // 1.5. SELECT MENUS
@@ -915,6 +931,11 @@ client.on('interactionCreate', async (interaction) => {
 
   // 2. BUTTONS
   if (!interaction.isButton()) return;
+
+  // Handle Free Access Supporter Buttons (Verify, Check Time, Claim)
+  if (interaction.customId.startsWith('freeaccess_')) {
+    return handleFreeAccessInteraction(interaction);
+  }
 
   // Handle refresh banned list button
   if (interaction.customId === 'refresh_banned') {

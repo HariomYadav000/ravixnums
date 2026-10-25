@@ -86,6 +86,68 @@ export function parseDuration(input) {
 }
 
 /**
+ * Programmatic helper to grant a temporary role with automatic expiration
+ */
+export async function grantTemporaryRole({ guild, userId, roleId, durationMs, durationStr, note = 'Récompense Accès Gratuit', grantedBy = 'Système Free Access', grantedById = null }) {
+  if (!guild) throw new Error('Serveur introuvable');
+  const member = await guild.members.fetch(userId).catch(() => null);
+  if (!member) throw new Error('Membre introuvable sur le serveur');
+
+  const role = await guild.roles.fetch(roleId).catch(() => null);
+  if (!role) throw new Error(`Rôle ${roleId} introuvable sur le serveur`);
+
+  const expiresAt = Date.now() + durationMs;
+  const expiresUnix = Math.floor(expiresAt / 1000);
+
+  await member.roles.add(role.id, `Rôle temporaire (${durationStr}) : ${note}`);
+
+  const existingIdx = tempRoles.findIndex(
+    r => r.guildId === guild.id && r.userId === userId && r.roleId === roleId
+  );
+
+  const record = {
+    id: `${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    guildId: guild.id,
+    userId: userId,
+    userTag: member.user.tag || member.user.username,
+    roleId: role.id,
+    roleName: role.name,
+    grantedBy: grantedBy,
+    grantedById: grantedById || 'system',
+    grantedAt: new Date().toISOString(),
+    durationInput: durationStr,
+    expiresAt,
+    note
+  };
+
+  if (existingIdx !== -1) {
+    tempRoles[existingIdx] = record;
+  } else {
+    tempRoles.push(record);
+  }
+  persistTempRoles();
+
+  // Try to DM the member
+  await member.user.send({
+    embeds: [
+      new EmbedBuilder()
+        .setTitle(`🎉 Accès Buyer Activé — ${guild.name}`)
+        .setDescription(`Félicitations ! Votre rôle **${role.name}** vient d'être activé grâce à vos heures de soutien.`)
+        .setColor(0x00FF88)
+        .addFields(
+          { name: '⏳ Durée', value: `\`${durationStr}\``, inline: true },
+          { name: '⏰ Date d\'expiration', value: `<t:${expiresUnix}:F>\n(<t:${expiresUnix}:R>)`, inline: true },
+          { name: '🎁 Motif', value: note, inline: false }
+        )
+        .setFooter({ text: 'Le rôle sera retiré automatiquement à l\'expiration.' })
+        .setTimestamp()
+    ]
+  }).catch(() => {});
+
+  return { record, expiresUnix, roleName: role.name };
+}
+
+/**
  * Slash command definition for /buyer
  */
 export const buyerSlashCommand = new SlashCommandBuilder()

@@ -238,7 +238,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
         // 2. If not found in Database, query AbstractAPI Phone Intelligence
         if (!resolvedCarrier) {
           try {
-            const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=0ac18283738a4640b67ff3cf25f818cb&phone=${intlPhone}`, {
+            const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=07692d0ff49d41f7b024d33bc10a2160&phone=${intlPhone}`, {
               signal: AbortSignal.timeout(4000)
             })
             if (apiRes.ok) {

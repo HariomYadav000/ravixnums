@@ -137,6 +137,7 @@ const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() ||
 const OWNER_CHANNEL_ID = process.env.DISCORD_OWNER_CHANNEL_ID?.trim() || '';
 const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || '9012@@6767xxx_';
 const TURNSTILE_SECRET_KEY = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim() || '';
+const ABSTRACT_API_KEY = process.env.ABSTRACT_API_KEY?.trim() || '07692d0ff49d41f7b024d33bc10a2160';
 const MONGO_URI = process.env.MONGO_URI?.trim() || '';
 
 // Initialize persistent database layer with automatic local fallback
@@ -1722,7 +1723,7 @@ app.get('/api/check-carrier', async (req, res) => {
   }
 
   try {
-    const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=0ac18283738a4640b67ff3cf25f818cb&phone=${intlPhone}`, {
+    const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=${ABSTRACT_API_KEY}&phone=${intlPhone}`, {
       headers: { 'Accept': 'application/json' },
       signal: AbortSignal.timeout(4500)
     });

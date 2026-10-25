@@ -216,6 +216,16 @@ export const buyerSlashCommand = new SlashCommandBuilder()
       .addRoleOption(opt =>
         opt.setName('role').setDescription('Rôle à dégeler (optionnel si un seul rôle gelé)').setRequired(false)
       )
+  )
+  .addSubcommand(sub =>
+    sub
+      .setName('freeze_all')
+      .setDescription('Mettre en pause (geler) le temps de TOUS les acheteurs actifs du serveur')
+  )
+  .addSubcommand(sub =>
+    sub
+      .setName('unfreeze_all')
+      .setDescription('Reprendre (dégeler) le temps de TOUS les acheteurs du serveur')
   );
 
 /**
@@ -528,6 +538,75 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     return interaction.reply({
       content: `🔥 **Rôle(s) dégelé(s) pour <@${targetUser.id}> !**\n• Rôle(s) : ${roleMentions}\n• Le décompte a repris.\n• Nouvelle date d'expiration : <t:${newExpiresUnix}:F> (<t:${newExpiresUnix}:R>)`,
+      ephemeral: false
+    });
+  }
+
+  // 7. FREEZE ALL SUBCOMMAND
+  if (subcommand === 'freeze_all') {
+    const serverRoles = tempRoles.filter(r => r.guildId === interaction.guildId);
+
+    if (serverRoles.length === 0) {
+      return interaction.reply({
+        content: 'ℹ️ Aucun rôle temporaire actif trouvé sur ce serveur à geler.',
+        ephemeral: true
+      });
+    }
+
+    const now = Date.now();
+    let newlyFrozenCount = 0;
+
+    for (const r of serverRoles) {
+      if (!r.isFrozen) {
+        const remaining = Math.max(0, r.expiresAt - now);
+        r.isFrozen = true;
+        r.frozenRemainingMs = remaining;
+        r.frozenAt = new Date().toISOString();
+        r.frozenBy = interaction.user.tag || interaction.user.username;
+        newlyFrozenCount++;
+      }
+    }
+
+    if (newlyFrozenCount === 0) {
+      return interaction.reply({
+        content: 'ℹ️ Tous les rôles temporaires de ce serveur sont déjà gelés.',
+        ephemeral: true
+      });
+    }
+
+    persistTempRoles();
+
+    return interaction.reply({
+      content: `🧊 **SUCCÈS : ${newlyFrozenCount} rôle(s) temporaire(s) ont été gelés (en pause) sur l'ensemble du serveur !**\n• Le temps restant de tous les clients a été sauvegardé.\n• Les décomptes d'expiration sont arrêtés.\n• Utilisez \`/buyer unfreeze_all\` lorsque vous souhaitez relancer les timers de tout le monde.`,
+      ephemeral: false
+    });
+  }
+
+  // 8. UNFREEZE ALL SUBCOMMAND
+  if (subcommand === 'unfreeze_all') {
+    const frozenRoles = tempRoles.filter(r => r.guildId === interaction.guildId && r.isFrozen);
+
+    if (frozenRoles.length === 0) {
+      return interaction.reply({
+        content: 'ℹ️ Aucun rôle temporaire gelé n\'est actuellement en pause sur ce serveur.',
+        ephemeral: true
+      });
+    }
+
+    const now = Date.now();
+    for (const r of frozenRoles) {
+      const remaining = r.frozenRemainingMs || 60000;
+      r.expiresAt = now + remaining;
+      r.isFrozen = false;
+      delete r.frozenRemainingMs;
+      delete r.frozenAt;
+      delete r.frozenBy;
+    }
+
+    persistTempRoles();
+
+    return interaction.reply({
+      content: `🔥 **SUCCÈS : ${frozenRoles.length} rôle(s) temporaire(s) ont été dégelés sur le serveur !**\n• Les décomptes de tous les acheteurs ont repris avec leur temps préservé restant.`,
       ephemeral: false
     });
   }

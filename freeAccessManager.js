@@ -145,14 +145,12 @@ export function buildSupporterRewardsMessage() {
         name: '📌 Requirements / Conditions Requises',
         value: [
           `**🇬🇧 English:**`,
-          `• Put **${config.tag}** in your Discord username / display name.`,
-          `• Set your custom status containing **${config.statusLink}**.`,
-          `• Stay online, idle, or do-not-disturb with both active.`,
+          `• **Status:** Set your custom status to \`${config.statusLink}\``,
+          `• **Server Tag:** Put \`${config.tag}\` in your username or display name`,
           ``,
           `**🇫🇷 Français :**`,
-          `• Ajoutez **${config.tag}** dans votre pseudo Discord.`,
-          `• Définissez votre statut personnalisé avec **${config.statusLink}**.`,
-          `• Restez connecté (En ligne, Absent ou Ne pas déranger).`
+          `• **Statut :** Mettez \`${config.statusLink}\` dans votre statut personnalisé`,
+          `• **Tag Serveur :** Ajoutez \`${config.tag}\` dans votre pseudo ou nom`
         ].join('\n'),
         inline: false
       },
@@ -302,24 +300,17 @@ export async function handleFreeAccessInteraction(interaction) {
       .setColor(check.isValid ? 0x57F287 : 0xED4245)
       .addFields(
         {
-          name: '🏷️ Server Tag / Tag du Serveur',
-          value: check.hasTag
-            ? `✅ **Passed / Validé**\n• Found **${config.tag}** in your name.\n• **${config.tag}** trouvé dans votre nom.`
-            : `❌ **Missing / Manquant**\n• Please add **${config.tag}** to your Discord username or server nickname.\n• Ajoutez **${config.tag}** dans votre pseudo ou nom d'affichage.`,
-          inline: false
-        },
-        {
           name: '💬 Custom Status / Statut Personnalisé',
           value: check.hasStatus
-            ? `✅ **Passed / Validé**\n• **${config.statusLink}** detected.\n• **${config.statusLink}** détecté.`
-            : `❌ **Missing / Manquant**\n• Your custom status must contain **${config.statusLink}**\n• Votre statut doit contenir **${config.statusLink}**\n*Current status / Statut actuel : ${check.statusText ? `\`${check.statusText}\`` : '_None / Aucun_' }*`,
+            ? `✅ **Passed / Validé**\n• \`${config.statusLink}\` detected.\n• \`${config.statusLink}\` détecté.`
+            : `❌ **Missing / Manquant**\n• Set status to: \`${config.statusLink}\`\n• Votre statut doit être: \`${config.statusLink}\`\n*Current / Actuel : ${check.statusText ? `\`${check.statusText}\`` : '_None / Aucun_' }*`,
           inline: false
         },
         {
-          name: '🟢 Online Status / Statut de Connexion',
-          value: check.isOnline
-            ? '✅ **Online / En Ligne**\n• Active (Online, Idle, or DND)\n• Actif (En ligne, Absent ou Ne pas déranger)'
-            : '❌ **Offline / Hors Ligne**\n• Do not use invisible status.\n• Ne soyez pas en mode invisible.',
+          name: '🏷️ Server Tag / Tag du Serveur',
+          value: check.hasTag
+            ? `✅ **Passed / Validé**\n• \`${config.tag}\` detected in username / nickname.\n• \`${config.tag}\` détecté dans votre pseudo.`
+            : `❌ **Missing / Manquant**\n• Put \`${config.tag}\` in your username or display name.\n• Ajoutez \`${config.tag}\` dans votre pseudo ou nom d'affichage.`,
           inline: false
         }
       )

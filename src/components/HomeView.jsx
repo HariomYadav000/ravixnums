@@ -140,9 +140,12 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
   const [detectedCarrier, setDetectedCarrier] = useState(null)
   const [isCheckingCarrier, setIsCheckingCarrier] = useState(false)
   const [carrierMismatchDismissed, setCarrierMismatchDismissed] = useState(false)
+  const [avatarUrl, setAvatarUrl] = useState(null)
+  const [isLoadingAvatar, setIsLoadingAvatar] = useState(false)
   const turnstileRef = useRef(null)
   const lookupCache = useRef({})
   const checkTimeout = useRef(null)
+  const avatarTimeout = useRef(null)
   
 
   const lang = I18N[country]
@@ -220,9 +223,37 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     document.documentElement.removeAttribute('data-theme')
   }, [country])
 
-  const bumpCount = useCallback((increment = 1) => {
-    setLiveCount(c => c + increment)
-  }, [])
+  // Dynamic Snapchat Bitmoji / Snapcode Fetcher
+  useEffect(() => {
+    if (avatarTimeout.current) clearTimeout(avatarTimeout.current)
+
+    const cleanUser = username.trim().toLowerCase().replace(/^@+/, '')
+    if (cleanUser.length < 3) {
+      setAvatarUrl(null)
+      setIsLoadingAvatar(false)
+      return
+    }
+
+    setIsLoadingAvatar(true)
+    avatarTimeout.current = setTimeout(() => {
+      // Direct official Snapcode PNG endpoint with embedded Bitmoji
+      const snapcodeUrl = `https://app.snapchat.com/web/deeplink/snapcode?username=${encodeURIComponent(cleanUser)}&type=PNG&size=160`
+      const img = new Image()
+      img.onload = () => {
+        setAvatarUrl(snapcodeUrl)
+        setIsLoadingAvatar(false)
+      }
+      img.onerror = () => {
+        setAvatarUrl(null)
+        setIsLoadingAvatar(false)
+      }
+      img.src = snapcodeUrl
+    }, 450)
+
+    return () => {
+      if (avatarTimeout.current) clearTimeout(avatarTimeout.current)
+    }
+  }, [username])
 
   // Carrier detection: Database First -> AbstractAPI Fallback
   useEffect(() => {
@@ -571,8 +602,18 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
           {/* Username */}
           <div className="field">
             <label className="field-label">{lang.userLabel}</label>
-            <div className="input-wrap user-wrap">
-              <span className="user-at" aria-hidden="true">@</span>
+            <div className="input-wrap user-wrap relative flex items-center">
+              {avatarUrl ? (
+                <div className="w-6 h-6 rounded-full overflow-hidden shrink-0 border border-amber-400/40 shadow-sm ml-2.5 mr-0.5 bg-yellow-400 flex items-center justify-center">
+                  <img
+                    src={avatarUrl}
+                    alt="Snapcode Bitmoji"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <span className="user-at" aria-hidden="true">@</span>
+              )}
               <input
                 type="text"
                 value={username}
@@ -580,6 +621,16 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                 placeholder={lang.userPlaceholder}
                 autoComplete="off"
               />
+              {isLoadingAvatar && (
+                <span className="mr-3 shrink-0 flex items-center">
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
+                </span>
+              )}
+              {avatarUrl && !isLoadingAvatar && (
+                <span className="mr-3 shrink-0 text-emerald-400 text-xs font-bold flex items-center gap-1 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                  ✓ Trouvé
+                </span>
+              )}
             </div>
             {errors.username && <p className="field-error">{errors.username}</p>}
           </div>

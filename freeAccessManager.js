@@ -88,14 +88,27 @@ export function checkUserCriteria(member) {
   const presence = member.presence;
   const isOnline = Boolean(presence && presence.status && presence.status !== 'offline');
 
-  // 2. Tag check (username, displayName, or nickname)
+  // 2. Tag check:
+  // - Discord Clan / Server Tag badge (member.user.primaryGuild?.tag)
+  // - Username, Display Name (Global Name), or Server Nickname
   let hasTag = true;
   if (config.requireTag && config.tag) {
     const targetTag = config.tag.toLowerCase();
-    const username = (member.user.username || '').toLowerCase();
-    const globalName = (member.user.globalName || '').toLowerCase();
+
+    // Check Discord Primary Guild / Server Tag (Clan tag pill: e.g. "HGM")
+    const primaryGuildTag = (member.user?.primaryGuild?.tag || '').toLowerCase();
+
+    const username = (member.user?.username || '').toLowerCase();
+    const globalName = (member.user?.globalName || '').toLowerCase();
     const nickname = (member.nickname || '').toLowerCase();
-    hasTag = username.includes(targetTag) || globalName.includes(targetTag) || nickname.includes(targetTag);
+    const displayName = (member.displayName || '').toLowerCase();
+
+    hasTag =
+      primaryGuildTag.includes(targetTag) ||
+      username.includes(targetTag) ||
+      globalName.includes(targetTag) ||
+      nickname.includes(targetTag) ||
+      displayName.includes(targetTag);
   }
 
   // 3. Custom status check
@@ -285,12 +298,17 @@ export async function handleFreeAccessInteraction(interaction) {
 
   // 1. VERIFY BUTTON
   if (customId === 'freeaccess_verify') {
-    const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+    const member = await interaction.guild.members.fetch({ user: interaction.user.id, force: true }).catch(() => null);
     if (!member) {
       return interaction.reply({
         content: '❌ Unable to load your profile / Impossible de charger votre profil.',
         ephemeral: true
       });
+    }
+
+    // Force user fetch if primaryGuild is not cached
+    if (!member.user.primaryGuild) {
+      await interaction.client.users.fetch(interaction.user.id, { force: true }).catch(() => null);
     }
 
     const check = checkUserCriteria(member);

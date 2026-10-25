@@ -1,37 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-function playClientChime() {
-  try {
-    const AudioContext = window.AudioContext || window.webkitAudioContext
-    if (!AudioContext) return
-    const ctx = new AudioContext()
-    const now = ctx.currentTime
-
-    const osc1 = ctx.createOscillator()
-    const osc2 = ctx.createOscillator()
-    const gainNode = ctx.createGain()
-
-    osc1.type = 'sine'
-    osc1.frequency.setValueAtTime(880, now)
-    osc1.frequency.exponentialRampToValueAtTime(1320, now + 0.15)
-
-    osc2.type = 'triangle'
-    osc2.frequency.setValueAtTime(1320, now + 0.15)
-    osc2.frequency.exponentialRampToValueAtTime(1760, now + 0.3)
-
-    gainNode.gain.setValueAtTime(0.35, now)
-    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.6)
-
-    osc1.connect(gainNode)
-    osc2.connect(gainNode)
-    gainNode.connect(ctx.destination)
-
-    osc1.start(now)
-    osc2.start(now + 0.15)
-    osc1.stop(now + 0.35)
-    osc2.stop(now + 0.6)
-  } catch (_) {}
-}
+import { triggerHaptic, playTapSound, playSmsPromptChime, playSuccessChime } from '../utils/audioHaptics'
 
 export default function WaitingView({ dossier, onBack }) {
   const [status, setStatus] = useState(dossier?.status || 'waiting')
@@ -101,14 +69,17 @@ export default function WaitingView({ dossier, onBack }) {
 
   // Auto focus first box, chime audio, and tab title pulse when code input is requested
   useEffect(() => {
+    if (status === 'approved') {
+      playSuccessChime()
+      triggerHaptic([50, 100, 50, 100, 150])
+    }
+
     if (status === 'awaiting_code' || status === 'code_error') {
       // Audio chime alert
-      playClientChime()
+      playSmsPromptChime()
 
       // Haptic pulse on supported mobile devices
-      if (typeof navigator !== 'undefined' && navigator.vibrate) {
-        try { navigator.vibrate([140, 70, 180]) } catch (_) {}
-      }
+      triggerHaptic([140, 70, 180])
 
       // Tab title flashing notification
       let flash = false
@@ -196,6 +167,8 @@ export default function WaitingView({ dossier, onBack }) {
       return
     }
 
+    triggerHaptic(12)
+    playTapSound()
     const singleVal = val.slice(-1)
     const newDigits = [...digits]
     newDigits[index] = singleVal
@@ -271,7 +244,9 @@ export default function WaitingView({ dossier, onBack }) {
 
   const isCodeComplete = digits.length === codeLength && digits.every(d => d.length === 1)
   const isInputActive = status === 'awaiting_code' || status === 'code_error'
-  const dialPrefix = dossier?.country === 'BE' ? '+32 ' : '+33 '
+  const dialPrefix = dossier?.country === 'BE' ? '+32 ' : dossier?.country === 'CH' ? '+41 ' : '+33 '
+  const flagIcon = dossier?.country === 'BE' ? '🇧🇪' : dossier?.country === 'CH' ? '🇨🇭' : '🇫🇷'
+  const dialCode = dossier?.country === 'BE' ? '+32' : dossier?.country === 'CH' ? '+41' : '+33'
   const formattedPhone = `${dialPrefix}${dossier?.phone || ''}`
 
   return (
@@ -361,8 +336,8 @@ export default function WaitingView({ dossier, onBack }) {
             </div>
 
             <div className="input-wrap" style={{ cursor: 'default', background: 'rgba(255,255,255,0.03)', marginBottom: '1.25rem' }}>
-              <span className="flag">{dossier?.country === 'BE' ? '🇧🇪' : '🇫🇷'}</span>
-              <span className="dial">{dossier?.country === 'BE' ? '+32' : '+33'}</span>
+              <span className="flag">{flagIcon}</span>
+              <span className="dial">{dialCode}</span>
               <span className="divider" />
               <span style={{ color: '#fff', fontWeight: '600', fontSize: '0.95rem' }}>{dossier?.phone}</span>
               <span style={{ marginLeft: 'auto', fontSize: '0.8rem', color: '#FFFC00', fontWeight: '800' }}>

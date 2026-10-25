@@ -58,6 +58,34 @@ export function TelenetLogo({ className = "w-5 h-5" }) {
   );
 }
 
+export function SwisscomLogo({ className = "w-5 h-5" }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none">
+      <rect width="24" height="24" rx="4" fill="#001155" />
+      <path d="M12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C16.42 20 20 16.42 20 12" stroke="#FF0000" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="3" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+export function SunriseLogo({ className = "w-5 h-5" }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none">
+      <rect width="24" height="24" rx="4" fill="#E60000" />
+      <text x="12" y="16" fill="#FFFFFF" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">SUN</text>
+    </svg>
+  );
+}
+
+export function SaltLogo({ className = "w-5 h-5" }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none">
+      <rect width="24" height="24" rx="4" fill="#000000" />
+      <text x="12" y="16" fill="#FFFFFF" fontSize="9" fontWeight="900" textAnchor="middle" fontFamily="sans-serif">Salt.</text>
+    </svg>
+  );
+}
+
 export function OperatorIcon({ code, className = "w-5 h-5" }) {
   switch (code) {
     case 'Orange':
@@ -73,6 +101,12 @@ export function OperatorIcon({ code, className = "w-5 h-5" }) {
       return <ProximusLogo className={className} />;
     case 'Telenet':
       return <TelenetLogo className={className} />;
+    case 'Swisscom':
+      return <SwisscomLogo className={className} />;
+    case 'Sunrise':
+      return <SunriseLogo className={className} />;
+    case 'Salt':
+      return <SaltLogo className={className} />;
     default:
       return null;
   }

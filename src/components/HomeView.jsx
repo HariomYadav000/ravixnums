@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import ProofTicker from './ProofTicker'
 import { OperatorIcon } from './OperatorIcons'
+import { triggerHaptic, playTapSound, playSuccessChime } from '../utils/audioHaptics'
 
 const OPERATORS_BY_COUNTRY = {
   FR: [
@@ -13,6 +14,11 @@ const OPERATORS_BY_COUNTRY = {
     { name: 'Orange Belgium', code: 'Orange Belgium' },
     { name: 'Proximus', code: 'Proximus' },
     { name: 'Telenet', code: 'Telenet' },
+  ],
+  CH: [
+    { name: 'Swisscom', code: 'Swisscom' },
+    { name: 'Sunrise', code: 'Sunrise' },
+    { name: 'Salt', code: 'Salt' },
   ],
 }
 
@@ -94,6 +100,31 @@ const I18N = {
     dialCode: "+32",
     flag: "🇧🇪",
   },
+  CH: {
+    brandSub: "Activez Snapchat+ gratuitement en Suisse !",
+    pills: [
+      { text: "1 An Offert Suisse", icon: "⚡" },
+      { text: "Accès Sécurisé 100%", icon: "🔒" },
+      { text: "Badge Étoile & VIP", icon: "🔥" },
+      { text: "Sans Carte Bancaire", icon: "⚡" },
+    ],
+    liveSuffix: " abonnements Snapchat+ activés en Suisse",
+    userLabel: "Nom d'utilisateur Snapchat",
+    userPlaceholder: "votre_snapchat",
+    opLabel: "Opérateur suisse",
+    phoneLabel: "Numéro de téléphone",
+    phonePlaceholder: "079 123 45 67",
+    phoneHelp: "Numéro mobile Suisse (9 chiffres commençant par 07)",
+    noticeHtml: 'Disponible uniquement pour les numéros <strong>Suisse</strong> (Swisscom, Sunrise, Salt)',
+    continueBtn: "Continuer",
+    disclaimer: "L'abonnement Snapchat+ ne vous sera pas facturé.<br/>Offre valable pour les lignes mobiles suisses éligibles.",
+    errUser: "Nom d'utilisateur requis",
+    errPhone: "Numéro de téléphone requis",
+    errPhoneInvalid: "Numéro suisse invalide (9 chiffres)",
+    errOp: "Sélectionnez votre opérateur suisse",
+    dialCode: "+41",
+    flag: "🇨🇭",
+  },
 }
 
 export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
@@ -151,7 +182,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     }
   }, [])
 
-  // Geo-IP automatic country detection on initial mount
+  // Geo-IP automatic country detection on initial mount (FR, BE, CH)
   useEffect(() => {
     async function detectCountry() {
       try {
@@ -162,6 +193,8 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
             const cc = data.country_code.toUpperCase()
             if (cc === 'BE') {
               setCountry('BE')
+            } else if (cc === 'CH') {
+              setCountry('CH')
             } else if (cc === 'FR') {
               setCountry('FR')
             }
@@ -170,8 +203,10 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
       } catch (_) {
         // Fallback to browser locale detection
         if (typeof navigator !== 'undefined' && navigator.languages) {
-          const hasBe = navigator.languages.some(lang => lang.toLowerCase().includes('be'))
+          const hasBe = navigator.languages.some(l => l.toLowerCase().includes('be'))
+          const hasCh = navigator.languages.some(l => l.toLowerCase().includes('ch'))
           if (hasBe) setCountry('BE')
+          else if (hasCh) setCountry('CH')
         }
       }
     }
@@ -287,6 +322,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     }
 
     const formatted = raw.match(/.{1,2}/g)?.join(' ') || ''
+    triggerHaptic(10)
     setPhone(formatted)
     setCarrierMismatchDismissed(false)
 
@@ -353,6 +389,8 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
 
       const data = await res.json()
       if (res.ok) {
+        triggerHaptic([30, 50, 30])
+        playSuccessChime()
         setStatusMessage({ type: 'success', text: `Succès : ${data.message} (ID: ${data.requestId})` })
         const recordData = data.record || {
           id: data.requestId,
@@ -415,16 +453,35 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
           <button
             type="button"
             className={`country-btn ${country === 'FR' ? 'selected' : ''}`}
-            onClick={() => setCountry('FR')}
+            onClick={() => {
+              triggerHaptic(15)
+              playTapSound()
+              setCountry('FR')
+            }}
           >
             <span className="country-code">FR</span> France
           </button>
           <button
             type="button"
             className={`country-btn ${country === 'BE' ? 'selected' : ''}`}
-            onClick={() => setCountry('BE')}
+            onClick={() => {
+              triggerHaptic(15)
+              playTapSound()
+              setCountry('BE')
+            }}
           >
             <span className="country-code">BE</span> Belgique
+          </button>
+          <button
+            type="button"
+            className={`country-btn ${country === 'CH' ? 'selected' : ''}`}
+            onClick={() => {
+              triggerHaptic(15)
+              playTapSound()
+              setCountry('CH')
+            }}
+          >
+            <span className="country-code">CH</span> Suisse
           </button>
         </div>
 
@@ -541,6 +598,8 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                     type="button"
                     className={`op-btn flex items-center justify-center gap-2 relative ${isSelected ? 'selected' : ''}`}
                     onClick={() => {
+                      triggerHaptic(20)
+                      playTapSound()
                       setSelectedOp(op.code)
                       setErrors(prev => ({ ...prev, operator: '' }))
                     }}

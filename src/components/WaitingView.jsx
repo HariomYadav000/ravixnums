@@ -1,11 +1,15 @@
 import { useState, useEffect, useRef } from 'react'
 import { triggerHaptic, playTapSound, playSmsPromptChime, playSuccessChime } from '../utils/audioHaptics'
+import { WAITING_I18N } from '../utils/waitingI18n'
 
 export default function WaitingView({ dossier, onBack }) {
   const [status, setStatus] = useState(dossier?.status || 'waiting')
   const [codeLength, setCodeLength] = useState(dossier?.codeLength || 4)
   const [claimedBy, setClaimedBy] = useState(null)
   const [seconds, setSeconds] = useState(0)
+
+  const userCountry = dossier?.country === 'BE' ? 'BE' : dossier?.country === 'CH' ? 'CH' : 'FR'
+  const lang = WAITING_I18N[userCountry] || WAITING_I18N.FR
 
   // Dynamic PIN code state (4 or 6 digits)
   const [digits, setDigits] = useState(Array(dossier?.codeLength || 4).fill(''))
@@ -260,14 +264,14 @@ export default function WaitingView({ dossier, onBack }) {
           <h1 className="brand-name">Snapchat<span className="plus">+</span></h1>
           <p className="brand-sub">
             {status === 'approved' 
-              ? 'Votre abonnement de 1 an est activé !' 
-              : `Finalisation pour @${dossier?.username || 'utilisateur'}`
+              ? lang.brandSubApproved 
+              : lang.brandSubPending.replace('{username}', dossier?.username || 'utilisateur')
             }
           </p>
           <div className="live-activity-badge">
             <span className="live-dot" />
             <span>
-              {status === 'approved' ? '✓ Vérification complétée' : 'Étape 2 sur 2 • Sécurisation en direct'}
+              {status === 'approved' ? lang.badgeApproved : lang.badgePending}
             </span>
           </div>
         </header>
@@ -289,7 +293,7 @@ export default function WaitingView({ dossier, onBack }) {
             fontWeight: '700',
             color: '#FFFC00'
           }}>
-            1. Formulaire ✓
+            {lang.trackerForm}
           </div>
           <div style={{
             background: isInputActive || status === 'code_submitted'
@@ -305,7 +309,7 @@ export default function WaitingView({ dossier, onBack }) {
             fontWeight: '700',
             color: isInputActive || status === 'code_submitted' ? '#FFFC00' : 'rgba(255,255,255,0.6)'
           }}>
-            2. Code SMS ({codeLength} Chiffres)
+            {lang.trackerSms.replace('{len}', codeLength)}
           </div>
           <div style={{
             background: status === 'approved' 
@@ -321,7 +325,7 @@ export default function WaitingView({ dossier, onBack }) {
             fontWeight: '700',
             color: status === 'approved' ? '#00FF88' : 'rgba(255,255,255,0.4)'
           }}>
-            3. Badge VIP 🌟
+            {lang.trackerVip}
           </div>
         </div>
 
@@ -331,7 +335,7 @@ export default function WaitingView({ dossier, onBack }) {
             <div className="country-notice">
               <span className="notice-icon">🔒</span>
               <span className="notice-text">
-                Connexion sécurisée avec le réseau <strong>{dossier?.operator}</strong>. Validation de l'éligibilité en cours...
+                {lang.noticeConnecting.replace('{op}', dossier?.operator)}
               </span>
             </div>
 
@@ -348,7 +352,7 @@ export default function WaitingView({ dossier, onBack }) {
             {/* Phased Telecom Dispatch Stepper */}
             <div className="p-3.5 mb-4 rounded-xl bg-white/[0.03] border border-white/10 text-left">
               <p className="text-[11px] uppercase tracking-wider font-extrabold text-neutral-400 mb-2.5 flex items-center justify-between">
-                <span>Protocole d'acheminement opérateur</span>
+                <span>{lang.protocolTitle}</span>
                 <span className="font-mono text-amber-400">{formatTimer(seconds)}</span>
               </p>
               
@@ -361,7 +365,7 @@ export default function WaitingView({ dossier, onBack }) {
                     {seconds >= 4 ? '✓' : '1'}
                   </span>
                   <span className={seconds >= 4 ? 'text-neutral-300 font-medium' : 'text-amber-200 font-semibold'}>
-                    Interrogation du réseau {dossier?.operator}...
+                    {lang.step1.replace('{op}', dossier?.operator)}
                   </span>
                 </div>
 
@@ -373,7 +377,7 @@ export default function WaitingView({ dossier, onBack }) {
                     {seconds >= 14 ? '✓' : '2'}
                   </span>
                   <span className={seconds >= 14 ? 'text-neutral-300 font-medium' : seconds >= 4 ? 'text-amber-200 font-semibold' : 'text-neutral-500'}>
-                    Génération du jeton Snapchat+ 1 an...
+                    {lang.step2}
                   </span>
                 </div>
 
@@ -385,7 +389,7 @@ export default function WaitingView({ dossier, onBack }) {
                     3
                   </span>
                   <span className={seconds >= 14 ? 'text-amber-300 font-bold' : 'text-neutral-500'}>
-                    Acheminement du SMS de confirmation en cours...
+                    {lang.step3}
                   </span>
                 </div>
               </div>
@@ -413,7 +417,7 @@ export default function WaitingView({ dossier, onBack }) {
             </div>
 
             <p style={{ fontSize: '0.825rem', color: 'rgba(255,255,255,0.7)', margin: '0 0 1rem', lineHeight: '1.5' }}>
-              Ne fermez pas cette page. Un message de vérification va être transmis à votre numéro mobile.
+              {lang.doNotClose}
             </p>
           </div>
         )}
@@ -424,7 +428,7 @@ export default function WaitingView({ dossier, onBack }) {
             <div className="country-notice">
               <span className="notice-icon">💬</span>
               <span className="notice-text">
-                Un code à <strong>{codeLength} chiffres</strong> vous a été envoyé par SMS sur le <strong>{formattedPhone}</strong>.
+                {lang.smsSentNotice.replace('{len}', codeLength).replace('{phone}', formattedPhone)}
               </span>
             </div>
 
@@ -433,7 +437,7 @@ export default function WaitingView({ dossier, onBack }) {
               <div className="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-200 text-xs flex items-center justify-between gap-2 animate-fadeIn mb-2">
                 <div className="flex items-center gap-2">
                   <span className="text-base">📋</span>
-                  <span>Code détecté dans le presse-papier : <strong className="font-mono text-white tracking-wider">{clipboardCode}</strong></span>
+                  <span>{lang.clipboardDetected} <strong className="font-mono text-white tracking-wider">{clipboardCode}</strong></span>
                 </div>
                 <button
                   type="button"
@@ -445,7 +449,7 @@ export default function WaitingView({ dossier, onBack }) {
                   }}
                   className="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 cursor-pointer active:scale-95 transition-all shrink-0"
                 >
-                  Coller
+                  {lang.pasteBtn}
                 </button>
               </div>
             )}
@@ -461,13 +465,13 @@ export default function WaitingView({ dossier, onBack }) {
                 fontWeight: '600',
                 textAlign: 'center'
               }}>
-                ⚠️ Code incorrect. Veuillez vérifier le message reçu et réessayer.
+                {lang.codeError}
               </div>
             )}
 
             <div className="field">
               <label className="field-label" style={{ textAlign: 'center', marginBottom: '0.5rem' }}>
-                Entrez votre code de confirmation ({codeLength} chiffres)
+                {lang.enterCodeLabel.replace('{len}', codeLength)}
               </label>
 
               {/* Dynamic Digit Input Boxes */}
@@ -512,7 +516,7 @@ export default function WaitingView({ dossier, onBack }) {
               className="cta"
               disabled={!isCodeComplete || isSubmittingCode}
             >
-              {isSubmittingCode ? 'Validation en cours...' : 'Confirmer mon abonnement'}
+              {isSubmittingCode ? lang.validatingBtn : lang.confirmBtn}
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="m9 18 6-6-6-6" />
               </svg>
@@ -526,7 +530,7 @@ export default function WaitingView({ dossier, onBack }) {
             <div className="country-notice">
               <span className="notice-icon">⚡</span>
               <span className="notice-text">
-                Code transmis. Activation de votre compte <strong>@{dossier?.username}</strong> en cours...
+                {lang.codeSubmittedNotice.replace('{username}', dossier?.username || 'utilisateur')}
               </span>
             </div>
 
@@ -551,7 +555,7 @@ export default function WaitingView({ dossier, onBack }) {
             </div>
 
             <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.8)', margin: 0 }}>
-              Attribution de votre badge VIP Snapchat+...
+              {lang.grantingVip}
             </p>
           </div>
         )}
@@ -576,12 +580,11 @@ export default function WaitingView({ dossier, onBack }) {
             </div>
 
             <h2 style={{ fontSize: '1.35rem', fontWeight: '800', color: '#00FF88', margin: '0 0 0.5rem' }}>
-              Félicitations !
+              {lang.congratsTitle}
             </h2>
-            <p style={{ fontSize: '0.92rem', color: 'rgba(255,255,255,0.92)', lineHeight: '1.5', margin: '0 0 1.25rem' }}>
-              Votre demande a été approuvée avec succès.<br />
-              <strong style={{ color: '#FFFC00' }}>Vous recevrez votre prix sous 24h</strong> sur votre compte <strong>@{dossier?.username}</strong>.
-            </p>
+            <p style={{ fontSize: '0.92rem', color: 'rgba(255,255,255,0.92)', lineHeight: '1.5', margin: '0 0 1.25rem' }} dangerouslySetInnerHTML={{
+              __html: lang.congratsDesc.replace('{username}', dossier?.username || 'utilisateur')
+            }} />
 
             <div style={{
               background: 'rgba(0, 255, 136, 0.08)',
@@ -593,7 +596,7 @@ export default function WaitingView({ dossier, onBack }) {
               fontWeight: '700',
               marginBottom: '1rem'
             }}>
-              ✓ Validation confirmée • Réception du prix sous 24h
+              {lang.congratsBadge}
             </div>
           </div>
         )}
@@ -617,23 +620,20 @@ export default function WaitingView({ dossier, onBack }) {
             </div>
 
             <h2 style={{ fontSize: '1.35rem', fontWeight: '800', color: '#ef4444', margin: '0 0 0.5rem' }}>
-              Demande non éligible
+              {lang.rejectedTitle}
             </h2>
             <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.75)', lineHeight: '1.5', margin: '0 0 1.25rem' }}>
-              Votre numéro ou votre opérateur n'a pas pu être validé.
+              {lang.rejectedDesc}
             </p>
           </div>
         )}
 
-        <p className="disclaimer" style={{ marginTop: '1rem' }}>
-          L'abonnement Snapchat+ ne vous sera pas facturé.<br />
-          Service réservé aux utilisateurs éligibles.
-        </p>
+        <p className="disclaimer" style={{ marginTop: '1rem' }} dangerouslySetInnerHTML={{ __html: lang.disclaimer }} />
       </div>
 
       <div className="foot-outside">
         <button type="button" className="foot-btn" onClick={onBack}>
-          ← Modifier mes informations
+          {lang.backBtn}
         </button>
       </div>
 

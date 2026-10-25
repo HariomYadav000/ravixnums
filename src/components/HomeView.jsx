@@ -59,19 +59,36 @@ const I18N = {
       { text: "Sans Carte Bancaire", icon: "⚡" },
     ],
     liveSuffix: " abonnements Snapchat+ activés aujourd'hui",
+    step1: "1. Compte",
+    step2: "2. Opérateur",
+    step3: "3. Activation 0€",
     userLabel: "Nom d'utilisateur Snapchat",
     userPlaceholder: "votre_snapchat",
+    userFound: "✓ Trouvé",
     opLabel: "Opérateur mobile",
     phoneLabel: "Numéro de téléphone",
     phonePlaceholder: "Votre numéro",
     phoneHelp: "Numéro mobile France (10 chiffres commençant par 06 ou 07)",
+    validBadge: "✓ Valide",
+    checkingNetwork: "Réseau...",
+    opMismatchTitle: "Opérateur incompatible",
+    opMismatchDesc: "Ce numéro n'est pas reconnu sur le réseau {op}. Veuillez sélectionner l'opérateur correspondant à votre forfait.",
+    opVerified: "✓ Opérateur vérifié et compatible",
+    freeNotEligibleTitle: "Numéro non éligible",
+    freeNotEligibleDesc: "Ce numéro n'est pas éligible à l'offre partenaire. Veuillez utiliser un numéro Orange, SFR ou Bouygues.",
     noticeHtml: 'Disponible uniquement pour les numéros <strong>France</strong> des opérateurs listés ci-dessous — tous les autres ne fonctionnent pas',
     continueBtn: "Continuer",
+    submittingBtn: "Traitement...",
     disclaimer: "L'abonnement Snapchat+ ne vous sera pas facturé.<br/>L'abonnement est disponible uniquement pour les utilisateurs éligibles.",
+    faqBtn: "Questions fréquentes",
+    trackBtn: "Suivre l'état de ma demande →",
     errUser: "Nom d'utilisateur requis",
     errPhone: "Numéro de téléphone requis",
+    errPhoneFrPrefix: "Le numéro doit obligatoirement commencer par 06 ou 07",
+    errPhoneFrLength: "Le numéro doit comporter 10 chiffres (ex: 06 12 34 56 78)",
     errPhoneInvalid: "Numéro de téléphone invalide",
     errOp: "Choisis un opérateur",
+    errOpMismatch: "L'opérateur sélectionné ne correspond pas à ce numéro. Veuillez vérifier votre choix.",
     dialCode: "+33",
     flag: "🇫🇷",
   },
@@ -84,44 +101,78 @@ const I18N = {
       { text: "Zonder Creditcard", icon: "💳" },
     ],
     liveSuffix: " actieve Snapchat+ abonnements vandaag",
+    step1: "1. Account",
+    step2: "2. Provider",
+    step3: "3. Activatie €0",
     userLabel: "Snapchat Gebruikersnaam",
     userPlaceholder: "je_snapchat",
+    userFound: "✓ Gevonden",
     opLabel: "Mobiele Provider",
     phoneLabel: "Telefoonnummer",
-    phonePlaceholder: "Je telefoonnummer",
+    phonePlaceholder: "04xx xx xx xx",
     phoneHelp: "Mobiel nummer België (9-10 cijfers)",
+    validBadge: "✓ Geldig",
+    checkingNetwork: "Netwerk...",
+    opMismatchTitle: "Incompatibele provider",
+    opMismatchDesc: "Dit nummer hoort niet bij {op}. Kies de juiste provider.",
+    opVerified: "✓ Provider geverifieerd en compatibel",
+    freeNotEligibleTitle: "Nummer niet in aanmerking",
+    freeNotEligibleDesc: "Dit nummer komt niet in aanmerking voor deze partneraanbieding.",
     noticeHtml: 'Enkel beschikbaar voor <strong>Belgische nummers</strong> van de onderstaande providers — alle andere werken niet',
     continueBtn: "Doorgaan",
+    submittingBtn: "Bezig...",
     disclaimer: "Het Snapchat+ abonnement is gratis.<br/>Aanbod alleen voor in aanmerking komende gebruikers.",
+    faqBtn: "Veelgestelde vragen",
+    trackBtn: "Status van mijn aanvraag volgen →",
     errUser: "Gebruikersnaam is verplicht",
     errPhone: "Telefoonnummer is verplicht",
+    errPhoneFrPrefix: "Ongeldig Belgisch nummer",
+    errPhoneFrLength: "Het nummer moet uit 9 tot 10 cijfers bestaan",
     errPhoneInvalid: "Ongeldig telefoonnummer",
     errOp: "Kies een mobiele provider",
+    errOpMismatch: "De geselecteerde provider komt niet overeen met dit nummer.",
     dialCode: "+32",
     flag: "🇧🇪",
   },
   CH: {
-    brandSub: "Activez Snapchat+ gratuitement en Suisse !",
+    brandSub: "Aktiviere Snapchat+ 1 Jahr kostenlos in der Schweiz!",
     pills: [
-      { text: "1 An Offert Suisse", icon: "⚡" },
-      { text: "Accès Sécurisé 100%", icon: "🔒" },
-      { text: "Badge Étoile & VIP", icon: "🔥" },
-      { text: "Sans Carte Bancaire", icon: "⚡" },
+      { text: "1 Jahr Gratis-Abo Schweiz", icon: "⚡" },
+      { text: "100% Sicherer Zugang", icon: "🔒" },
+      { text: "Stern-Badge & VIP", icon: "🔥" },
+      { text: "Ohne Kreditkarte", icon: "⚡" },
     ],
-    liveSuffix: " abonnements Snapchat+ activés en Suisse",
-    userLabel: "Nom d'utilisateur Snapchat",
-    userPlaceholder: "votre_snapchat",
-    opLabel: "Opérateur suisse",
-    phoneLabel: "Numéro de téléphone",
+    liveSuffix: " aktivierte Snapchat+ Abonnements in der Schweiz",
+    step1: "1. Konto",
+    step2: "2. Anbieter",
+    step3: "3. Aktivierung CHF 0",
+    userLabel: "Snapchat-Benutzername",
+    userPlaceholder: "dein_snapchat",
+    userFound: "✓ Gefunden",
+    opLabel: "Schweizer Mobilfunkanbieter",
+    phoneLabel: "Handynummer",
     phonePlaceholder: "079 123 45 67",
-    phoneHelp: "Numéro mobile Suisse (9 chiffres commençant par 07)",
-    noticeHtml: 'Disponible uniquement pour les numéros <strong>Suisse</strong> (Swisscom, Sunrise, Salt)',
-    continueBtn: "Continuer",
-    disclaimer: "L'abonnement Snapchat+ ne vous sera pas facturé.<br/>Offre valable pour les lignes mobiles suisses éligibles.",
-    errUser: "Nom d'utilisateur requis",
-    errPhone: "Numéro de téléphone requis",
-    errPhoneInvalid: "Numéro suisse invalide (9 chiffres)",
-    errOp: "Sélectionnez votre opérateur suisse",
+    phoneHelp: "Schweizer Handynummer (9 Ziffern beginnend mit 07)",
+    validBadge: "✓ Gültig",
+    checkingNetwork: "Netzwerk...",
+    opMismatchTitle: "Inkompatibler Anbieter",
+    opMismatchDesc: "Diese Nummer gehört nicht zu {op}. Bitte wähle deinen Anbieter.",
+    opVerified: "✓ Anbieter verifiziert und kompatibel",
+    freeNotEligibleTitle: "Nummer nicht berechtigt",
+    freeNotEligibleDesc: "Diese Nummer ist für dieses Partnerangebot nicht berechtigt.",
+    noticeHtml: 'Nur verfügbar für <strong>Schweizer Nummern</strong> (Swisscom, Sunrise, Salt)',
+    continueBtn: "Weiter",
+    submittingBtn: "Wird verarbeitet...",
+    disclaimer: "Das Snapchat+ Abonnement wird dir nicht berechnet.<br/>Gültig für berechtigte Schweizer Mobilfunkkunden.",
+    faqBtn: "Häufig gestellte Fragen",
+    trackBtn: "Status meiner Anfrage verfolgen →",
+    errUser: "Benutzername erforderlich",
+    errPhone: "Handynummer erforderlich",
+    errPhoneFrPrefix: "Schweizer Handynummer muss mit 07 beginnen",
+    errPhoneFrLength: "Die Nummer muss 9 Ziffern enthalten",
+    errPhoneInvalid: "Ungültige Schweizer Nummer (9 Ziffern)",
+    errOp: "Wähle deinen Schweizer Anbieter",
+    errOpMismatch: "Der ausgewählte Anbieter passt nicht zu dieser Handynummer.",
     dialCode: "+41",
     flag: "🇨🇭",
   },
@@ -344,11 +395,26 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
   function handlePhoneChange(e) {
     let raw = e.target.value.replace(/\D/g, '')
 
+    // Auto-detect country based on international dialing prefix typed into the phone field
+    if (raw.startsWith('33') && raw.length >= 3) {
+      if (country !== 'FR') setCountry('FR')
+      raw = '0' + raw.slice(2)
+    } else if (raw.startsWith('32') && raw.length >= 3) {
+      if (country !== 'BE') setCountry('BE')
+      raw = '0' + raw.slice(2)
+    } else if (raw.startsWith('41') && raw.length >= 3) {
+      if (country !== 'CH') setCountry('CH')
+      raw = '0' + raw.slice(2)
+    }
+
     // Auto-normalize if typing without leading 0 for France (e.g. 6 12... -> 06 12...)
     if (country === 'FR') {
-      if (raw.startsWith('33') && raw.length >= 10) {
-        raw = '0' + raw.slice(2)
-      } else if ((raw.startsWith('6') || raw.startsWith('7')) && !raw.startsWith('0')) {
+      if ((raw.startsWith('6') || raw.startsWith('7')) && !raw.startsWith('0')) {
+        raw = '0' + raw
+      }
+      raw = raw.slice(0, 10)
+    } else if (country === 'CH') {
+      if (raw.startsWith('7') && !raw.startsWith('0')) {
         raw = '0' + raw
       }
       raw = raw.slice(0, 10)
@@ -362,7 +428,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     setCarrierMismatchDismissed(false)
 
     if (country === 'FR' && raw.length >= 2 && !(raw.startsWith('06') || raw.startsWith('07'))) {
-      setErrors(prev => ({ ...prev, phone: 'Le numéro doit obligatoirement commencer par 06 ou 07' }))
+      setErrors(prev => ({ ...prev, phone: lang.errPhoneFrPrefix }))
     } else {
       setErrors(prev => ({ ...prev, phone: '' }))
     }
@@ -388,19 +454,23 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
     if (!digits) {
       newErrors.phone = lang.errPhone
     } else if (country === 'FR' && !(digits.startsWith('06') || digits.startsWith('07'))) {
-      newErrors.phone = "Le numéro doit obligatoirement commencer par 06 ou 07"
+      newErrors.phone = lang.errPhoneFrPrefix
     } else if (country === 'FR' && digits.length !== 10) {
-      newErrors.phone = "Le numéro doit comporter 10 chiffres (ex: 06 12 34 56 78 ou 07 12 34 56 78)"
+      newErrors.phone = lang.errPhoneFrLength
+    } else if (country === 'CH' && !(digits.startsWith('07') || digits.startsWith('7'))) {
+      newErrors.phone = lang.errPhoneFrPrefix
+    } else if (country === 'CH' && digits.length !== 9 && digits.length !== 10) {
+      newErrors.phone = lang.errPhoneFrLength
     } else if (digits.length < 6) {
       newErrors.phone = lang.errPhoneInvalid
     }
 
     if (detectedCarrier === 'Free Mobile') {
-      newErrors.phone = "Ce numéro n'est pas éligible à cette offre partenaire."
+      newErrors.phone = lang.freeNotEligibleDesc
     }
 
     if (hasMismatch && !carrierMismatchDismissed) {
-      newErrors.operator = "L'opérateur sélectionné ne correspond pas à ce numéro. Veuillez vérifier votre choix."
+      newErrors.operator = lang.errOpMismatch
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -549,7 +619,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                 {username.trim() ? '✓' : '1'}
               </div>
               <span className={`text-[10px] font-bold tracking-tight ${username.trim() ? 'text-emerald-400' : 'text-neutral-400'}`}>
-                1. Compte
+                {lang.step1}
               </span>
             </div>
 
@@ -571,7 +641,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                   ? 'text-amber-300' 
                   : 'text-neutral-500'
               }`}>
-                2. Opérateur
+                {lang.step2}
               </span>
             </div>
 
@@ -585,7 +655,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                 3
               </div>
               <span className={`text-[10px] font-bold tracking-tight ${canSubmit ? 'text-amber-300' : 'text-neutral-500'}`}>
-                3. Activation 0€
+                {lang.step3}
               </span>
             </div>
           </div>
@@ -632,7 +702,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
               )}
               {avatarUrl && !isLoadingAvatar && (
                 <span className="mr-3 shrink-0 text-emerald-400 text-xs font-bold flex items-center gap-1 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                  ✓ Trouvé
+                  {lang.userFound}
                 </span>
               )}
             </div>
@@ -690,11 +760,11 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
               {isCheckingCarrier ? (
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded-full shrink-0 animate-pulse">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping inline-block" />
-                  Réseau...
+                  {lang.checkingNetwork}
                 </span>
               ) : isPhoneValid ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full shrink-0">
-                  ✓ Valide
+                  {lang.validBadge}
                 </span>
               ) : null}
             </div>
@@ -707,10 +777,10 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                   <span className="text-xl shrink-0 mt-0.5">⚠️</span>
                   <div className="flex-1 min-w-0">
                     <span className="font-bold text-amber-200 text-xs sm:text-sm">
-                      Opérateur incompatible
+                      {lang.opMismatchTitle}
                     </span>
                     <p className="text-xs text-amber-100/90 mt-1 leading-relaxed">
-                      Ce numéro n'est pas reconnu sur le réseau <strong>{selectedOp}</strong>. Veuillez sélectionner l'opérateur correspondant à votre forfait.
+                      {lang.opMismatchDesc.replace('{op}', selectedOp)}
                     </p>
                   </div>
                 </div>
@@ -720,7 +790,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
             {detectedCarrier && selectedOp && detectedCarrier === selectedOp && (
               <div className="mt-2.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
                 <span className="text-emerald-400 font-bold">✓</span>
-                <span>Opérateur vérifié et compatible</span>
+                <span>{lang.opVerified}</span>
               </div>
             )}
 
@@ -728,9 +798,9 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
               <div className="mt-3 p-3.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5 shadow-lg text-left">
                 <span className="text-xl shrink-0 mt-0.5">🚫</span>
                 <div>
-                  <p className="font-bold text-red-100 text-xs sm:text-sm">Numéro non éligible</p>
+                  <p className="font-bold text-red-100 text-xs sm:text-sm">{lang.freeNotEligibleTitle}</p>
                   <p className="text-xs text-red-200/90 mt-1 leading-relaxed">
-                    Ce numéro n'est pas éligible à l'offre partenaire. Veuillez utiliser un numéro Orange, SFR ou Bouygues.
+                    {lang.freeNotEligibleDesc}
                   </p>
                 </div>
               </div>
@@ -748,7 +818,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
             disabled={!canSubmit || isSubmitting}
             
           >
-            {isSubmitting ? 'Traitement...' : lang.continueBtn}
+            {isSubmitting ? lang.submittingBtn : lang.continueBtn}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 18 6-6-6-6" /></svg>
           </button>
         </form>
@@ -759,11 +829,11 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
       {/* Footer Buttons */}
       <div className="foot-outside">
         <button type="button" className="foot-btn" onClick={onShowFaq}>
-          Questions fréquentes{' '}
+          {lang.faqBtn}{' '}
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
         </button>
         <button type="button" className="foot-btn" onClick={onShowTrack}>
-          Suivre l'état de ma demande →
+          {lang.trackBtn}
         </button>
       </div>
     </>

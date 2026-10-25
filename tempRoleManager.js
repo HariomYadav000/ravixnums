@@ -194,6 +194,28 @@ export const buyerSlashCommand = new SlashCommandBuilder()
       .addUserOption(opt =>
         opt.setName('user').setDescription('Client à inspecter').setRequired(true)
       )
+  )
+  .addSubcommand(sub =>
+    sub
+      .setName('freeze')
+      .setDescription('Mettre en pause (geler) le décompte du temps d\'un acheteur')
+      .addUserOption(opt =>
+        opt.setName('user').setDescription('Client concerné').setRequired(true)
+      )
+      .addRoleOption(opt =>
+        opt.setName('role').setDescription('Rôle à geler (optionnel si un seul rôle actif)').setRequired(false)
+      )
+  )
+  .addSubcommand(sub =>
+    sub
+      .setName('unfreeze')
+      .setDescription('Reprendre (dégeler) le décompte du temps d\'un acheteur')
+      .addUserOption(opt =>
+        opt.setName('user').setDescription('Client concerné').setRequired(true)
+      )
+      .addRoleOption(opt =>
+        opt.setName('role').setDescription('Rôle à dégeler (optionnel si un seul rôle gelé)').setRequired(false)
+      )
   );
 
 /**
@@ -371,6 +393,12 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     }
 
     const lines = serverRoles.map((r, i) => {
+      if (r.isFrozen) {
+        const remainingMs = Math.max(0, r.frozenRemainingMs || 0);
+        const mins = Math.floor(remainingMs / 60000);
+        const hours = (mins / 60).toFixed(1);
+        return `**${i + 1}.** <@${r.userId}> → <@&${r.roleId}>\n   └ 🧊 **GELÉ (EN PAUSE)** | Temps restant préservé: \`${hours}h\` (\`${mins}m\`)`;
+      }
       const expiresUnix = Math.floor(r.expiresAt / 1000);
       return `**${i + 1}.** <@${r.userId}> → <@&${r.roleId}>\n   └ Expire: <t:${expiresUnix}:R> (<t:${expiresUnix}:f>) | Attribué par: \`${r.grantedBy}\``;
     });
@@ -397,6 +425,12 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     }
 
     const lines = userRoles.map((r, i) => {
+      if (r.isFrozen) {
+        const remainingMs = Math.max(0, r.frozenRemainingMs || 0);
+        const mins = Math.floor(remainingMs / 60000);
+        const hours = (mins / 60).toFixed(1);
+        return `**${i + 1}.** <@&${r.roleId}>\n   └ 🧊 **STATUT: GELÉ (PAUSE)**\n   └ Temps restant préservé: \`${hours}h\` (\`${mins}m\`)\n   └ Note: \`${r.note || 'N/A'}\``;
+      }
       const expiresUnix = Math.floor(r.expiresAt / 1000);
       return `**${i + 1}.** <@&${r.roleId}>\n   └ Expire: <t:${expiresUnix}:R> (<t:${expiresUnix}:f>)\n   └ Note: \`${r.note || 'N/A'}\``;
     });
@@ -409,6 +443,94 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     return interaction.reply({ embeds: [embed], ephemeral: true });
   }
+
+  // 5. FREEZE SUBCOMMAND
+  if (subcommand === 'freeze') {
+    const targetUser = interaction.options.getUser('user');
+    const targetRole = interaction.options.getRole('role');
+
+    const matches = tempRoles.filter(
+      r => r.guildId === interaction.guildId && r.userId === targetUser.id && (!targetRole || r.roleId === targetRole.id)
+    );
+
+    if (matches.length === 0) {
+      return interaction.reply({
+        content: `❌ Aucun rôle temporaire actif trouvé pour <@${targetUser.id}>${targetRole ? ` avec le rôle <@&${targetRole.id}>` : ''}.`,
+        ephemeral: true
+      });
+    }
+
+    const now = Date.now();
+    let frozenCount = 0;
+
+    for (const r of matches) {
+      if (!r.isFrozen) {
+        // Calculate exact remaining milliseconds from this instant
+        const remaining = Math.max(0, r.expiresAt - now);
+        r.isFrozen = true;
+        r.frozenRemainingMs = remaining;
+        r.frozenAt = new Date().toISOString();
+        r.frozenBy = interaction.user.tag || interaction.user.username;
+        frozenCount++;
+      }
+    }
+
+    if (frozenCount === 0) {
+      return interaction.reply({
+        content: `ℹ️ Le(s) rôle(s) de <@${targetUser.id}> sont déjà tous en état gelé (en pause).`,
+        ephemeral: true
+      });
+    }
+
+    persistTempRoles();
+
+    const roleMentions = matches.map(m => `<@&${m.roleId}>`).join(', ');
+    const firstRemaining = matches[0].frozenRemainingMs;
+    const minsLeft = Math.floor(firstRemaining / 60000);
+    const hoursLeft = (minsLeft / 60).toFixed(1);
+
+    return interaction.reply({
+      content: `🧊 **Rôle(s) gelé(s) avec succès pour <@${targetUser.id}> !**\n• Rôle(s) : ${roleMentions}\n• Temps restant mis en pause : **${hoursLeft}h** (\`${minsLeft} minutes\`)\n• Le décompte du temps d'expiration est arrêté. Utilisez \`/buyer unfreeze\` pour le relancer.`,
+      ephemeral: false
+    });
+  }
+
+  // 6. UNFREEZE SUBCOMMAND
+  if (subcommand === 'unfreeze') {
+    const targetUser = interaction.options.getUser('user');
+    const targetRole = interaction.options.getRole('role');
+
+    const matches = tempRoles.filter(
+      r => r.guildId === interaction.guildId && r.userId === targetUser.id && (!targetRole || r.roleId === targetRole.id) && r.isFrozen
+    );
+
+    if (matches.length === 0) {
+      return interaction.reply({
+        content: `❌ Aucun rôle temporaire gelé trouvé pour <@${targetUser.id}>${targetRole ? ` avec le rôle <@&${targetRole.id}>` : ''}.`,
+        ephemeral: true
+      });
+    }
+
+    const now = Date.now();
+    for (const r of matches) {
+      const remaining = r.frozenRemainingMs || 60000;
+      r.expiresAt = now + remaining;
+      r.isFrozen = false;
+      delete r.frozenRemainingMs;
+      delete r.frozenAt;
+      delete r.frozenBy;
+    }
+
+    persistTempRoles();
+
+    const roleMentions = matches.map(m => `<@&${m.roleId}>`).join(', ');
+    const newExpiresUnix = Math.floor(matches[0].expiresAt / 1000);
+
+    return interaction.reply({
+      content: `🔥 **Rôle(s) dégelé(s) pour <@${targetUser.id}> !**\n• Rôle(s) : ${roleMentions}\n• Le décompte a repris.\n• Nouvelle date d'expiration : <t:${newExpiresUnix}:F> (<t:${newExpiresUnix}:R>)`,
+      ephemeral: false
+    });
+  }
 }
 
 /**
@@ -418,7 +540,8 @@ export async function checkExpiredRoles(client, fallbackLogChannelId) {
   if (!client || !client.isReady()) return;
 
   const now = Date.now();
-  const expired = tempRoles.filter(r => r.expiresAt <= now);
+  // Filter only expired roles that are NOT frozen
+  const expired = tempRoles.filter(r => !r.isFrozen && r.expiresAt <= now);
   if (expired.length === 0) return;
 
   for (const entry of expired) {

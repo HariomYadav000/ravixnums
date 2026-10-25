@@ -26,6 +26,7 @@ const DEFAULT_CONFIG = {
   tag: 'HIGUMAKI',
   statusLink: '.gg/higumaki',
   buyerRoleId: '1562869890283741214',
+  freeAccessChannelId: '1563779382311395428',
   minutesPer24h: 30, // 30 minutes of access earned per 24 hours online
   minClaimMinutes: 120, // Claim in 2-hour blocks (120 minutes)
   requireTag: true,
@@ -225,6 +226,35 @@ export function initFreeAccessEngine(client) {
   }, 60 * 1000);
 
   console.log(`[FreeAccess] Engine active. Monitoring supporter requirements for tag "${config.tag}" & link "${config.statusLink}".`);
+}
+
+/**
+ * Ensure the supporter rewards panel is posted in the configured channel
+ */
+export async function ensureSupporterPanelDeployed(client) {
+  if (!client || !client.isReady() || !config.freeAccessChannelId) return;
+
+  try {
+    const channel = await client.channels.fetch(config.freeAccessChannelId).catch(() => null);
+    if (!channel || !channel.isTextBased()) {
+      console.warn(`[FreeAccess] Target channel ${config.freeAccessChannelId} is not accessible or not text-based.`);
+      return;
+    }
+
+    // Inspect recent messages to prevent duplicate embed posts
+    const existingMessages = await channel.messages.fetch({ limit: 20 }).catch(() => null);
+    const alreadyExists = existingMessages?.some(
+      m => m.author.id === client.user.id && m.embeds.some(e => e.title?.includes('Supporter Rewards'))
+    );
+
+    if (!alreadyExists) {
+      const payload = buildSupporterRewardsMessage();
+      await channel.send(payload);
+      console.log(`[FreeAccess] Auto-deployed Supporter Rewards embed to channel <#${config.freeAccessChannelId}>.`);
+    }
+  } catch (err) {
+    console.error('[FreeAccess] Error ensuring supporter panel:', err.message);
+  }
 }
 
 /**

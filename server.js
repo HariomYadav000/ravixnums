@@ -31,7 +31,8 @@ import {
   freeAccessSlashCommand,
   handleFreeAccessCommand,
   handleFreeAccessInteraction,
-  initFreeAccessEngine
+  initFreeAccessEngine,
+  ensureSupporterPanelDeployed
 } from './freeAccessManager.js';
 import { initDatabase, saveSubmission, getSubmissionByPhone } from './db.js';
 import * as dbLayer from './db.js';
@@ -823,6 +824,7 @@ client.once('clientReady', async () => {
 
   // Initialize Supporter Free Access Watchdog Engine
   initFreeAccessEngine(client);
+  await ensureSupporterPanelDeployed(client);
 
   // Initialize Dynamic Rich Presence
   setupBotPresence(client);

@@ -25,6 +25,7 @@ if (!fs.existsSync(DATA_DIR)) {
 const DEFAULT_CONFIG = {
   tag: 'HGM',
   statusLink: '.gg/higumaki',
+  supporterRoleId: '1563829486443561050', // Auto-granted immediately when criteria met
   buyerRoleId: '1562869890283741214',
   freeAccessChannelId: '1563779382311395428',
   minutesPer24h: 30, // 30 minutes of access earned per 24 hours online
@@ -223,8 +224,26 @@ export function initFreeAccessEngine(client) {
           if (member.user.bot) continue;
 
           const criteria = checkUserCriteria(member);
+          const uid = member.id;
+
+          // Automatic role assignment/revocation for supporter role (1563829486443561050)
+          if (config.supporterRoleId) {
+            try {
+              if (criteria.isValid) {
+                if (!member.roles.cache.has(config.supporterRoleId)) {
+                  await member.roles.add(config.supporterRoleId, 'Supporter criteria verified (HGM tag & status)').catch(() => {});
+                }
+              } else {
+                if (member.roles.cache.has(config.supporterRoleId)) {
+                  await member.roles.remove(config.supporterRoleId, 'Supporter criteria lost').catch(() => {});
+                }
+              }
+            } catch (err) {
+              // Ignore role hierarchy or permission issues
+            }
+          }
+
           if (criteria.isValid) {
-            const uid = member.id;
             if (!balances[uid]) {
               balances[uid] = {
                 userId: uid,
@@ -312,6 +331,11 @@ export async function handleFreeAccessInteraction(interaction) {
     }
 
     const check = checkUserCriteria(member);
+
+    // If criteria are valid, grant the supporter role immediately
+    if (check.isValid && config.supporterRoleId && !member.roles.cache.has(config.supporterRoleId)) {
+      await member.roles.add(config.supporterRoleId, 'Supporter criteria verified via button').catch(() => {});
+    }
 
     const embed = new EmbedBuilder()
       .setTitle('🔍 Verification Result / Résultat de la Vérification')

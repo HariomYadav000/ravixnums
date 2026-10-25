@@ -23,7 +23,7 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 const DEFAULT_CONFIG = {
-  tag: 'HIGUMAKI',
+  tag: 'HGM',
   statusLink: '.gg/higumaki',
   buyerRoleId: '1562869890283741214',
   freeAccessChannelId: '1563779382311395428',

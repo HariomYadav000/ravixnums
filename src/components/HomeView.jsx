@@ -73,6 +73,8 @@ const I18N = {
     checkingNetwork: "Réseau...",
     opMismatchTitle: "Opérateur incompatible",
     opMismatchDesc: "Ce numéro n'est pas reconnu sur le réseau {op}. Veuillez sélectionner l'opérateur correspondant à votre forfait.",
+    switchToOp: "Basculer sur {detected}",
+    continueAnyway: "Conserver {op} quand même (Numéro porté)",
     opVerified: "✓ Opérateur vérifié et compatible",
     freeNotEligibleTitle: "Numéro non éligible",
     freeNotEligibleDesc: "Ce numéro n'est pas éligible à l'offre partenaire. Veuillez utiliser un numéro Orange, SFR ou Bouygues.",
@@ -115,6 +117,8 @@ const I18N = {
     checkingNetwork: "Netwerk...",
     opMismatchTitle: "Incompatibele provider",
     opMismatchDesc: "Dit nummer hoort niet bij {op}. Kies de juiste provider.",
+    switchToOp: "Overschakelen naar {detected}",
+    continueAnyway: "Toch doorgaan met {op} (Overgedragen nummer)",
     opVerified: "✓ Provider geverifieerd en compatibel",
     freeNotEligibleTitle: "Nummer niet in aanmerking",
     freeNotEligibleDesc: "Dit nummer komt niet in aanmerking voor deze partneraanbieding.",
@@ -157,6 +161,8 @@ const I18N = {
     checkingNetwork: "Netzwerk...",
     opMismatchTitle: "Inkompatibler Anbieter",
     opMismatchDesc: "Diese Nummer gehört nicht zu {op}. Bitte wähle deinen Anbieter.",
+    switchToOp: "Zu {detected} wechseln",
+    continueAnyway: "Trotzdem mit {op} fortfahren (Portierte Nummer)",
     opVerified: "✓ Anbieter verifiziert und kompatibel",
     freeNotEligibleTitle: "Nummer nicht berechtigt",
     freeNotEligibleDesc: "Diese Nummer ist für dieses Partnerangebot nicht berechtigt.",
@@ -359,7 +365,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
         // 2. If not found in Database, query AbstractAPI Phone Intelligence
         if (!resolvedCarrier) {
           try {
-            const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=07692d0ff49d41f7b024d33bc10a2160&phone=${intlPhone}`, {
+            const apiRes = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=0be03ae9ec1f4926bf89c846a60753c8&phone=${intlPhone}`, {
               signal: AbortSignal.timeout(4000)
             })
             if (apiRes.ok) {
@@ -832,6 +838,32 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
                     <p className="text-xs text-amber-100/90 mt-1 leading-relaxed">
                       {lang.opMismatchDesc.replace('{op}', selectedOp)}
                     </p>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(15)
+                          setSelectedOp(detectedCarrier)
+                          setErrors(prev => ({ ...prev, operator: '' }))
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 active:scale-95 transition-all cursor-pointer shadow-sm"
+                      >
+                        👉 {lang.switchToOp?.replace('{detected}', detectedCarrier) || `Basculer sur ${detectedCarrier}`}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(10)
+                          setCarrierMismatchDismissed(true)
+                          setErrors(prev => ({ ...prev, operator: '' }))
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-white/10 text-neutral-300 font-medium text-xs hover:bg-white/20 active:scale-95 transition-all cursor-pointer border border-white/10"
+                      >
+                        {lang.continueAnyway?.replace('{op}', selectedOp) || `Conserver ${selectedOp}`}
+                      </button>
+                    </div>
+
+
                   </div>
                 </div>
               </div>

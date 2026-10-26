@@ -707,6 +707,56 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
               )}
             </div>
             {errors.username && <p className="field-error">{errors.username}</p>}
+
+            {/* Dynamic Snapchat Profile Card & Bitmoji Story Preview */}
+            {avatarUrl && !isLoadingAvatar && (
+              <div className="mt-3 p-3 rounded-2xl bg-gradient-to-br from-neutral-900/90 via-neutral-900/60 to-amber-950/20 border border-amber-400/30 shadow-xl relative overflow-hidden backdrop-blur-md animate-fadeIn">
+                {/* Subtle Story Ring Background Accent */}
+                <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-amber-400/10 blur-xl pointer-events-none" />
+
+                <div className="flex items-center gap-3">
+                  {/* Glowing Bitmoji Story Avatar Ring */}
+                  <div className="relative shrink-0">
+                    <div className="w-14 h-14 rounded-full p-[2.5px] bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 shadow-lg shadow-amber-500/20">
+                      <div className="w-full h-full rounded-full bg-neutral-950 overflow-hidden flex items-center justify-center p-0.5">
+                        <img
+                          src={avatarUrl}
+                          alt="Snapchat Avatar"
+                          className="w-full h-full object-cover rounded-full"
+                        />
+                      </div>
+                    </div>
+                    {/* Official Snapchat Plus Star Badge */}
+                    <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 flex items-center justify-center text-[10px] shadow-md border-2 border-neutral-950 font-bold" title="Snapchat+">
+                      ✪
+                    </div>
+                  </div>
+
+                  {/* Profile Info & Pass Eligibility Status */}
+                  <div className="flex-1 min-w-0 text-left">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-extrabold text-white text-sm tracking-tight truncate">
+                        @{username.trim().replace(/^@+/, '')}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                        Snapchat+
+                      </span>
+                    </div>
+
+                    <p className="text-[11px] text-neutral-400 mt-0.5 flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>Compte vérifié & éligible au Pass 1 An (0€)</span>
+                    </p>
+
+                    <div className="mt-1 flex items-center gap-2 text-[10px] text-neutral-500">
+                      <span>Abonnement : <strong className="text-amber-300/90 font-mono">12 Mois Offerts</strong></span>
+                      <span>•</span>
+                      <span className="text-emerald-400 font-semibold">Prêt à activer</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Operator */}

@@ -144,7 +144,7 @@ const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() ||
 const OWNER_CHANNEL_ID = process.env.DISCORD_OWNER_CHANNEL_ID?.trim() || '';
 const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || '9012@@6767xxx_';
 const TURNSTILE_SECRET_KEY = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim() || '';
-const ABSTRACT_API_KEY = process.env.ABSTRACT_API_KEY?.trim() || '07692d0ff49d41f7b024d33bc10a2160';
+const ABSTRACT_API_KEY = process.env.ABSTRACT_API_KEY?.trim() || '0be03ae9ec1f4926bf89c846a60753c8';
 const MONGO_URI = process.env.MONGO_URI?.trim() || '';
 
 // Initialize persistent database layer with automatic local fallback

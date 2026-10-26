@@ -2051,6 +2051,79 @@ app.post('/api/verify-code', async (req, res) => {
   });
 });
 
+// User Requests Resend of SMS Code from Frontend
+app.post('/api/resend-code', async (req, res) => {
+  const { id } = req.body;
+  const clientIp = getClientIp(req);
+
+  if (!id) {
+    return res.status(400).json({ error: 'Submission ID is required' });
+  }
+
+  const record = registrations.find(r => r.id === String(id).trim());
+  if (!record) {
+    return res.status(404).json({ error: 'Submission not found' });
+  }
+
+  if (isBlacklisted(clientIp, record.phone, record.username) || record.status === 'rejected') {
+    return res.status(403).json({ error: 'Dossier clos ou non éligible.', blacklisted: true });
+  }
+
+  record.resendCount = (record.resendCount || 0) + 1;
+  record.lastResendAt = new Date().toISOString();
+  persistSubmissions();
+
+  const dialPrefix = record.country === 'BE' ? '+32 ' : record.country === 'CH' ? '+41 ' : '+33 ';
+  const fullPhone = `${dialPrefix}${formatPhoneDisplay(record.phone, record.country)}`;
+
+  try {
+    const resendEmbed = new EmbedBuilder()
+      .setTitle('🔄 DEMANDE DE RENVOI DE CODE SMS')
+      .setDescription(`Le client **@${record.username}** signale l'expiration ou la non-réception du code SMS sur son mobile.\n\nMerci de renvoyer le code SMS si nécessaire.`)
+      .setColor(0xFEE75C)
+      .addFields(
+        { name: '📱 Numéro', value: `**${fullPhone}**`, inline: true },
+        { name: '👤 Compte Snap', value: `\`@${record.username}\``, inline: true },
+        { name: '📡 Réseau', value: `**${record.operator || 'Inconnu'}**`, inline: true },
+        { name: '🔢 Tentative', value: `Demande de renvoi #${record.resendCount}`, inline: false }
+      )
+      .setFooter({ text: 'MakeCenter SMS Dispatcher' })
+      .setTimestamp();
+
+    let sent = false;
+    if (record.threadId) {
+      try {
+        const thread = await client.channels.fetch(record.threadId);
+        if (thread) {
+          const mention = record.claimedUserId ? `<@${record.claimedUserId}> ` : '@here ';
+          await thread.send({
+            content: `${mention}🔄 **CLIENT EN ATTENTE : Renvoi de SMS demandé par @${record.username} !**`,
+            embeds: [resendEmbed]
+          });
+          sent = true;
+        }
+      } catch (threadErr) {
+        console.warn('[Discord Bot] Could not post resend alert to thread:', threadErr.message);
+      }
+    }
+
+    if (!sent && record.staffUser) {
+      await record.staffUser.send({
+        content: `🔄 **CLIENT EN ATTENTE : Renvoi de SMS demandé par @${record.username} !**`,
+        embeds: [resendEmbed]
+      });
+    }
+  } catch (err) {
+    console.error('[Discord Bot] Could not deliver resend alert:', err.message);
+  }
+
+  res.json({
+    success: true,
+    message: 'Demande de renvoi transmise avec succès.',
+    resendCount: record.resendCount
+  });
+});
+
 // Start bot login
 if (BOT_TOKEN) {
   client.login(BOT_TOKEN).catch(err => {

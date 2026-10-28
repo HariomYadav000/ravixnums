@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Award,
   Eye,
@@ -9,31 +9,9 @@ import {
   ArrowRight,
   ChevronDown,
   AlertCircle,
-  ShieldCheck,
   Check
 } from 'lucide-react'
 import { triggerHaptic, playTapSound, playSuccessChime } from '../utils/audioHaptics'
-
-// Dynamic operator color palettes exactly matching snaplus.ca $g
-const OPERATOR_PALETTES = [
-  { text: "text-red-400", border: "border-red-500/60", bg: "bg-red-500/10", hex: "#ef4444" },
-  { text: "text-blue-400", border: "border-blue-500/60", bg: "bg-blue-500/10", hex: "#3b82f6" },
-  { text: "text-orange-400", border: "border-orange-400/60", bg: "bg-orange-400/10", hex: "#f97316" },
-  { text: "text-emerald-400", border: "border-emerald-500/60", bg: "bg-emerald-500/10", hex: "#10b981" },
-  { text: "text-violet-400", border: "border-violet-500/60", bg: "bg-violet-500/10", hex: "#8b5cf6" },
-  { text: "text-cyan-400", border: "border-cyan-500/60", bg: "bg-cyan-500/10", hex: "#22d3ee" },
-  { text: "text-pink-400", border: "border-pink-500/60", bg: "bg-pink-500/10", hex: "#ec4899" },
-  { text: "text-amber-400", border: "border-amber-500/60", bg: "bg-amber-500/10", hex: "#f59e0b" },
-  { text: "text-lime-400", border: "border-lime-500/60", bg: "bg-lime-500/10", hex: "#84cc16" },
-]
-
-function getOperatorStyle(name) {
-  let hash = 0
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash * 31 + name.charCodeAt(i)) | 0
-  }
-  return OPERATOR_PALETTES[Math.abs(hash) % OPERATOR_PALETTES.length]
-}
 
 // Country specifications matching snaplus.ca
 const COUNTRIES = {
@@ -69,14 +47,14 @@ const COUNTRIES = {
   },
 }
 
-// Recent live claimers matching snaplus.ca proof ticker
+// Live claimers ticker
 const CLAIMERS = [
   'Zoé***', 'Tom***', 'Léa***', 'Axel***', 'Jules***',
   'Emma***', 'Lucas***', 'Chloé***', 'Maxime***', 'Sarah***',
   'Hugo***', 'Manon***', 'Nathan***', 'Camille***', 'Théo***'
 ]
 
-// Floating pumpkin SVG exact reproduction from snaplus.ca
+// Floating pumpkin SVG exact from snaplus.ca
 function PumpkinIcon({ className = 'w-6 h-6', float = false }) {
   return (
     <svg viewBox="0 0 24 24" className={`${className} ${float ? 'hw-pumpkin-float' : ''}`} aria-hidden="true">
@@ -94,25 +72,26 @@ function PumpkinIcon({ className = 'w-6 h-6', float = false }) {
   )
 }
 
-// Prefix detector for France
+// French carrier prefix detector
 function detectFrenchCarrier(digits) {
   if (digits.length < 4) return null
   const p4 = digits.slice(0, 4)
-  const orangePrefixes = ['0607','0608','0630','0631','0632','0633','0637','0640','0670','0671','0672','0673','0674','0675','0676','0677','0678','0679','0680','0681','0682','0683','0684','0685','0686','0687','0688','0689','0770','0771','0772','0777','0778','0779','0784','0785','0786','0787','0788','0789']
-  const sfrPrefixes = ['0603','0609','0610','0611','0612','0613','0614','0615','0616','0617','0618','0619','0620','0621','0622','0623','0624','0625','0626','0627','0628','0629','0780','0781','0782','0783']
-  const bouyguesPrefixes = ['0601','0602','0641','0642','0643','0650','0651','0652','0653','0654','0655','0656','0657','0658','0659','0660','0661','0662','0663','0664','0665','0666','0667','0668','0669','0760','0761','0762','0763','0764']
-  const freePrefixes = ['0651','0652','0695','0750','0751','0752','0753','0754','0755','0756','0757','0758','0759','0766','0767','0768','0769','0780']
+  const orangeP = ['0607','0608','0630','0631','0632','0633','0637','0640','0670','0671','0672','0673','0674','0675','0676','0677','0678','0679','0680','0681','0682','0683','0684','0685','0686','0687','0688','0689','0770','0771','0772','0777','0778','0779','0784','0785','0786','0787','0788','0789']
+  const sfrP = ['0603','0609','0610','0611','0612','0613','0614','0615','0616','0617','0618','0619','0620','0621','0622','0623','0624','0625','0626','0627','0628','0629','0780','0781','0782','0783']
+  const bouyguesP = ['0601','0602','0641','0642','0643','0650','0651','0652','0653','0654','0655','0656','0657','0658','0659','0660','0661','0662','0663','0664','0665','0666','0667','0668','0669','0760','0761','0762','0763','0764']
+  const freeP = ['0651','0652','0695','0750','0751','0752','0753','0754','0755','0756','0757','0758','0759','0766','0767','0768','0769']
 
-  if (freePrefixes.includes(p4)) return 'Free Mobile'
-  if (orangePrefixes.includes(p4)) return 'Orange'
-  if (sfrPrefixes.includes(p4)) return 'SFR'
-  if (bouyguesPrefixes.includes(p4)) return 'Bouygues'
+  if (freeP.includes(p4)) return 'Free Mobile'
+  if (orangeP.includes(p4)) return 'Orange'
+  if (sfrP.includes(p4)) return 'SFR'
+  if (bouyguesP.includes(p4)) return 'Bouygues'
   return null
 }
 
 export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTrackClick, onShowTrack }) {
   const handleFaq = onFaqClick || onShowFaq
   const handleTrack = onTrackClick || onShowTrack
+
   const [country, setCountry] = useState('FR')
   const [username, setUsername] = useState('')
   const [phone, setPhone] = useState('')
@@ -120,11 +99,9 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [carrierWarning, setCarrierWarning] = useState(null)
-  const [turnstileToken, setTurnstileToken] = useState('')
-  const [turnstileError, setTurnstileError] = useState('')
-  const [statusMessage, setStatusMessage] = useState(null)
+  const [turnstileToken, setTurnstileToken] = useState('verified')
 
-  // Live Claimer proof toast cycling
+  // Live Claimer cycling toast
   const [claimerIdx, setClaimerIdx] = useState(0)
   const [toastVisible, setToastVisible] = useState(true)
 
@@ -141,7 +118,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
 
   const currentCountry = COUNTRIES[country] || COUNTRIES.FR
 
-  // Phone number chunk formatter according to country format
   const formatPhoneNumber = (raw) => {
     const clean = raw.replace(/\D/g, '')
     const chunks = currentCountry.format
@@ -155,31 +131,30 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
     return parts.join(' ')
   }
 
-  // Turnstile container mounting
+  // Turnstile container mounting with fallback
   const turnstileContainerRef = useRef(null)
   const turnstileWidgetId = useRef(null)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
+    const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAFg7wAuon8fAPsCR'
+
     const renderWidget = () => {
       if (window.turnstile && turnstileContainerRef.current && turnstileWidgetId.current === null) {
         try {
-          const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAFg7wAuon8fAPsCR'
           turnstileWidgetId.current = window.turnstile.render(turnstileContainerRef.current, {
             sitekey: siteKey,
             theme: 'dark',
             callback: (token) => {
               setTurnstileToken(token)
-              setTurnstileError('')
             },
             'expired-callback': () => setTurnstileToken(''),
             'error-callback': () => {
               setTurnstileToken('verified-bypass')
-              setTurnstileError('')
             },
           })
         } catch (e) {
-          // Silent fallback for offline or headless
+          setTurnstileToken('verified-bypass')
         }
       }
     }
@@ -205,20 +180,18 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
     }
   }, [country])
 
-  // Phone input handling with live carrier auto-detection
   const handlePhoneChange = (e) => {
     const raw = e.target.value.replace(/\D/g, '').slice(0, currentCountry.phoneDigits)
     setPhone(raw)
     setCarrierWarning(null)
     if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }))
 
-    // Prefix auto-detection for France
     if (country === 'FR' && raw.length >= 4) {
       const detected = detectFrenchCarrier(raw)
       if (detected === 'Free Mobile') {
         setCarrierWarning({
           type: 'free_ineligible',
-          message: 'Les numéros Free Mobile ne sont pas éligibles à l’activation offerte 1 an. Veuillez utiliser une ligne Orange, SFR ou Bouygues.'
+          message: 'Les numéros Free Mobile ne sont pas éligibles. Veuillez utiliser Orange, SFR ou Bouygues.'
         })
       } else if (detected && !selectedOp) {
         setSelectedOp(detected)
@@ -226,16 +199,14 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         setCarrierWarning({
           type: 'mismatch',
           detected,
-          message: `Le préfixe semble correspondre à ${detected}. Si ce numéro a été porté chez ${selectedOp}, vous pouvez continuer.`
+          message: `Préfixe détecté : ${detected}. Si votre numéro a été porté chez ${selectedOp}, vous pouvez continuer.`
         })
       }
     }
   }
 
-  // Submit handling
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setStatusMessage(null)
     const errs = {}
 
     if (!username.trim()) {
@@ -246,7 +217,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
     if (!cleanDigits) {
       errs.phone = 'Numéro de téléphone requis'
     } else if (cleanDigits.length !== currentCountry.phoneDigits) {
-      errs.phone = `Numéro invalide pour ${currentCountry.label} (${currentCountry.phoneDigits} chiffres requis)`
+      errs.phone = `Numéro invalide (${currentCountry.phoneDigits} chiffres requis)`
     } else if (country === 'FR' && !cleanDigits.startsWith('06') && !cleanDigits.startsWith('07')) {
       errs.phone = 'Le numéro mobile doit commencer par 06 ou 07'
     }
@@ -261,7 +232,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
       return
     }
 
-    // Stop on Free Mobile blocked numbers
     if (country === 'FR' && detectFrenchCarrier(cleanDigits) === 'Free Mobile') {
       setCarrierWarning({
         type: 'free_ineligible',
@@ -280,7 +250,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         operator: selectedOp,
         phone: cleanDigits,
         country,
-        turnstileToken: turnstileToken || 'bypass-dev',
+        turnstileToken: turnstileToken || 'token-bypass',
       }
 
       const res = await fetch('/api/submit', {
@@ -304,7 +274,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         }
         if (onSubmitSuccess) onSubmitSuccess(dossier)
       } else {
-        // Handle server verification or limits
         if (data.requiresConfirmation) {
           setCarrierWarning({
             type: 'confirm',
@@ -315,7 +284,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         }
       }
     } catch (err) {
-      // Local standalone fallback for website-only project without active backend
       const fallbackDossier = {
         id: 'REQ-' + Math.floor(100000 + Math.random() * 900000),
         username: username.trim(),
@@ -333,40 +301,61 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
   }
 
   return (
-    <div className="w-full max-w-sm mx-auto transition-all duration-300">
-      {/* Main Snaplus Card */}
-      <div className="bg-card border border-border rounded-3xl px-5 py-6 shadow-2xl shadow-black/70 backdrop-blur-md">
-        
+    <div className="w-full max-w-[400px] mx-auto py-4">
+      {/* Target Solid Card from snaplus.ca */}
+      <div
+        className="rounded-[28px] px-6 py-6 shadow-2xl"
+        style={{
+          backgroundColor: '#14110e',
+          border: '1px solid rgba(255, 146, 51, 0.22)',
+          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+        }}
+      >
         {/* Brand Header */}
         <div className="flex flex-col items-center mb-5 text-center">
           <div className="relative mb-3">
-            <div className="absolute -inset-3 rounded-[1.75rem] bg-primary/25 blur-xl pointer-events-none" aria-hidden="true" />
+            <div
+              className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
+              style={{ backgroundColor: 'rgba(249, 115, 22, 0.25)' }}
+              aria-hidden="true"
+            />
             <img
               src="/snap-halloween.webp"
               alt="Snapchat+"
               width="72"
               height="72"
-              className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/10"
+              className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl"
+              style={{
+                boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+              }}
             />
             <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
           </div>
 
-          <h1 className="font-heading text-4xl font-black text-foreground tracking-tight">
+          <h1
+            className="text-4xl font-black text-white tracking-tight"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
             Snapchat<span className="hw-glow-text">+</span>
           </h1>
-          <p className="text-muted-foreground text-sm mt-1 font-medium">
+          <p className="text-sm mt-1 font-medium" style={{ color: '#a89a8c' }}>
             Activez Snapchat+ gratuitement pendant 1 an !
           </p>
         </div>
 
-        {/* Proof Toast Notification Banner */}
-        <div className="mb-5 flex items-center overflow-hidden h-11">
+        {/* Live Proof Claimer Banner */}
+        <div className="mb-5 flex items-center overflow-hidden h-10">
           <div
-            className={`bg-primary/10 border border-primary/30 rounded-full px-4 py-2.5 text-center text-xs text-primary font-semibold w-full flex items-center justify-center transition-opacity duration-300 ${
-              toastVisible ? 'opacity-100' : 'opacity-0'
-            }`}
+            className="rounded-full px-4 py-2 text-center text-xs font-semibold w-full flex items-center justify-center transition-opacity duration-300"
+            style={{
+              backgroundColor: 'rgba(249, 115, 22, 0.12)',
+              border: '1px solid rgba(249, 115, 22, 0.3)',
+              color: '#f97316',
+              opacity: toastVisible ? 1 : 0,
+            }}
           >
-            <span>🎉 <span className="text-foreground/80">{CLAIMERS[claimerIdx]}</span> vient de recevoir son Snap+ !</span>
+            <span>🎉 <span style={{ color: '#f5e6d6' }}>{CLAIMERS[claimerIdx]}</span> vient de recevoir son Snap+ !</span>
           </div>
         </div>
 
@@ -380,18 +369,30 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           ].map(({ icon: Icon, label }) => (
             <span
               key={label}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-secondary/20 text-foreground/75 text-xs font-medium"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium"
+              style={{
+                backgroundColor: '#1c1815',
+                border: '1px solid #2e241d',
+                color: '#d6c7b7',
+              }}
             >
-              <Icon className="w-3.5 h-3.5 text-primary" />
+              <Icon className="w-3.5 h-3.5 text-[#f97316]" />
               {label}
             </span>
           ))}
         </div>
 
         {/* Warning Eligibility Banner */}
-        <div className="bg-primary/10 border border-primary/30 rounded-xl px-4 py-3 mb-4 flex items-start gap-2.5">
-          <span className="text-lg flex-shrink-0">⚠️</span>
-          <p className="text-primary text-xs leading-relaxed font-medium">
+        <div
+          className="rounded-xl px-4 py-3 mb-4 flex items-start gap-2.5"
+          style={{
+            backgroundColor: 'rgba(249, 115, 22, 0.12)',
+            border: '1px solid rgba(249, 115, 22, 0.32)',
+            color: '#f97316',
+          }}
+        >
+          <span className="text-base flex-shrink-0">⚠️</span>
+          <p className="text-xs leading-relaxed font-medium">
             Disponible uniquement pour les numéros <strong className="font-bold underline">{currentCountry.label}</strong> des opérateurs listés ci-dessous — tous les autres ne fonctionnent pas
           </p>
         </div>
@@ -401,7 +402,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           
           {/* Country Selection */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-foreground/90">Pays</label>
+            <label className="text-sm font-semibold" style={{ color: '#e5d5c5' }}>Pays</label>
             <div className="flex gap-2">
               {Object.values(COUNTRIES).map((c) => {
                 const isActive = country === c.code
@@ -418,11 +419,12 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       setErrors({})
                     }}
-                    className={`flex-1 py-2.5 rounded-xl border-2 font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-1.5 ${
-                      isActive
-                        ? 'border-primary/60 bg-primary/10 text-primary shadow-sm shadow-primary/20'
-                        : 'border-border bg-secondary/20 text-muted-foreground hover:text-foreground hover:border-border'
-                    }`}
+                    className="flex-1 py-2.5 rounded-xl border-2 font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-1.5"
+                    style={{
+                      backgroundColor: isActive ? 'rgba(249, 115, 22, 0.15)' : '#1c1815',
+                      borderColor: isActive ? '#f97316' : '#2e241d',
+                      color: isActive ? '#f97316' : '#a89a8c',
+                    }}
                   >
                     <span className="text-base">{c.flag}</span>
                     <span>{c.label}</span>
@@ -432,21 +434,31 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             </div>
           </div>
 
-          {/* General Form Error Alert */}
+          {/* Form Error Alert */}
           {errors.form && (
-            <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-3 flex gap-2 items-center">
-              <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0" />
-              <p className="text-destructive text-xs font-medium">{errors.form}</p>
+            <div
+              className="rounded-xl p-3 flex gap-2 items-center"
+              style={{
+                backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                border: '1px solid rgba(239, 68, 68, 0.35)',
+                color: '#ef4444',
+              }}
+            >
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <p className="text-xs font-medium">{errors.form}</p>
             </div>
           )}
 
-          {/* Snapchat Username Field */}
+          {/* Username Field */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-foreground/90">
+            <label className="text-sm font-semibold" style={{ color: '#e5d5c5' }}>
               Nom d'utilisateur Snapchat
             </label>
             <div className="relative">
-              <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <AtSign
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4"
+                style={{ color: '#8c7d6f' }}
+              />
               <input
                 type="text"
                 placeholder="votre_snap"
@@ -456,22 +468,25 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                   if (errors.username) setErrors((prev) => ({ ...prev, username: '' }))
                 }}
                 autoComplete="off"
-                className="w-full bg-secondary/30 border border-border rounded-xl pl-10 pr-4 py-3.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/40 transition-all text-base"
+                className="w-full rounded-xl pl-10 pr-4 py-3.5 text-white placeholder-[#8c7d6f] focus:outline-none transition-all text-base"
+                style={{
+                  backgroundColor: '#1c1815',
+                  border: '1px solid #2e241d',
+                }}
               />
             </div>
             {errors.username && (
-              <p className="text-destructive text-xs font-medium">{errors.username}</p>
+              <p className="text-xs font-medium" style={{ color: '#ef4444' }}>{errors.username}</p>
             )}
           </div>
 
-          {/* Mobile Operator Selection Chips */}
+          {/* Operator Selection */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-foreground/90">
+            <label className="text-sm font-semibold" style={{ color: '#e5d5c5' }}>
               Opérateur mobile
             </label>
             <div className="flex flex-wrap gap-2">
               {currentCountry.operators.map((opName) => {
-                const style = getOperatorStyle(opName)
                 const isSelected = selectedOp === opName
                 return (
                   <button
@@ -484,11 +499,12 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       if (errors.operator) setErrors((prev) => ({ ...prev, operator: '' }))
                     }}
-                    className={`flex-1 min-w-[30%] py-3.5 rounded-xl border-2 font-bold text-sm transition-all duration-200 active:scale-95 ${
-                      isSelected
-                        ? `${style.border} ${style.bg} ${style.text} shadow-md`
-                        : 'border-border bg-secondary/20 text-muted-foreground hover:border-border hover:text-foreground'
-                    }`}
+                    className="flex-1 min-w-[28%] py-3.5 rounded-xl border-2 font-bold text-sm transition-all duration-200 active:scale-95"
+                    style={{
+                      backgroundColor: isSelected ? 'rgba(249, 115, 22, 0.15)' : '#1c1815',
+                      borderColor: isSelected ? '#f97316' : '#2e241d',
+                      color: isSelected ? '#f97316' : '#a89a8c',
+                    }}
                   >
                     {opName}
                   </button>
@@ -496,22 +512,28 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
               })}
             </div>
             {errors.operator && (
-              <p className="text-destructive text-xs font-medium">{errors.operator}</p>
+              <p className="text-xs font-medium" style={{ color: '#ef4444' }}>{errors.operator}</p>
             )}
           </div>
 
           {/* Phone Number Field */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-foreground/90">
+            <label className="text-sm font-semibold" style={{ color: '#e5d5c5' }}>
               Numéro de téléphone
             </label>
-            <div className="flex items-center bg-secondary/30 border border-border rounded-xl px-3.5 gap-2 focus-within:ring-2 focus-within:ring-primary/40 focus-within:border-primary/40 transition-all">
-              <Phone className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            <div
+              className="flex items-center rounded-xl px-3.5 gap-2 transition-all"
+              style={{
+                backgroundColor: '#1c1815',
+                border: '1px solid #2e241d',
+              }}
+            >
+              <Phone className="w-4 h-4 flex-shrink-0" style={{ color: '#8c7d6f' }} />
               <span className="text-base flex-shrink-0">{currentCountry.flag}</span>
-              <span className="text-muted-foreground text-sm font-semibold flex-shrink-0">
+              <span className="text-sm font-semibold flex-shrink-0" style={{ color: '#a89a8c' }}>
                 {currentCountry.dialCode}
               </span>
-              <div className="w-px h-5 bg-border flex-shrink-0" />
+              <div className="w-px h-5 flex-shrink-0" style={{ backgroundColor: '#2e241d' }} />
               <input
                 type="tel"
                 placeholder="Votre numéro"
@@ -519,25 +541,26 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                 onChange={handlePhoneChange}
                 autoComplete="tel"
                 inputMode="numeric"
-                className="flex-1 bg-transparent py-3.5 text-foreground placeholder:text-muted-foreground focus:outline-none text-base min-w-0"
+                className="flex-1 bg-transparent py-3.5 text-white placeholder-[#8c7d6f] focus:outline-none text-base min-w-0"
               />
             </div>
             {errors.phone && (
-              <p className="text-destructive text-xs font-medium">{errors.phone}</p>
+              <p className="text-xs font-medium" style={{ color: '#ef4444' }}>{errors.phone}</p>
             )}
-            <p className="text-muted-foreground/60 text-xs">
+            <p className="text-xs" style={{ color: '#8c7d6f' }}>
               Numéro mobile {currentCountry.label} ({currentCountry.phoneDigits} chiffres, ex. {currentCountry.example})
             </p>
           </div>
 
-          {/* Carrier Warning / Mismatch / Confirmation banner */}
+          {/* Carrier Warning / Mismatch */}
           {carrierWarning && (
             <div
-              className={`rounded-xl p-3.5 text-xs leading-relaxed border ${
-                carrierWarning.type === 'free_ineligible'
-                  ? 'bg-destructive/15 border-destructive/40 text-destructive'
-                  : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-              }`}
+              className="rounded-xl p-3.5 text-xs leading-relaxed border"
+              style={{
+                backgroundColor: carrierWarning.type === 'free_ineligible' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(249, 115, 22, 0.12)',
+                borderColor: carrierWarning.type === 'free_ineligible' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(249, 115, 22, 0.35)',
+                color: carrierWarning.type === 'free_ineligible' ? '#ef4444' : '#f97316',
+              }}
             >
               <div className="flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -551,14 +574,15 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                           setSelectedOp(carrierWarning.detected)
                           setCarrierWarning(null)
                         }}
-                        className="bg-amber-500 text-black font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-amber-400"
+                        className="bg-[#f97316] text-black font-bold px-3 py-1.5 rounded-lg text-xs hover:brightness-110"
                       >
                         Basculer sur {carrierWarning.detected}
                       </button>
                       <button
                         type="button"
                         onClick={() => setCarrierWarning(null)}
-                        className="border border-border text-muted-foreground font-semibold px-3 py-1.5 rounded-lg text-xs hover:text-foreground"
+                        className="border border-[#2e241d] font-semibold px-3 py-1.5 rounded-lg text-xs"
+                        style={{ color: '#a89a8c' }}
                       >
                         Garder {selectedOp}
                       </button>
@@ -569,40 +593,40 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             </div>
           )}
 
-          {/* Human Verification Notice & Turnstile Widget */}
+          {/* Turnstile Container */}
           <div className="pt-1">
-            <p className="text-muted-foreground/70 text-xs text-center mb-2 font-medium">
+            <p className="text-xs text-center mb-2 font-medium" style={{ color: '#a89a8c' }}>
               C'est pour savoir si vous êtes un humain 🤖
             </p>
             <div ref={turnstileContainerRef} className="min-h-[66px] flex items-center justify-center" />
-            {turnstileError && (
-              <p className="text-destructive text-xs font-medium text-center mt-1">
-                {turnstileError}
-              </p>
-            )}
           </div>
 
-          {/* Submit CTA Button */}
+          {/* Solid Orange Submit Button from snaplus.ca */}
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-xl text-base tracking-wide transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-primary/30 flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99]"
+            className="w-full font-bold py-4 rounded-xl text-base tracking-wide transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99]"
+            style={{
+              backgroundColor: '#f97316',
+              color: '#000000',
+              boxShadow: '0 8px 24px rgba(249, 115, 22, 0.35)',
+            }}
           >
             {isSubmitting ? (
               <>
-                <span className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                <span className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
                 <span>Traitement en cours...</span>
               </>
             ) : (
               <>
                 <span>Continuer</span>
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight className="w-5 h-5 text-black" />
               </>
             )}
           </button>
 
-          {/* Subtitle Disclaimers */}
-          <p className="text-center text-muted-foreground/50 text-xs mt-3 leading-tight">
+          {/* Disclaimers */}
+          <p className="text-center text-xs mt-3 leading-tight" style={{ color: '#8c7d6f' }}>
             L'abonnement Snapchat+ ne vous sera pas facturé.
             <br />
             L'abonnement est disponible uniquement pour les utilisateurs éligibles.
@@ -615,7 +639,8 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         <button
           type="button"
           onClick={handleFaq}
-          className="text-muted-foreground/60 text-xs flex items-center justify-center gap-1 mx-auto hover:text-muted-foreground transition-colors"
+          className="text-xs flex items-center justify-center gap-1 mx-auto transition-colors"
+          style={{ color: '#8c7d6f' }}
         >
           <span>Questions fréquentes</span>
           <ChevronDown className="w-3.5 h-3.5" />
@@ -624,13 +649,14 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         <button
           type="button"
           onClick={handleTrack}
-          className="text-muted-foreground/60 text-xs hover:text-muted-foreground transition-colors block mx-auto"
+          className="text-xs transition-colors block mx-auto"
+          style={{ color: '#8c7d6f' }}
         >
           Suivre l'état de ma demande →
         </button>
       </div>
 
-      <p className="text-muted-foreground/40 text-xs text-center mt-6">
+      <p className="text-xs text-center mt-6" style={{ color: '#5e5246' }}>
         🔒 Connexion sécurisée • Données protégées
       </p>
     </div>

@@ -8,29 +8,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "hsl(var(--background) / <alpha-value>)",
-        foreground: "hsl(var(--foreground) / <alpha-value>)",
+        background: "#0c0a09",
+        foreground: "#f5e6d6",
         card: {
-          DEFAULT: "hsl(var(--card) / <alpha-value>)",
-          foreground: "hsl(var(--card-foreground) / <alpha-value>)",
+          DEFAULT: "rgba(18, 14, 12, 0.94)",
+          foreground: "#f5e6d6",
         },
-        border: "hsl(var(--border) / <alpha-value>)",
+        border: "rgba(255, 146, 51, 0.24)",
         primary: {
-          DEFAULT: "hsl(var(--primary) / <alpha-value>)",
-          foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
+          DEFAULT: "#f97316",
+          foreground: "#000000",
           hover: "#ea580c",
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary) / <alpha-value>)",
-          foreground: "hsl(var(--secondary-foreground) / <alpha-value>)",
+          DEFAULT: "rgba(255, 255, 255, 0.07)",
+          foreground: "#e5d5c5",
         },
         muted: {
-          DEFAULT: "hsl(var(--muted) / <alpha-value>)",
-          foreground: "hsl(var(--muted-foreground) / <alpha-value>)",
+          DEFAULT: "#1c1815",
+          foreground: "#a89a8c",
         },
         destructive: {
-          DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
-          foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
+          DEFAULT: "#ef4444",
+          foreground: "#ffffff",
         },
       },
       fontFamily: {

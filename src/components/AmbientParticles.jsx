@@ -1,28 +1,28 @@
-export default function AmbientParticles() {
-  const particles = [
-    { top: '12%', left: '8%', size: 4, delay: '0s', dur: '14s' },
-    { top: '22%', left: '88%', size: 5, delay: '2s', dur: '18s' },
-    { top: '40%', left: '15%', size: 3, delay: '4s', dur: '16s' },
-    { top: '55%', left: '92%', size: 6, delay: '1s', dur: '20s' },
-    { top: '70%', left: '10%', size: 4, delay: '3s', dur: '15s' },
-    { top: '82%', left: '80%', size: 5, delay: '5s', dur: '17s' },
-    { top: '30%', left: '50%', size: 3, delay: '2.5s', dur: '19s' },
-    { top: '68%', left: '45%', size: 4, delay: '4.5s', dur: '16s' },
-  ]
+// Exact particle mathematical distribution and animation model from snaplus.ca
+const embers = Array.from({ length: 24 }, (_, n) => ({
+  left: `${(n * 61) % 100}%`,
+  delay: `${(n * 1.7) % 14}s`,
+  duration: `${11 + ((n * 7) % 9)}s`,
+  drift: `${((n % 5) - 2) * 22}px`,
+  size: 2 + (n % 3),
+  violet: n % 4 === 0,
+}))
 
+export default function AmbientParticles() {
   return (
-    <div className="ambient-particles" aria-hidden="true">
-      {particles.map((p, i) => (
+    <div className="hw-backdrop" aria-hidden="true">
+      <div className="hw-backdrop__shade" />
+      {embers.map((p, i) => (
         <span
           key={i}
-          className="particle"
+          className={`hw-ember ${p.violet ? 'hw-ember--violet' : ''}`}
           style={{
-            top: p.top,
             left: p.left,
             width: `${p.size}px`,
             height: `${p.size}px`,
             animationDelay: p.delay,
-            animationDuration: p.dur,
+            animationDuration: p.duration,
+            '--hw-drift': p.drift,
           }}
         />
       ))}

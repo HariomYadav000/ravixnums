@@ -1050,11 +1050,7 @@ client.on('interactionCreate', async (interaction) => {
         .setCustomId(`claimed_btn_${record.id}`)
         .setLabel(`🔒 Pris par ${interaction.user.username}`)
         .setStyle(ButtonStyle.Secondary)
-        .setDisabled(true),
-      new ButtonBuilder()
-        .setCustomId(`copynum_${record.id}`)
-        .setLabel('📋 Copier le numéro')
-        .setStyle(ButtonStyle.Primary)
+        .setDisabled(true)
     );
 
     await interaction.update({
@@ -1115,11 +1111,7 @@ client.on('interactionCreate', async (interaction) => {
               new ButtonBuilder()
                 .setLabel('🔒 Ouvrir le fil privé')
                 .setStyle(ButtonStyle.Link)
-                .setURL(targetThread.url),
-              new ButtonBuilder()
-                .setCustomId(`copynum_${record.id}`)
-                .setLabel('📋 Copier le numéro')
-                .setStyle(ButtonStyle.Primary)
+                .setURL(targetThread.url)
             );
             await interaction.editReply({ components: [threadLinkRow] }).catch(() => {});
           } catch (_) {}
@@ -1486,7 +1478,7 @@ async function postToStaffChannel(record) {
     channel = null;
   }
 
-  // Graceful fallback if target channel has Missing Access or is invalid
+  // Graceful fallback if target channel has Missing Access
   if (!channel) {
     console.warn(`[Discord Bot] Primary channel ${targetChannelId} inaccessible. Falling back to audit/operator channel...`);
     const fallbackIds = [ORANGE_CHANNEL_ID, SFR_CHANNEL_ID, BOUYGUES_CHANNEL_ID, AUDIT_LOG_CHANNEL_ID].filter(Boolean);
@@ -1506,44 +1498,38 @@ async function postToStaffChannel(record) {
   }
 
   try {
-    const dialPrefix = record.country === 'BE' ? '+32' : record.country === 'CH' ? '+41' : '+33';
-    const formattedPhone = `${dialPrefix} ${record.phone}`;
     const countryName = record.country === 'BE' ? '🇧🇪 Belgique' : record.country === 'CH' ? '🇨🇭 Suisse' : '🇫🇷 France';
     const deviceName = parseDevice(record.userAgent);
 
+    // SECURITY: The public channel message NEVER reveals the target phone number or username.
+    // Full details are strictly reserved for the private thread after a staff member claims it.
     const staffEmbed = new EmbedBuilder()
-      .setTitle(`⚡ NOUVEAU NUMÉRO DISPONIBLE : ${formattedPhone}`)
-      .setDescription(`Un utilisateur attend sa validation sur le site pour **@${record.username}**.\nCliquez sur **Prendre le numéro** pour traiter le dossier.`)
+      .setTitle('⚡ NOUVEAU NUMÉRO DISPONIBLE')
+      .setDescription('Un utilisateur attend sa validation sur le site.\nCliquez sur **Prendre le numéro** pour traiter le dossier.')
       .setColor(0xFF7700)
       .addFields(
-        { name: '📞 Numéro Cible', value: `**${formattedPhone}**\n\`${record.phone}\``, inline: true },
-        { name: '👤 Snapchat', value: `\`@${record.username}\``, inline: true },
-        { name: '🏢 Opérateur', value: `\`${record.operator}\``, inline: true },
         { name: '🌍 Pays', value: countryName, inline: true },
-        { name: '📱 Appareil', value: deviceName, inline: true }
+        { name: '📱 Appareil', value: deviceName, inline: true },
+        { name: '🏢 Opérateur', value: `\`${record.operator}\``, inline: true }
       )
-      .setFooter({ text: 'Galaxy Dispatch' })
+      .setFooter({ text: 'Galaxy Dispatch • Numéro masqué jusqu\'à réclamation' })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`claim_${record.id}`)
         .setLabel('⚡ Prendre le numéro')
-        .setStyle(ButtonStyle.Primary),
-      new ButtonBuilder()
-        .setCustomId(`copynum_${record.id}`)
-        .setLabel('📋 Copier le numéro')
-        .setStyle(ButtonStyle.Secondary)
+        .setStyle(ButtonStyle.Primary)
     );
 
     const msg = await channel.send({
-      content: `@everyone 🚨 **NOUVEAU NUMÉRO DISPONIBLE :** \`${formattedPhone}\` (@${record.username} • ${record.operator})`,
+      content: `@everyone ⚡ **NOUVEAU NUMÉRO DISPONIBLE : ${record.operator}** (Cliquez pour réclamer)`,
       embeds: [staffEmbed],
       components: [row]
     });
     record.staffChannelMsgId = msg.id;
     record.staffChannelId = targetChannelId;
-    console.log(`[Discord Bot] Successfully dispatched number ${record.phone} to channel "${channel.name}" (${targetChannelId})`);
+    console.log(`[Discord Bot] Successfully dispatched protected submission for ${record.operator} to channel "${channel.name}" (${targetChannelId})`);
     return true;
   } catch (err) {
     console.error('[Discord Bot] Error posting to operator channel:', err.message);

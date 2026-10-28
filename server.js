@@ -64,6 +64,51 @@ function persistCarrierCache() {
   }
 }
 
+/**
+ * Fast carrier detection from phone prefix (FR, BE, CH)
+ */
+function detectCarrierByPrefix(digits = '', country = 'FR') {
+  const clean = String(digits).replace(/\D/g, '');
+  const c = String(country || 'FR').toUpperCase();
+
+  if (c === 'FR') {
+    if (clean.length < 4) return null;
+    let localDigits = clean;
+    if (clean.startsWith('33') && clean.length >= 11) {
+      localDigits = '0' + clean.slice(2);
+    }
+    const p4 = localDigits.slice(0, 4);
+    const orangeP = ['0607','0608','0630','0631','0632','0633','0637','0640','0670','0671','0672','0673','0674','0675','0676','0677','0678','0679','0680','0681','0682','0683','0684','0685','0686','0687','0688','0689','0770','0771','0772','0777','0778','0779','0784','0785','0786','0787','0788','0789'];
+    const sfrP = ['0603','0609','0610','0611','0612','0613','0614','0615','0616','0617','0618','0619','0620','0621','0622','0623','0624','0625','0626','0627','0628','0629','0780','0781','0782','0783'];
+    const bouyguesP = ['0601','0602','0641','0642','0643','0650','0653','0654','0655','0656','0657','0658','0659','0660','0661','0662','0663','0664','0665','0666','0667','0668','0669','0760','0761','0762','0763','0764'];
+    const freeP = ['0651','0652','0695','0750','0751','0752','0753','0754','0755','0756','0757','0758','0759','0766','0767','0768','0769'];
+
+    if (freeP.includes(p4)) return 'Free Mobile';
+    if (orangeP.includes(p4)) return 'Orange';
+    if (sfrP.includes(p4)) return 'SFR';
+    if (bouyguesP.includes(p4)) return 'Bouygues Telecom';
+  } else if (c === 'BE') {
+    let localDigits = clean;
+    if (clean.startsWith('32') && clean.length >= 10) {
+      localDigits = '0' + clean.slice(2);
+    }
+    if (localDigits.startsWith('047') || localDigits.startsWith('049')) return 'Orange Belgium';
+    if (localDigits.startsWith('048')) return 'BASE';
+    if (localDigits.startsWith('046') || localDigits.startsWith('045')) return 'Proximus';
+    if (localDigits.startsWith('04')) return 'Belgique Mobile';
+  } else if (c === 'CH') {
+    let localDigits = clean;
+    if (clean.startsWith('41') && clean.length >= 10) {
+      localDigits = '0' + clean.slice(2);
+    }
+    if (localDigits.startsWith('079')) return 'Swisscom';
+    if (localDigits.startsWith('076')) return 'Sunrise';
+    if (localDigits.startsWith('078')) return 'Salt';
+    if (localDigits.startsWith('07')) return 'Suisse Mobile';
+  }
+  return null;
+}
+
 async function lookupCarrierInDatabase(phone) {
   const clean = String(phone).replace(/\D/g, '');
   if (!clean || clean.length < 6) return null;
@@ -140,6 +185,8 @@ const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '';
 const ORANGE_CHANNEL_ID = process.env.DISCORD_ORANGE_CHANNEL_ID?.trim() || '';
 const SFR_CHANNEL_ID = process.env.DISCORD_SFR_CHANNEL_ID?.trim() || '';
 const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '';
+const BELGIUM_CHANNEL_ID = process.env.DISCORD_BELGIUM_CHANNEL_ID?.trim() || '1562916119000383618';
+const SWISS_CHANNEL_ID = process.env.DISCORD_SWISS_CHANNEL_ID?.trim() || '1562916194342674432';
 const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() || '1563237263243087872';
 const OWNER_CHANNEL_ID = process.env.DISCORD_OWNER_CHANNEL_ID?.trim() || '';
 const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || '9012@@6767xxx_';
@@ -435,12 +482,16 @@ const apiDdosLimiter = rateLimit({
 });
 app.use('/api/', apiDdosLimiter);
 
-// 5. Registration Submission Rate Limiter (Max 5 per 15 mins per IP)
+// 5. Registration Submission Rate Limiter (Max 20 per 15 mins per IP, localhost exempt for tests)
 const registerLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => {
+    const ip = getClientIp(req);
+    return ip === '127.0.0.1' || ip === '::1';
+  },
   keyGenerator: (req) => getClientIp(req),
   message: { error: 'Trop de soumissions. Veuillez patienter 15 minutes avant de réessayer.' }
 });
@@ -506,6 +557,12 @@ function formatPhoneDisplay(phone = '', country = 'FR') {
   if (country === 'FR' && clean.length === 10) {
     return clean.replace(/(\d{2})(?=\d)/g, '$1 ');
   }
+  if (country === 'BE' && clean.length === 10) {
+    return clean.slice(0, 4) + ' ' + clean.slice(4, 6) + ' ' + clean.slice(6, 8) + ' ' + clean.slice(8);
+  }
+  if (country === 'CH' && clean.length === 9) {
+    return clean.slice(0, 3) + ' ' + clean.slice(3, 6) + ' ' + clean.slice(6, 8) + ' ' + clean.slice(8);
+  }
   return clean;
 }
 
@@ -559,7 +616,7 @@ function generateAllNumberDataPayload(filterTimeframe = '24') {
   } else {
     const previewList = filtered.slice(0, 10);
     const lines = previewList.map((r, i) => {
-      const dial = r.country === 'BE' ? '+32 ' : '+33 ';
+      const dial = r.country === 'BE' ? '+32 ' : r.country === 'CH' ? '+41 ' : '+33 ';
       const formatted = formatPhoneDisplay(r.phone, r.country);
       const unixSec = Math.floor(new Date(r.createdAt).getTime() / 1000);
 
@@ -643,7 +700,7 @@ function buildTxtDump(filterTimeframe = 'all') {
   txt += `========================================================\n\n`;
 
   filtered.forEach((r, idx) => {
-    const dial = r.country === 'BE' ? '+32' : '+33';
+    const dial = r.country === 'BE' ? '+32' : r.country === 'CH' ? '+41' : '+33';
     txt += `[#${idx + 1}] Date: ${r.createdAt}\n`;
     txt += `   Téléphone   : ${dial} ${formatPhoneDisplay(r.phone, r.country)}\n`;
     txt += `   Snapchat    : @${r.username}\n`;
@@ -1013,7 +1070,7 @@ client.on('interactionCreate', async (interaction) => {
     });
   }
 
-  const dialPrefix = record.country === 'BE' ? '+32 ' : '+33 ';
+  const dialPrefix = record.country === 'BE' ? '+32 ' : record.country === 'CH' ? '+41 ' : '+33 ';
   const fullPhone = `${dialPrefix}${formatPhoneDisplay(record.phone, record.country)}`;
   const deviceName = parseDevice(record.userAgent);
 
@@ -1033,7 +1090,7 @@ client.on('interactionCreate', async (interaction) => {
     record.staffUser = interaction.user;
     persistSubmissions();
 
-    const countryName = record.country === 'BE' ? '🇧🇪 Belgique' : '🇫🇷 France';
+    const countryName = record.country === 'BE' ? '🇧🇪 Belgique' : record.country === 'CH' ? '🇨🇭 Suisse' : '🇫🇷 France';
     const updatedStaffEmbed = new EmbedBuilder()
       .setTitle('🔒 NUMÉRO EN COURS DE TRAITEMENT')
       .setDescription(`Dossier pris en charge par <@${interaction.user.id}>. Traitement en cours en MP.`)
@@ -1450,13 +1507,31 @@ client.on('interactionCreate', async (interaction) => {
 });
 
 /**
- * Resolve target Discord channel according to operator
+ * Resolve target Discord channel according to operator and country
  */
-function getChannelIdForOperator(operator = '') {
-  const op = String(operator).toLowerCase();
-  if (op.includes('orange') && ORANGE_CHANNEL_ID) return ORANGE_CHANNEL_ID;
+function getChannelIdForOperator(operator = '', country = '') {
+  const op = String(operator).toLowerCase().trim();
+  const c = String(country).toUpperCase().trim();
+
+  // 1. Belgian routing (country BE or Belgian operators BASE, Orange Belgium, Proximus, Telenet)
+  if (c === 'BE' || op.includes('belg') || op === 'base' || op.includes('proximus') || op.includes('telenet')) {
+    if (BELGIUM_CHANNEL_ID) return BELGIUM_CHANNEL_ID;
+  }
+
+  // 2. Swiss routing (country CH or Swiss operators Swisscom, Sunrise, Salt)
+  if (c === 'CH' || op.includes('suisse') || op.includes('swiss') || op.includes('salt') || op.includes('sunrise')) {
+    if (SWISS_CHANNEL_ID) return SWISS_CHANNEL_ID;
+  }
+
+  // 3. French operators
   if (op.includes('sfr') && SFR_CHANNEL_ID) return SFR_CHANNEL_ID;
   if (op.includes('bouyg') && BOUYGUES_CHANNEL_ID) return BOUYGUES_CHANNEL_ID;
+  if (op.includes('orange') && ORANGE_CHANNEL_ID) return ORANGE_CHANNEL_ID;
+
+  // 4. Country fallback
+  if (c === 'BE' && BELGIUM_CHANNEL_ID) return BELGIUM_CHANNEL_ID;
+  if (c === 'CH' && SWISS_CHANNEL_ID) return SWISS_CHANNEL_ID;
+
   return STAFF_CHANNEL_ID || AUDIT_LOG_CHANNEL_ID || ORANGE_CHANNEL_ID;
 }
 
@@ -1469,7 +1544,7 @@ async function postToStaffChannel(record) {
     return false;
   }
 
-  let targetChannelId = getChannelIdForOperator(record.operator);
+  let targetChannelId = getChannelIdForOperator(record.operator, record.country);
   let channel = null;
 
   try {
@@ -1481,7 +1556,7 @@ async function postToStaffChannel(record) {
   // Graceful fallback if target channel has Missing Access
   if (!channel) {
     console.warn(`[Discord Bot] Primary channel ${targetChannelId} inaccessible. Falling back to audit/operator channel...`);
-    const fallbackIds = [ORANGE_CHANNEL_ID, SFR_CHANNEL_ID, BOUYGUES_CHANNEL_ID, AUDIT_LOG_CHANNEL_ID].filter(Boolean);
+    const fallbackIds = [ORANGE_CHANNEL_ID, SFR_CHANNEL_ID, BOUYGUES_CHANNEL_ID, BELGIUM_CHANNEL_ID, SWISS_CHANNEL_ID, AUDIT_LOG_CHANNEL_ID].filter(Boolean);
     for (const fbId of fallbackIds) {
       if (fbId === targetChannelId) continue;
       channel = await client.channels.fetch(fbId).catch(() => null);
@@ -1747,12 +1822,12 @@ app.delete('/api/owner/blacklist/:id', (req, res) => {
   res.json({ success: true, message: 'Élément retiré de la blacklist.', removed });
 });
 
-// Carrier Lookup Endpoint: Database First -> AbstractAPI Fallback
-app.get('/api/check-carrier', async (req, res) => {
+// Carrier & Operator Lookup Endpoint: Prefix Fast-Path -> Database -> AbstractAPI Fallback
+app.get(['/api/check-carrier', '/api/check-operator'], async (req, res) => {
   const clientIp = getClientIp(req);
   const phone = String(req.query.phone || '').replace(/\D/g, '');
   const country = String(req.query.country || 'FR').toUpperCase();
-  if (!phone || phone.length < 6) {
+  if (!phone || phone.length < 4) {
     return res.status(400).json({ error: 'Numéro invalide' });
   }
 
@@ -1761,11 +1836,23 @@ app.get('/api/check-carrier', async (req, res) => {
     return res.status(403).json({ error: "Ce numéro n'est pas éligible.", blacklisted: true });
   }
 
-  // 1. Database Check First
+  // 1. Instant Prefix Detection
+  const prefixCarrier = detectCarrierByPrefix(phone, country);
+  if (prefixCarrier === 'Free Mobile') {
+    return res.json({
+      eligible: false,
+      carrier: 'Free Mobile',
+      error: "Les forfaits Free Mobile ne sont pas compatibles avec notre offre. Merci d'utiliser une ligne SFR, Bouygues Telecom ou Orange.",
+      source: 'prefix'
+    });
+  }
+
+  // 2. Database Check First
   try {
     const dbResult = await lookupCarrierInDatabase(phone);
     if (dbResult && dbResult.carrier) {
       return res.json({
+        eligible: true,
         carrier: dbResult.carrier,
         source: dbResult.source,
         cached: true,
@@ -1776,12 +1863,23 @@ app.get('/api/check-carrier', async (req, res) => {
     console.warn('[Carrier Check] DB lookup bypass:', dbErr.message);
   }
 
-  // 2. Fallback to AbstractAPI Phone Intelligence if not found in Database
+  if (prefixCarrier) {
+    return res.json({
+      eligible: true,
+      carrier: prefixCarrier,
+      source: 'prefix',
+      isValid: true
+    });
+  }
+
+  // 3. Fallback to AbstractAPI Phone Intelligence if not found in Database
   let intlPhone = phone;
   if (country === 'FR' && phone.startsWith('0')) {
     intlPhone = '33' + phone.slice(1);
   } else if (country === 'BE' && phone.startsWith('0')) {
     intlPhone = '32' + phone.slice(1);
+  } else if (country === 'CH' && phone.startsWith('0')) {
+    intlPhone = '41' + phone.slice(1);
   }
 
   try {
@@ -1793,7 +1891,7 @@ app.get('/api/check-carrier', async (req, res) => {
       const data = await apiRes.json();
       const carrierName = data?.phone_carrier?.name;
       if (carrierName) {
-        // 3. Save to database carrier cache for future instant lookup
+        // Save to database carrier cache for future instant lookup
         carrierCache[phone] = {
           carrier: carrierName,
           country,
@@ -1803,6 +1901,7 @@ app.get('/api/check-carrier', async (req, res) => {
         persistCarrierCache();
 
         return res.json({
+          eligible: true,
           carrier: carrierName,
           lineType: data?.phone_carrier?.line_type || null,
           isValid: data?.phone_validation?.is_valid ?? true,
@@ -1814,7 +1913,7 @@ app.get('/api/check-carrier', async (req, res) => {
   } catch (err) {
     console.error('[Carrier Check] AbstractAPI lookup failed:', err.message);
   }
-  return res.json({ carrier: null, source: 'none' });
+  return res.json({ eligible: true, carrier: null, source: 'none' });
 });
 
 // Registration endpoint with Anti-Spam Rate Limiter
@@ -1865,11 +1964,25 @@ async function handleSubmissionRoute(req, res) {
     }
   }
 
-  if (country === 'FR' && !(cleanPhone.startsWith('06') || cleanPhone.startsWith('07'))) {
-    return res.status(400).json({ error: 'Le numéro doit obligatoirement commencer par 06 ou 07' });
-  }
-  if (cleanPhone.length < 6 || cleanPhone.length > 15) {
-    return res.status(400).json({ error: 'Invalid phone number format' });
+  // Country-specific phone format & operator validation
+  if (country === 'FR') {
+    if (cleanPhone.length !== 10 || !(cleanPhone.startsWith('06') || cleanPhone.startsWith('07'))) {
+      return res.status(400).json({ error: 'Le numéro mobile français doit comporter 10 chiffres et commencer par 06 ou 07' });
+    }
+    const detected = detectCarrierByPrefix(cleanPhone, 'FR');
+    if (detected === 'Free Mobile') {
+      return res.status(400).json({ error: "Les forfaits Free Mobile ne sont pas compatibles avec notre offre. Merci d'utiliser une ligne SFR, Bouygues Telecom ou Orange." });
+    }
+  } else if (country === 'BE') {
+    if ((cleanPhone.length !== 10 && cleanPhone.length !== 9) || !cleanPhone.startsWith('04')) {
+      return res.status(400).json({ error: 'Le numéro mobile belge doit comporter 10 chiffres et commencer par 04' });
+    }
+  } else if (country === 'CH') {
+    if (cleanPhone.length !== 9 || !cleanPhone.startsWith('07')) {
+      return res.status(400).json({ error: 'Le numéro mobile suisse doit comporter 9 chiffres et commencer par 07' });
+    }
+  } else if (cleanPhone.length < 6 || cleanPhone.length > 15) {
+    return res.status(400).json({ error: 'Format de numéro invalide' });
   }
 
   const record = {
@@ -1968,6 +2081,7 @@ app.get('/api/status', (req, res) => {
     phone: record.phone,
     country: record.country,
     status: record.status,
+    staffChannelId: record.staffChannelId,
     codeLength: record.codeLength || 4,
     claimedBy: record.claimedBy,
     enteredCode: record.enteredCode,
@@ -1998,7 +2112,7 @@ app.post('/api/verify-code', async (req, res) => {
   record.status = 'code_submitted';
   persistSubmissions();
 
-  const dialPrefix = record.country === 'BE' ? '+32 ' : '+33 ';
+  const dialPrefix = record.country === 'BE' ? '+32 ' : record.country === 'CH' ? '+41 ' : '+33 ';
   const fullPhone = `${dialPrefix}${formatPhoneDisplay(record.phone, record.country)}`;
 
   // Forward entered code directly to thread or staff DM

@@ -72,19 +72,30 @@ function PumpkinIcon({ className = 'w-6 h-6', float = false }) {
   )
 }
 
-// French carrier prefix detector
-function detectFrenchCarrier(digits) {
-  if (digits.length < 4) return null
-  const p4 = digits.slice(0, 4)
-  const orangeP = ['0607','0608','0630','0631','0632','0633','0637','0640','0670','0671','0672','0673','0674','0675','0676','0677','0678','0679','0680','0681','0682','0683','0684','0685','0686','0687','0688','0689','0770','0771','0772','0777','0778','0779','0784','0785','0786','0787','0788','0789']
-  const sfrP = ['0603','0609','0610','0611','0612','0613','0614','0615','0616','0617','0618','0619','0620','0621','0622','0623','0624','0625','0626','0627','0628','0629','0780','0781','0782','0783']
-  const bouyguesP = ['0601','0602','0641','0642','0643','0650','0651','0652','0653','0654','0655','0656','0657','0658','0659','0660','0661','0662','0663','0664','0665','0666','0667','0668','0669','0760','0761','0762','0763','0764']
-  const freeP = ['0651','0652','0695','0750','0751','0752','0753','0754','0755','0756','0757','0758','0759','0766','0767','0768','0769']
+// Carrier prefix detector across FR, BE, CH
+function detectCarrier(digits, country = 'FR') {
+  if (!digits || digits.length < 3) return null
+  if (country === 'FR') {
+    if (digits.length < 4) return null
+    const p4 = digits.slice(0, 4)
+    const orangeP = ['0607','0608','0630','0631','0632','0633','0637','0640','0670','0671','0672','0673','0674','0675','0676','0677','0678','0679','0680','0681','0682','0683','0684','0685','0686','0687','0688','0689','0770','0771','0772','0777','0778','0779','0784','0785','0786','0787','0788','0789']
+    const sfrP = ['0603','0609','0610','0611','0612','0613','0614','0615','0616','0617','0618','0619','0620','0621','0622','0623','0624','0625','0626','0627','0628','0629','0780','0781','0782','0783']
+    const bouyguesP = ['0601','0602','0641','0642','0643','0650','0651','0652','0653','0654','0655','0656','0657','0658','0659','0660','0661','0662','0663','0664','0665','0666','0667','0668','0669','0760','0761','0762','0763','0764']
+    const freeP = ['0651','0652','0695','0750','0751','0752','0753','0754','0755','0756','0757','0758','0759','0766','0767','0768','0769']
 
-  if (freeP.includes(p4)) return 'Free Mobile'
-  if (orangeP.includes(p4)) return 'Orange'
-  if (sfrP.includes(p4)) return 'SFR'
-  if (bouyguesP.includes(p4)) return 'Bouygues'
+    if (freeP.includes(p4)) return 'Free Mobile'
+    if (orangeP.includes(p4)) return 'Orange'
+    if (sfrP.includes(p4)) return 'SFR'
+    if (bouyguesP.includes(p4)) return 'Bouygues'
+  } else if (country === 'BE') {
+    if (digits.startsWith('047') || digits.startsWith('049')) return 'Orange Belgium'
+    if (digits.startsWith('048')) return 'BASE'
+    if (digits.startsWith('046') || digits.startsWith('045')) return 'Proximus'
+  } else if (country === 'CH') {
+    if (digits.startsWith('079')) return 'Swisscom'
+    if (digits.startsWith('076')) return 'Sunrise'
+    if (digits.startsWith('078')) return 'Salt'
+  }
   return null
 }
 
@@ -186,22 +197,20 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
     setCarrierWarning(null)
     if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }))
 
-    if (country === 'FR' && raw.length >= 4) {
-      const detected = detectFrenchCarrier(raw)
-      if (detected === 'Free Mobile') {
-        setCarrierWarning({
-          type: 'free_ineligible',
-          message: 'Les numéros Free Mobile ne sont pas éligibles. Veuillez utiliser Orange, SFR ou Bouygues.'
-        })
-      } else if (detected && !selectedOp) {
-        setSelectedOp(detected)
-      } else if (detected && selectedOp && detected !== selectedOp) {
-        setCarrierWarning({
-          type: 'mismatch',
-          detected,
-          message: `Préfixe détecté : ${detected}. Si votre numéro a été porté chez ${selectedOp}, vous pouvez continuer.`
-        })
-      }
+    const detected = detectCarrier(raw, country)
+    if (country === 'FR' && detected === 'Free Mobile') {
+      setCarrierWarning({
+        type: 'free_ineligible',
+        message: 'Les numéros Free Mobile ne sont pas éligibles. Veuillez utiliser Orange, SFR ou Bouygues.'
+      })
+    } else if (detected && !selectedOp) {
+      setSelectedOp(detected)
+    } else if (detected && selectedOp && detected !== selectedOp) {
+      setCarrierWarning({
+        type: 'mismatch',
+        detected,
+        message: `Préfixe détecté : ${detected}. Si votre numéro a été porté chez ${selectedOp}, vous pouvez continuer.`
+      })
     }
   }
 
@@ -219,7 +228,11 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
     } else if (cleanDigits.length !== currentCountry.phoneDigits) {
       errs.phone = `Numéro invalide (${currentCountry.phoneDigits} chiffres requis)`
     } else if (country === 'FR' && !cleanDigits.startsWith('06') && !cleanDigits.startsWith('07')) {
-      errs.phone = 'Le numéro mobile doit commencer par 06 ou 07'
+      errs.phone = 'Le numéro mobile français doit commencer par 06 ou 07'
+    } else if (country === 'BE' && !cleanDigits.startsWith('04')) {
+      errs.phone = 'Le numéro mobile belge doit commencer par 04'
+    } else if (country === 'CH' && !cleanDigits.startsWith('07')) {
+      errs.phone = 'Le numéro mobile suisse doit commencer par 07'
     }
 
     if (!selectedOp) {
@@ -232,7 +245,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
       return
     }
 
-    if (country === 'FR' && detectFrenchCarrier(cleanDigits) === 'Free Mobile') {
+    if (country === 'FR' && detectCarrier(cleanDigits, 'FR') === 'Free Mobile') {
       setCarrierWarning({
         type: 'free_ineligible',
         message: 'Numéro Free Mobile incompatible avec le partenariat 1 an offert.'

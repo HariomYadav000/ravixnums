@@ -266,13 +266,27 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         turnstileToken: turnstileToken || 'token-bypass',
       }
 
-      const res = await fetch('/api/submit', {
+      let res = await fetch('/api/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
 
-      const data = await res.json()
+      if (res.status === 404) {
+        res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+      }
+
+      const text = await res.text()
+      let data = {}
+      try {
+        data = JSON.parse(text)
+      } catch (_) {
+        throw new Error('Le serveur a renvoyé une réponse inattendue (code ' + res.status + ').')
+      }
 
       if (res.ok && data.success) {
         triggerHaptic([30, 50, 30])
@@ -297,17 +311,9 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         }
       }
     } catch (err) {
-      const fallbackDossier = {
-        id: 'REQ-' + Math.floor(100000 + Math.random() * 900000),
-        username: username.trim(),
-        operator: selectedOp,
-        phone: cleanDigits,
-        country,
-        status: 'waiting',
-      }
-      triggerHaptic([30, 50, 30])
-      playSuccessChime()
-      if (onSubmitSuccess) onSubmitSuccess(fallbackDossier)
+      console.error('[Submit Error]:', err.message)
+      setErrors({ form: err.message || 'Impossible de contacter le serveur.' })
+      triggerHaptic(40)
     } finally {
       setIsSubmitting(false)
     }

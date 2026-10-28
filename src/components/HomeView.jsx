@@ -925,7 +925,7 @@ export default function HomeView({ onShowFaq, onShowTrack, onSubmitSuccess }) {
 function SnapLogo() {
   return (
     <img
-      src="/snap-logo.png"
+      src="/favicon.webp"
       alt="Snapchat Logo"
       className="brand-logo"
       style={{ width: '100%', height: '100%', objectFit: 'cover' }}

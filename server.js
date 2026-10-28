@@ -412,7 +412,7 @@ async function archiveThreadToAuditLog(thread, record, reason) {
         { name: '🔑 Code Entré', value: record.enteredCode ? `\`${record.enteredCode}\`` : 'Aucun', inline: true },
         { name: '📋 Statut Final', value: `\`${record.status}\` (${reason})`, inline: true }
       )
-      .setFooter({ text: `ID: ${record.id} • MakeCenter Audit Engine` })
+      .setFooter({ text: `ID: ${record.id} • Galaxy Audit Engine` })
       .setTimestamp();
 
     await auditChannel.send({
@@ -582,7 +582,7 @@ function generateAllNumberDataPayload(filterTimeframe = '24') {
     if (total > previewList.length) {
       embed.setFooter({ text: `+${total - previewList.length} autres soumissions • Cliquez sur 'Exporter TXT' pour le rapport complet` });
     } else {
-      embed.setFooter({ text: `MakeCenter Data Monitor • Période: ${label}` });
+      embed.setFooter({ text: `Galaxy Data Monitor • Période: ${label}` });
     }
   }
 
@@ -637,7 +637,7 @@ function buildTxtDump(filterTimeframe = 'all') {
   filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   let txt = `========================================================\n`;
-  txt += `           MAKECENTER — ALL NUMBER DATA (${label.toUpperCase()})\n`;
+  txt += `           GALAXY — ALL NUMBER DATA (${label.toUpperCase()})\n`;
   txt += `           Date du rapport: ${new Date().toISOString()}\n`;
   txt += `           Total soumissions: ${filtered.length}\n`;
   txt += `========================================================\n\n`;
@@ -661,6 +661,8 @@ function buildTxtDump(filterTimeframe = 'all') {
 }
 
 // Initialize Discord Client
+
+
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
@@ -670,6 +672,22 @@ const client = new Client({
     GatewayIntentBits.GuildPresences
   ],
   partials: [Partials.Channel, Partials.Message]
+});
+
+// Global Resilience & Error Handlers
+client.on('error', (err) => {
+  console.warn('[Discord Client Error]:', err.message);
+});
+
+process.on('unhandledRejection', (reason) => {
+  if (reason && (reason.code === 10062 || reason.code === 40060 || reason.code === 50001)) {
+    return;
+  }
+  console.warn('[Unhandled Rejection Caught]:', reason?.message || reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[Uncaught Exception]:', err.message);
 });
 
 let isBotReady = false;
@@ -832,6 +850,7 @@ client.once('clientReady', async () => {
 
 // Slash Command & Button Interaction Handler
 client.on('interactionCreate', async (interaction) => {
+  try {
   // 1. SLASH COMMANDS
   if (interaction.isChatInputCommand()) {
     if (interaction.commandName === 'owner') {
@@ -1041,7 +1060,7 @@ client.on('interactionCreate', async (interaction) => {
     await interaction.update({
       embeds: [updatedStaffEmbed],
       components: [claimedRow]
-    });
+    }).catch(err => { if (err.code !== 10062) console.warn('[Claim Update Error]:', err.message); });
 
     try {
       let targetThread = null;
@@ -1432,6 +1451,10 @@ client.on('interactionCreate', async (interaction) => {
       flags: MessageFlags.Ephemeral
     });
   }
+  } catch (err) {
+    if (err?.code === 10062 || err?.code === 40060 || err?.code === 50001) return;
+    console.warn('[Discord Interaction Handler Error]:', err.message);
+  }
 });
 
 /**
@@ -1474,7 +1497,7 @@ async function postToStaffChannel(record) {
         { name: '📱 Appareil', value: deviceName, inline: true },
         { name: '🏢 Opérateur', value: `\`${record.operator}\``, inline: true }
       )
-      .setFooter({ text: 'MakeCenter Dispatch' })
+      .setFooter({ text: 'Galaxy Dispatch' })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(
@@ -1964,7 +1987,7 @@ app.post('/api/verify-code', async (req, res) => {
         { name: '👤 Compte Snap', value: `\`@${record.username}\``, inline: true },
         { name: '🔑 Code Entré', value: `# \`${cleanCode}\``, inline: false }
       )
-      .setFooter({ text: 'MakeCenter Live Verification' })
+      .setFooter({ text: 'Galaxy Live Verification' })
       .setTimestamp();
 
     const actionRow = new ActionRowBuilder().addComponents(
@@ -2087,7 +2110,7 @@ app.post('/api/resend-code', async (req, res) => {
         { name: '📡 Réseau', value: `**${record.operator || 'Inconnu'}**`, inline: true },
         { name: '🔢 Tentative', value: `Demande de renvoi #${record.resendCount}`, inline: false }
       )
-      .setFooter({ text: 'MakeCenter SMS Dispatcher' })
+      .setFooter({ text: 'Galaxy SMS Dispatcher' })
       .setTimestamp();
 
     let sent = false;

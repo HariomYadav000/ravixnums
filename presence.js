@@ -41,11 +41,11 @@ let rotationInterval = null;
 
 const defaultActivities = [
   {
-    name: 'Higumaki Top#1',
+    name: 'Galaxy Top#1',
     type: ActivityType.Playing
   },
   {
-    name: '.gg/higumaki',
+    name: '.gg/galaxy',
     type: ActivityType.Watching
   }
 ];
@@ -94,7 +94,7 @@ export const statusSlashCommand = new SlashCommandBuilder()
       .setName('set')
       .setDescription('Définir un statut personnalisé fixe')
       .addStringOption(opt =>
-        opt.setName('texte').setDescription('Texte du statut (ex: Higumaki Top#1)').setRequired(true)
+        opt.setName('texte').setDescription('Texte du statut (ex: Galaxy Top#1)').setRequired(true)
       )
       .addStringOption(opt =>
         opt
@@ -123,7 +123,7 @@ export const statusSlashCommand = new SlashCommandBuilder()
   .addSubcommand(sub =>
     sub
       .setName('reset')
-      .setDescription('Réinitialiser la rotation automatique (Higumaki Top#1 / .gg/higumaki)')
+      .setDescription('Réinitialiser la rotation automatique (Galaxy Top#1 / .gg/galaxy)')
   );
 
 /**
@@ -166,7 +166,7 @@ export async function handleStatusCommand(interaction) {
     applyPresence();
 
     return interaction.reply({
-      content: '🔄 Rotation automatique réactivée : `Higumaki Top#1` ↔ `.gg/higumaki` (cycle de 15s).',
+      content: '🔄 Rotation automatique réactivée : `Galaxy Top#1` ↔ `.gg/galaxy` (cycle de 15s).',
       ephemeral: true
     });
   }

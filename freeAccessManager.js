@@ -23,11 +23,11 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 const DEFAULT_CONFIG = {
-  tag: 'HGM',
-  statusLink: '.gg/higumaki',
+  tag: 'GALAXY',
+  statusLink: '.gg/galaxy',
   supporterRoleId: '1563829486443561050', // Auto-granted immediately when criteria met
   buyerRoleId: '1562869890283741214',
-  freeAccessChannelId: '1563779382311395428',
+  freeAccessChannelId: '1563999176155467777',
   minutesPer24h: 30, // 30 minutes of access earned per 24 hours online
   minClaimMinutes: 120, // Claim in 2-hour blocks (120 minutes)
   requireTag: true,
@@ -231,7 +231,7 @@ export function initFreeAccessEngine(client) {
             try {
               if (criteria.isValid) {
                 if (!member.roles.cache.has(config.supporterRoleId)) {
-                  await member.roles.add(config.supporterRoleId, 'Supporter criteria verified (HGM tag & status)').catch(() => {});
+                  await member.roles.add(config.supporterRoleId, 'Supporter criteria verified (GALAXY tag & status)').catch(() => {});
                 }
               } else {
                 if (member.roles.cache.has(config.supporterRoleId)) {
@@ -524,10 +524,10 @@ export const freeAccessSlashCommand = new SlashCommandBuilder()
       .setName('config')
       .setDescription('Update Free Access requirements and rewards')
       .addStringOption(opt =>
-        opt.setName('tag').setDescription('Required server tag (e.g. HIGUMAKI)').setRequired(false)
+        opt.setName('tag').setDescription('Required server tag (e.g. GALAXY)').setRequired(false)
       )
       .addStringOption(opt =>
-        opt.setName('status').setDescription('Required status link (e.g. .gg/higumaki)').setRequired(false)
+        opt.setName('status').setDescription('Required status link (e.g. .gg/galaxy)').setRequired(false)
       )
       .addRoleOption(opt =>
         opt.setName('buyer_role').setDescription('Buyer role awarded (e.g. @Buyer)').setRequired(false)

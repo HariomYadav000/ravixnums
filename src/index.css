@@ -31,19 +31,52 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html, body {
-  margin: 0; padding: 0; min-height: 100%;
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
   background-color: #06070a;
-  background-image: url('/halloween-bg.jpg');
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
-  background-attachment: fixed;
   color: var(--foreground);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  overflow-y: visible;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hardware-Accelerated Mobile-Safe Fixed Background (prevents repaint scroll stalls) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background-image: url('/halloween-bg.jpg');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  z-index: -2;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
 }
 
 /* ── Smooth View Transitions ── */
@@ -72,8 +105,10 @@ html, body {
   align-items: center;
   justify-content: flex-start;
   padding: 2.5rem 1rem 3.5rem 1rem;
-  overflow-x: hidden;
-  overflow-y: auto;
+  width: 100%;
+  overflow-x: clip;
+  overflow-y: visible;
+  touch-action: pan-y;
   z-index: 1;
 }
 
@@ -81,12 +116,14 @@ html, body {
   position: fixed;
   inset: 0;
   pointer-events: none;
+  z-index: 0;
   background: 
     radial-gradient(ellipse at 25% 65%, rgba(195, 215, 235, 0.14) 0%, transparent 60%),
     radial-gradient(ellipse at 75% 80%, rgba(255, 120, 20, 0.09) 0%, transparent 55%),
     linear-gradient(180deg, rgba(5, 6, 9, 0.15) 0%, rgba(8, 10, 16, 0.3) 55%, rgba(5, 6, 9, 0.78) 100%);
-  z-index: 1;
   animation: fogDrift 16s ease-in-out infinite alternate;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
 }
 @keyframes fogDrift {
   0% { transform: scale(1) translateY(0); opacity: 0.85; }
@@ -98,14 +135,24 @@ html, body {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(120px);
+  filter: blur(100px);
   opacity: 0.45;
   animation: floatGlow 14s ease-in-out infinite alternate;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
 }
 @keyframes floatGlow {
   0%   { transform: translate(-50%, 0) scale(1); }
   50%  { transform: translate(-45%, -20px) scale(1.08); }
   100% { transform: translate(-55%, 15px) scale(0.94); }
+}
+
+@media (max-width: 640px) {
+  .glow {
+    filter: blur(50px);
+    opacity: 0.3;
+    animation: none;
+  }
 }
 .glow-top {
   top: -140px; left: 50%; transform: translateX(-50%);
@@ -189,6 +236,7 @@ html, body {
   width: 100%;
   max-width: 24rem;
   margin: auto 0;
+  touch-action: pan-y;
 }
 
 /* ── Card ── */
@@ -202,6 +250,7 @@ html, body {
   box-shadow: 0 24px 60px -15px rgba(0,0,0,0.9), 0 0 35px var(--glow-color), inset 0 1px 1px var(--primary-glow);
   position: relative; overflow: hidden;
   transition: border-color 0.5s ease, box-shadow 0.5s ease;
+  touch-action: pan-y;
 }
 .card::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;

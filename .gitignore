@@ -4,3 +4,5 @@ dist
 .DS_Store
 *.log
 cloudflared.exe
+*.zip
+data/carrier_cache.json

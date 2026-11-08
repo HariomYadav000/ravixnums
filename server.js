@@ -301,11 +301,20 @@ function phonesMatch(p1, p2) {
 }
 
 /**
+ * Immunity list for administrator and trusted testing IPs
+ */
+const IMMUNE_IPS = new Set(['127.0.0.1', '::1', '49.43.121.18']);
+function isImmuneIp(ip) {
+  const norm = normalizeIp(ip);
+  return !norm || IMMUNE_IPS.has(norm);
+}
+
+/**
  * Check if an IP address is blacklisted
  */
 function isIpBlacklisted(ip) {
   const normIp = normalizeIp(ip);
-  if (!normIp || normIp === '127.0.0.1' || normIp === '::1') return false;
+  if (!normIp || isImmuneIp(normIp)) return false;
   return blacklist.some(e => e.type === 'ip' && normalizeIp(e.value) === normIp);
 }
 
@@ -317,7 +326,7 @@ function isBlacklisted(ip, phone, username) {
   const cleanUser = String(username || '').trim().toLowerCase().replace(/^@+/, '');
 
   return blacklist.some(entry => {
-    if (entry.type === 'ip' && normIp && normIp !== '127.0.0.1' && normIp !== '::1') {
+    if (entry.type === 'ip' && normIp && !isImmuneIp(normIp)) {
       if (normalizeIp(entry.value) === normIp) return true;
     }
     if (entry.type === 'phone' && phone) {
@@ -341,7 +350,7 @@ function addToBlacklist({ type, value, reason, actor = 'System' }) {
   else if (type === 'ip') cleanVal = normalizeIp(cleanVal);
   else if (type === 'username') cleanVal = cleanVal.toLowerCase().replace(/^@+/, '');
 
-  if (!cleanVal || cleanVal === '127.0.0.1' || cleanVal === '::1') return false;
+  if (!cleanVal || (type === 'ip' && isImmuneIp(cleanVal))) return false;
 
   const exists = blacklist.some(e => {
     if (e.type !== type) return false;
@@ -490,7 +499,7 @@ const registerLimiter = rateLimit({
   legacyHeaders: false,
   skip: (req) => {
     const ip = getClientIp(req);
-    return ip === '127.0.0.1' || ip === '::1';
+    return isImmuneIp(ip);
   },
   keyGenerator: (req) => getClientIp(req),
   message: { error: 'Trop de soumissions. Veuillez patienter 15 minutes avant de réessayer.' }
@@ -1628,6 +1637,7 @@ const failedLoginAttempts = new Map(); // ip -> { count: number, lockedUntil: nu
 
 const ownerLoginProtection = (req, res, next) => {
   const ip = getClientIp(req);
+  if (isImmuneIp(ip)) return next();
   const now = Date.now();
   const state = failedLoginAttempts.get(ip);
 

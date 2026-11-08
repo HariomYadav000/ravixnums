@@ -179,17 +179,17 @@ async function lookupCarrierInDatabase(phone) {
 }
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 14310;
 const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN?.trim() || '';
-const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '';
-const ORANGE_CHANNEL_ID = process.env.DISCORD_ORANGE_CHANNEL_ID?.trim() || '';
-const SFR_CHANNEL_ID = process.env.DISCORD_SFR_CHANNEL_ID?.trim() || '';
-const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '';
-const BELGIUM_CHANNEL_ID = process.env.DISCORD_BELGIUM_CHANNEL_ID?.trim() || '1562916119000383618';
-const SWISS_CHANNEL_ID = process.env.DISCORD_SWISS_CHANNEL_ID?.trim() || '1562916194342674432';
-const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() || '1563237263243087872';
+const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '1568863610992721970';
+const ORANGE_CHANNEL_ID = process.env.DISCORD_ORANGE_CHANNEL_ID?.trim() || '1568707773275840673';
+const SFR_CHANNEL_ID = process.env.DISCORD_SFR_CHANNEL_ID?.trim() || '1568707726895226887';
+const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '1568707753772318871';
+const BELGIUM_CHANNEL_ID = process.env.DISCORD_BELGIUM_CHANNEL_ID?.trim() || '';
+const SWISS_CHANNEL_ID = process.env.DISCORD_SWISS_CHANNEL_ID?.trim() || '';
+const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() || '1568863610992721970';
 const OWNER_CHANNEL_ID = process.env.DISCORD_OWNER_CHANNEL_ID?.trim() || '';
-const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || '9012@@6767xxx_';
+const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || 'owner';
 const TURNSTILE_SECRET_KEY = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim() || '';
 const ABSTRACT_API_KEY = process.env.ABSTRACT_API_KEY?.trim() || '0be03ae9ec1f4926bf89c846a60753c8';
 const MONGO_URI = process.env.MONGO_URI?.trim() || '';

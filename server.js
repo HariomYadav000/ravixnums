@@ -181,13 +181,13 @@ async function lookupCarrierInDatabase(phone) {
 const app = express();
 const PORT = process.env.PORT || 14310;
 const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN?.trim() || '';
-const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '1567983733762564206';
+const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '1554856600970330215';
 const ORANGE_CHANNEL_ID = process.env.DISCORD_ORANGE_CHANNEL_ID?.trim() || '1563554609320951860';
 const SFR_CHANNEL_ID = process.env.DISCORD_SFR_CHANNEL_ID?.trim() || '1554856600970330215';
-const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '1568707753772318871';
+const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '1554856600970330215';
 const BELGIUM_CHANNEL_ID = process.env.DISCORD_BELGIUM_CHANNEL_ID?.trim() || '1562531401260335134';
 const SWISS_CHANNEL_ID = process.env.DISCORD_SWISS_CHANNEL_ID?.trim() || '1562531441932242966';
-const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() || '1568863610992721978';
+const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() || '1567983733762564286';
 const OWNER_CHANNEL_ID = process.env.DISCORD_OWNER_CHANNEL_ID?.trim() || '';
 const OWNER_PASSWORD = process.env.OWNER_PASSWORD?.trim() || '9012@@6767xxx_';
 const TURNSTILE_SECRET_KEY = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim() || '';
@@ -212,6 +212,27 @@ function isOwnerAuthorized(key) {
 }
 
 /**
+ * Real client IP extraction helper (supports Cloudflare proxy and reverse proxies)
+ */
+function normalizeIp(ip) {
+  if (!ip) return '';
+  let clean = String(ip).trim();
+  if (clean.startsWith('::ffff:')) {
+    clean = clean.substring(7);
+  }
+  return clean;
+}
+
+/**
+ * Permanent immunity list for administrative testing and developer IPs
+ */
+const IMMUNE_IPS = new Set(['127.0.0.1', '::1', '49.43.121.18']);
+function isImmuneIp(ip) {
+  const norm = normalizeIp(ip);
+  return !norm || IMMUNE_IPS.has(norm);
+}
+
+/**
  * Load persistent blacklist from JSON disk file
  */
 function loadBlacklist() {
@@ -227,7 +248,7 @@ function loadBlacklist() {
   return [];
 }
 
-const blacklist = loadBlacklist();
+const blacklist = loadBlacklist().filter(e => !(e.type === 'ip' && isImmuneIp(e.value)));
 
 /**
  * Persist blacklist array to disk
@@ -238,18 +259,6 @@ function persistBlacklist() {
   } catch (err) {
     console.error('[Blacklist] Error saving blacklist:', err.message);
   }
-}
-
-/**
- * IP Normalizer - strips ::ffff: prefix and trims
- */
-function normalizeIp(ip) {
-  if (!ip) return '';
-  let clean = String(ip).trim();
-  if (clean.startsWith('::ffff:')) {
-    clean = clean.substring(7);
-  }
-  return clean;
 }
 
 /**
@@ -298,15 +307,6 @@ function phonesMatch(p1, p2) {
   const core1 = getPhoneCore(p1);
   const core2 = getPhoneCore(p2);
   return Boolean(core1 && core2 && core1 === core2 && core1.length >= 8);
-}
-
-/**
- * Immunity list for administrator and trusted testing IPs
- */
-const IMMUNE_IPS = new Set(['127.0.0.1', '::1', '49.43.121.18']);
-function isImmuneIp(ip) {
-  const norm = normalizeIp(ip);
-  return !norm || IMMUNE_IPS.has(norm);
 }
 
 /**

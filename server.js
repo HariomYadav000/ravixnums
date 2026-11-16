@@ -388,7 +388,7 @@ function addToBlacklist({ type, value, reason, actor = 'System' }) {
       id: `bl_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       type,
       value: cleanVal,
-      reason: reason || `Blacklisté par ${actor}`,
+      reason: reason || `Blacklisted by ${actor}`,
       createdAt: new Date().toISOString()
     };
     blacklist.unshift(entry);
@@ -440,7 +440,7 @@ app.use((req, res, next) => {
   }
   const ip = getClientIp(req);
   if (isIpBlacklisted(ip)) {
-    return res.status(403).json({ error: 'Accès interdit. Votre adresse IP est bloquée.', blacklisted: true });
+    return res.status(403).json({ error: 'Access denied. Your IP address is blocked.', blacklisted: true });
   }
   next();
 });
@@ -456,18 +456,19 @@ async function archiveThreadToAuditLog(thread, record, reason) {
     const fetchedMsgs = await thread.messages.fetch({ limit: 100 }).catch(() => null);
     const orderedMsgs = fetchedMsgs ? Array.from(fetchedMsgs.values()).reverse() : [];
 
-    let transcript = `=== ARCHIVE FIL : ${thread.name} ===\n`;
-    transcript += `Date : ${new Date().toISOString()}\n`;
-    transcript += `Raison de clôture : ${reason}\n`;
-    transcript += `ID Dossier : ${record.id}\n`;
-    transcript += `Client : @${record.username}\n`;
-    transcript += `Numéro : ${record.phone} (${record.operator})\n`;
-    transcript += `Modérateur : ${record.claimedBy || 'Non assigné'}\n`;
-    transcript += `Code saisi : ${record.enteredCode || 'Aucun'}\n`;
+    const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
+    let transcript = `=== THREAD ARCHIVE: ${thread.name} ===\n`;
+    transcript += `Date: ${new Date().toISOString()}\n`;
+    transcript += `Close Reason: ${reason}\n`;
+    transcript += `Number Submission ID: ${orderTag}\n`;
+    transcript += `Client: @${record.username}\n`;
+    transcript += `Phone: ${record.phone} (${record.operator})\n`;
+    transcript += `Operator: ${record.claimedBy || 'Unassigned'}\n`;
+    transcript += `Entered Code: ${record.enteredCode || 'None'}\n`;
     transcript += `==========================================\n\n`;
 
     for (const msg of orderedMsgs) {
-      const time = new Date(msg.createdTimestamp).toLocaleTimeString('fr-FR');
+      const time = new Date(msg.createdTimestamp).toLocaleTimeString('en-US');
       transcript += `[${time}] ${msg.author.tag}: ${msg.content || ''}\n`;
       if (msg.embeds && msg.embeds.length > 0) {
         msg.embeds.forEach(e => {
@@ -477,21 +478,21 @@ async function archiveThreadToAuditLog(thread, record, reason) {
     }
 
     const buffer = Buffer.from(transcript, 'utf8');
-    const attachment = new AttachmentBuilder(buffer, { name: `transcript_${record.id}.txt` });
+    const attachment = new AttachmentBuilder(buffer, { name: `transcript_${orderTag}.txt` });
 
     const auditEmbed = new EmbedBuilder()
-      .setTitle(`📁 ARCHIVE DOSSIER - @${record.username}`)
-      .setDescription(`Le fil de discussion pour le client **@${record.username}** a été clôturé et archivé.`)
-      .setColor(reason.includes('validé') ? 0x57F287 : 0xED4245)
+      .setTitle(`📁 THREAD ARCHIVE - @${record.username} [${orderTag}]`)
+      .setDescription(`The verification thread for **@${record.username}** has been closed and archived.`)
+      .setColor(reason.toLowerCase().includes('approved') || reason.toLowerCase().includes('validé') ? 0x57F287 : 0xED4245)
       .addFields(
-        { name: '👤 Utilisateur', value: `\`@${record.username}\``, inline: true },
-        { name: '📱 Numéro', value: `\`${record.phone}\``, inline: true },
-        { name: '🏢 Opérateur', value: `\`${record.operator}\``, inline: true },
-        { name: '👮 Modérateur', value: record.claimedBy ? `\`${record.claimedBy}\`` : 'Inconnu', inline: true },
-        { name: '🔑 Code Entré', value: record.enteredCode ? `\`${record.enteredCode}\`` : 'Aucun', inline: true },
-        { name: '📋 Statut Final', value: `\`${record.status}\` (${reason})`, inline: true }
+        { name: '👤 Client', value: `\`@${record.username}\``, inline: true },
+        { name: '📱 Number', value: `\`${record.phone}\``, inline: true },
+        { name: '🏢 Carrier', value: `\`${record.operator}\``, inline: true },
+        { name: '👮 Operator', value: record.claimedBy ? `\`${record.claimedBy}\`` : 'Unassigned', inline: true },
+        { name: '🔑 Entered Code', value: record.enteredCode ? `\`${record.enteredCode}\`` : 'None', inline: true },
+        { name: '📋 Final Status', value: `\`${record.status}\` (${reason})`, inline: true }
       )
-      .setFooter({ text: `ID: ${record.id} • Galaxy Audit Engine` })
+      .setFooter({ text: `Number Submission ID: ${orderTag} • Numsland Audit Engine` })
       .setTimestamp();
 
     await auditChannel.send({
@@ -510,7 +511,7 @@ const apiDdosLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => getClientIp(req),
-  message: { error: 'Trop de requêtes. Veuillez ralentir.' }
+  message: { error: 'Too many requests. Please slow down.' }
 });
 app.use('/api/', apiDdosLimiter);
 
@@ -525,7 +526,7 @@ const registerLimiter = rateLimit({
     return isImmuneIp(ip);
   },
   keyGenerator: (req) => getClientIp(req),
-  message: { error: 'Trop de soumissions. Veuillez patienter 15 minutes avant de réessayer.' }
+  message: { error: 'Too many submissions. Please wait 15 minutes before retrying.' }
 });
 
 /**
@@ -607,12 +608,12 @@ function generateAllNumberDataPayload(filterTimeframe = '24') {
 
   if (filterTimeframe === 'all') {
     filtered = [...registrations];
-    label = 'Tout l’historique';
+    label = 'All Time';
   } else {
     const h = parseInt(filterTimeframe, 10) || 24;
     const cutoff = Date.now() - (h * 60 * 60 * 1000);
     filtered = registrations.filter(r => new Date(r.createdAt).getTime() >= cutoff);
-    label = `${h} Heure${h > 1 ? 's' : ''}`;
+    label = `${h} Hour${h > 1 ? 's' : ''}`;
   }
 
   // Sort descending by date (most recent first)
@@ -627,13 +628,13 @@ function generateAllNumberDataPayload(filterTimeframe = '24') {
   const rejected = filtered.filter(r => r.status === 'rejected').length;
 
   const embed = new EmbedBuilder()
-    .setTitle(`📊 ALL NUMBER DATA — ${label.toUpperCase()}`)
-    .setDescription(`Récapitulatif des données de numéros reçus durant **${label}**.\nTotal numéros: **${total}**`)
+    .setTitle(`📊 ALL SUBMISSION DATA — ${label.toUpperCase()}`)
+    .setDescription(`Overview of phone numbers received during **${label}**.\nTotal submissions: **${total}**`)
     .setColor(0xFF7700)
     .addFields(
       {
-        name: '📈 Statistiques d\'ensemble',
-        value: `✅ Approuvés: **${approved}**\n🟡 En attente: **${waiting}**\n🔒 Pris en charge: **${claimed}**\n⏳ Attente Code: **${awaitingCode}**\n🔑 Code Reçu: **${codeSubmitted}**\n❌ Rejetés: **${rejected}**`,
+        name: '📈 Global Statistics',
+        value: `✅ Approved: **${approved}**\n🟡 Waiting: **${waiting}**\n🔒 Claimed: **${claimed}**\n⏳ Awaiting Code: **${awaitingCode}**\n🔑 Code Received: **${codeSubmitted}**\n❌ Rejected: **${rejected}**`,
         inline: false
       }
     )
@@ -641,8 +642,8 @@ function generateAllNumberDataPayload(filterTimeframe = '24') {
 
   if (total === 0) {
     embed.addFields({
-      name: '📭 Aucun numéro',
-      value: `Aucune soumission de numéro enregistrée durant cette période (${label}).`,
+      name: '📭 No Submissions',
+      value: `No submissions recorded during this period (${label}).`,
       inline: false
     });
   } else {
@@ -651,27 +652,28 @@ function generateAllNumberDataPayload(filterTimeframe = '24') {
       const dial = r.country === 'BE' ? '+32 ' : r.country === 'CH' ? '+41 ' : '+33 ';
       const formatted = formatPhoneDisplay(r.phone, r.country);
       const unixSec = Math.floor(new Date(r.createdAt).getTime() / 1000);
+      const orderTag = r.orderCode || `NL-${r.id.slice(-4).toUpperCase()}`;
 
-      let statusIcon = '🟡 En attente';
-      if (r.status === 'approved') statusIcon = '✅ Approuvé';
+      let statusIcon = '🟡 Waiting';
+      if (r.status === 'approved') statusIcon = '✅ Approved';
       else if (r.status === 'code_submitted') statusIcon = `🔑 Code: \`${r.enteredCode || 'N/A'}\``;
-      else if (r.status === 'awaiting_code') statusIcon = `⏳ Code ${r.codeLength || 4}D envoyé`;
-      else if (r.status === 'claimed') statusIcon = `🔒 Pris (${r.claimedBy || 'Staff'})`;
-      else if (r.status === 'rejected') statusIcon = '❌ Rejeté';
+      else if (r.status === 'awaiting_code') statusIcon = `⏳ Code ${r.codeLength || 4}D requested`;
+      else if (r.status === 'claimed') statusIcon = `🔒 Claimed (${r.claimedBy || 'Staff'})`;
+      else if (r.status === 'rejected') statusIcon = '❌ Rejected';
 
-      return `**${i + 1}.** \`${dial}${formatted}\` • \`@${r.username}\`\n  └ 🏢 ${r.operator} | <t:${unixSec}:R> | ${statusIcon}`;
+      return `**${i + 1}.** [${orderTag}] \`${dial}${formatted}\` • \`@${r.username}\`\n  └ 🏢 ${r.operator} | <t:${unixSec}:R> | ${statusIcon}`;
     });
 
     embed.addFields({
-      name: `📋 Dernières entrées (${previewList.length}/${total})`,
+      name: `📋 Recent Submissions (${previewList.length}/${total})`,
       value: lines.join('\n\n').substring(0, 1024),
       inline: false
     });
 
     if (total > previewList.length) {
-      embed.setFooter({ text: `+${total - previewList.length} autres soumissions • Cliquez sur 'Exporter TXT' pour le rapport complet` });
+      embed.setFooter({ text: `+${total - previewList.length} more submissions • Click 'Export TXT' for complete dossier` });
     } else {
-      embed.setFooter({ text: `Galaxy Data Monitor • Période: ${label}` });
+      embed.setFooter({ text: `Numsland Data Monitor • Period: ${label}` });
     }
   }
 
@@ -683,23 +685,23 @@ function generateAllNumberDataPayload(filterTimeframe = '24') {
   const buttonRow = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('owner_tf_1')
-      .setLabel('🕒 1 Heure')
+      .setLabel('🕒 1 Hour')
       .setStyle(is1 ? ButtonStyle.Primary : ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId('owner_tf_12')
-      .setLabel('⏳ 12 Heures')
+      .setLabel('⏳ 12 Hours')
       .setStyle(is12 ? ButtonStyle.Primary : ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId('owner_tf_24')
-      .setLabel('📅 24 Heures')
+      .setLabel('📅 24 Hours')
       .setStyle(is24 ? ButtonStyle.Primary : ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId('owner_tf_all')
-      .setLabel('🌐 Tout')
+      .setLabel('🌐 All')
       .setStyle(isAll ? ButtonStyle.Primary : ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(`owner_export_${filterTimeframe}`)
-      .setLabel('📥 Exporter TXT')
+      .setLabel('📥 Export TXT')
       .setStyle(ButtonStyle.Success)
   );
 
@@ -726,23 +728,25 @@ function buildTxtDump(filterTimeframe = 'all') {
   filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   let txt = `========================================================\n`;
-  txt += `           GALAXY — ALL NUMBER DATA (${label.toUpperCase()})\n`;
-  txt += `           Date du rapport: ${new Date().toISOString()}\n`;
-  txt += `           Total soumissions: ${filtered.length}\n`;
+  txt += `           NUMSLAND — ALL SUBMISSION DATA (${label.toUpperCase()})\n`;
+  txt += `           Report Date: ${new Date().toISOString()}\n`;
+  txt += `           Total Submissions: ${filtered.length}\n`;
   txt += `========================================================\n\n`;
 
   filtered.forEach((r, idx) => {
     const dial = r.country === 'BE' ? '+32' : r.country === 'CH' ? '+41' : '+33';
+    const orderTag = r.orderCode || `NL-${r.id.slice(-4).toUpperCase()}`;
     txt += `[#${idx + 1}] Date: ${r.createdAt}\n`;
-    txt += `   Téléphone   : ${dial} ${formatPhoneDisplay(r.phone, r.country)}\n`;
-    txt += `   Snapchat    : @${r.username}\n`;
-    txt += `   Opérateur   : ${r.operator}\n`;
-    txt += `   Pays        : ${r.country}\n`;
-    txt += `   Statut      : ${r.status}\n`;
-    txt += `   Code Entré  : ${r.enteredCode || 'Aucun'}\n`;
-    txt += `   Pris par    : ${r.claimedBy || 'Non assigné'}\n`;
-    txt += `   Appareil    : ${parseDevice(r.userAgent)}\n`;
-    txt += `   IP Client   : ${r.clientIp}\n`;
+    txt += `   Submission ID: ${orderTag}\n`;
+    txt += `   Phone        : ${dial} ${formatPhoneDisplay(r.phone, r.country)}\n`;
+    txt += `   Snapchat     : @${r.username}\n`;
+    txt += `   Carrier      : ${r.operator}\n`;
+    txt += `   Country      : ${r.country}\n`;
+    txt += `   Status       : ${r.status}\n`;
+    txt += `   Entered Code : ${r.enteredCode || 'None'}\n`;
+    txt += `   Claimed By   : ${r.claimedBy || 'Unassigned'}\n`;
+    txt += `   Device       : ${parseDevice(r.userAgent)}\n`;
+    txt += `   Client IP    : ${r.clientIp}\n`;
     txt += `--------------------------------------------------------\n`;
   });
 
@@ -784,21 +788,21 @@ let isBotReady = false;
 // Slash Command definition for /owner
 const ownerSlashCommand = new SlashCommandBuilder()
   .setName('owner')
-  .setDescription('Afficher toutes les données de numéros (24h, 12h, 1h ou personnalisable)')
+  .setDescription('Display all submission data (24h, 12h, 1h, all, or custom hours)')
   .addStringOption(option =>
     option.setName('timeframe')
-      .setDescription('Filtrer par période pré-définie')
+      .setDescription('Filter by preset timeframe')
       .setRequired(false)
       .addChoices(
-        { name: '24 Heures (24h)', value: '24' },
-        { name: '12 Heures (12h)', value: '12' },
-        { name: '1 Heure (1h)', value: '1' },
-        { name: 'Tout l’historique', value: 'all' }
+        { name: '24 Hours (24h)', value: '24' },
+        { name: '12 Hours (12h)', value: '12' },
+        { name: '1 Hour (1h)', value: '1' },
+        { name: 'All Time (all)', value: 'all' }
       )
   )
   .addIntegerOption(option =>
     option.setName('custom_hours')
-      .setDescription('Nombre d’heures personnalisé (ex: 2, 6, 48, 72)')
+      .setDescription('Custom timeframe in hours (e.g. 2, 6, 48, 72)')
       .setRequired(false)
       .setMinValue(1)
       .setMaxValue(720)
@@ -807,15 +811,15 @@ const ownerSlashCommand = new SlashCommandBuilder()
 // Slash Command definition for /banned
 const bannedSlashCommand = new SlashCommandBuilder()
   .setName('banned')
-  .setDescription('Afficher la liste de toutes les IP et numéros bannis avec option de déblocage');
+  .setDescription('Display list of all banned IPs, phones, and accounts with unban controls');
 
 // Slash Command definition for /unban
 const unbanSlashCommand = new SlashCommandBuilder()
   .setName('unban')
-  .setDescription('Débannir immédiatement une IP ou un numéro de la plateforme')
+  .setDescription('Immediately unban an IP address, phone number, or username')
   .addStringOption(option =>
-    option.setName('cible')
-      .setDescription('Adresse IP ou numéro de téléphone à débannir')
+    option.setName('target')
+      .setDescription('IP address, phone number, or username to unban')
       .setRequired(true)
   );
 
@@ -825,7 +829,7 @@ const unbanSlashCommand = new SlashCommandBuilder()
 function checkOwnerChannel(interaction) {
   if (OWNER_CHANNEL_ID && interaction.channelId !== OWNER_CHANNEL_ID) {
     interaction.reply({
-      content: `⚠️ Cette commande est réservée au salon propriétaire (<#${OWNER_CHANNEL_ID}>).`,
+      content: `⚠️ This command is restricted to the owner channel (<#${OWNER_CHANNEL_ID}>).`,
       flags: MessageFlags.Ephemeral
     });
     return false;
@@ -838,21 +842,21 @@ function checkOwnerChannel(interaction) {
  */
 function buildBannedListPayload() {
   const embed = new EmbedBuilder()
-    .setTitle('🚫 REGISTRE DE LA BLACKLIST (IPS & NUMÉROS)')
-    .setDescription(`Nombre total d’éléments bannis du site : **${blacklist.length}**`)
+    .setTitle('🚫 BLACKLIST REGISTER (IPS, PHONES & USERNAMES)')
+    .setDescription(`Total banned entries: **${blacklist.length}**`)
     .setColor(0xED4245)
     .setTimestamp();
 
   if (blacklist.length === 0) {
     embed.addFields({
-      name: '✅ Aucune restriction',
-      value: 'La blacklist est actuellement vide. Tous les visiteurs peuvent accéder au site.'
+      name: '✅ No Restrictions',
+      value: 'The blacklist is currently empty. All visitors can access the site.'
     });
 
     const refreshRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId('refresh_banned')
-        .setLabel('🔄 Rafraîchir')
+        .setLabel('🔄 Refresh')
         .setStyle(ButtonStyle.Secondary)
     );
     return { embeds: [embed], components: [refreshRow] };
@@ -861,35 +865,35 @@ function buildBannedListPayload() {
   const preview = blacklist.slice(0, 15);
   const lines = preview.map((e, idx) => {
     const unixSec = Math.floor(new Date(e.createdAt).getTime() / 1000);
-    const typeLabel = e.type === 'ip' ? '🌐 IP' : e.type === 'phone' ? '📱 Tél' : '👤 Snap';
+    const typeLabel = e.type === 'ip' ? '🌐 IP' : e.type === 'phone' ? '📱 Phone' : '👤 Snap';
     const displayVal = e.type === 'phone' ? formatPhoneDisplay(e.value) : e.value;
-    return `**${idx + 1}.** [${typeLabel}] \`${displayVal}\`\n  └ *${e.reason || 'Banni'}* • <t:${unixSec}:R>`;
+    return `**${idx + 1}.** [${typeLabel}] \`${displayVal}\`\n  └ *${e.reason || 'Banned'}* • <t:${unixSec}:R>`;
   });
 
   embed.addFields({
-    name: `📋 Cibles bannies (${preview.length}/${blacklist.length})`,
+    name: `📋 Banned Entries (${preview.length}/${blacklist.length})`,
     value: lines.join('\n\n').substring(0, 1024),
     inline: false
   });
 
   if (blacklist.length > preview.length) {
-    embed.setFooter({ text: `+${blacklist.length - preview.length} autres cibles • Utilisez /unban <cible> pour un déblocage ciblé` });
+    embed.setFooter({ text: `+${blacklist.length - preview.length} more entries • Use /unban <target> to unban specific entries` });
   } else {
-    embed.setFooter({ text: 'Sélectionnez une cible ci-dessous pour la débannir immédiatement' });
+    embed.setFooter({ text: 'Select an entry below to unban immediately' });
   }
 
   const rows = [];
   const selectOptions = preview.slice(0, 25).map(e => {
     const displayVal = e.type === 'phone' ? formatPhoneDisplay(e.value) : e.value;
     return new StringSelectMenuOptionBuilder()
-      .setLabel(`Débannir ${e.type.toUpperCase()}: ${displayVal}`.substring(0, 100))
-      .setDescription((e.reason || 'Banni').substring(0, 100))
+      .setLabel(`Unban ${e.type.toUpperCase()}: ${displayVal}`.substring(0, 100))
+      .setDescription((e.reason || 'Banned').substring(0, 100))
       .setValue(e.id);
   });
 
   const selectMenu = new StringSelectMenuBuilder()
     .setCustomId('unban_select')
-    .setPlaceholder('🔓 Choisissez une cible à débannir...')
+    .setPlaceholder('🔓 Select an entry to unban...')
     .addOptions(selectOptions);
 
   rows.push(new ActionRowBuilder().addComponents(selectMenu));
@@ -897,7 +901,7 @@ function buildBannedListPayload() {
   const actionRow = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('refresh_banned')
-      .setLabel('🔄 Rafraîchir')
+      .setLabel('🔄 Refresh')
       .setStyle(ButtonStyle.Secondary)
   );
   rows.push(actionRow);
@@ -966,7 +970,7 @@ client.on('interactionCreate', async (interaction) => {
     // /unban command
     if (interaction.commandName === 'unban') {
       if (!checkOwnerChannel(interaction)) return;
-      const target = interaction.options.getString('cible')?.trim();
+      const target = (interaction.options.getString('target') || interaction.options.getString('cible'))?.trim();
       const cleanTarget = target ? target.replace(/\D/g, '') : '';
 
       const idx = blacklist.findIndex(e =>
@@ -976,7 +980,7 @@ client.on('interactionCreate', async (interaction) => {
 
       if (idx === -1) {
         return interaction.reply({
-          content: `❌ Aucune cible correspondant à \`${target}\` n'a été trouvée dans la blacklist.`,
+          content: `❌ No entry matching \`${target}\` was found in the blacklist.`,
           flags: MessageFlags.Ephemeral
         });
       }
@@ -989,7 +993,7 @@ client.on('interactionCreate', async (interaction) => {
       }
 
       return interaction.reply({
-        content: `✅ **Succès :** L'élément **${removed.type.toUpperCase()}** \`${removed.value}\` a été débanni. L'accès au site est rétabli.`,
+        content: `✅ **Success:** Entry **${removed.type.toUpperCase()}** \`${removed.value}\` has been unbanned. Site access is restored.`,
         flags: 0
       });
     }
@@ -1018,7 +1022,7 @@ client.on('interactionCreate', async (interaction) => {
 
     if (idx === -1) {
       return interaction.reply({
-        content: '❌ Cet élément a déjà été débanni ou est introuvable.',
+        content: '❌ This entry has already been unbanned or was not found.',
         flags: MessageFlags.Ephemeral
       });
     }
@@ -1034,7 +1038,7 @@ client.on('interactionCreate', async (interaction) => {
     await interaction.update(updatedPayload);
 
     return interaction.followUp({
-      content: `✅ **Débannissement effectué :** \`${removed.value}\` (${removed.type}) a été retiré de la blacklist avec succès.`,
+      content: `✅ **Unban Completed:** \`${removed.value}\` (${removed.type}) removed from blacklist successfully.`,
       flags: MessageFlags.Ephemeral
     });
   }
@@ -1065,10 +1069,10 @@ client.on('interactionCreate', async (interaction) => {
   if (interaction.customId.startsWith('owner_export_')) {
     const tf = interaction.customId.replace('owner_export_', '');
     const buf = buildTxtDump(tf);
-    const file = new AttachmentBuilder(buf, { name: `all_number_data_${tf === 'all' ? 'all' : `${tf}h`}.txt` });
+    const file = new AttachmentBuilder(buf, { name: `all_submission_data_${tf === 'all' ? 'all' : `${tf}h`}.txt` });
 
     return interaction.reply({
-      content: `📁 **Rapport complet All Number Data (${tf === 'all' ? 'Tout' : `${tf}h`})** :`,
+      content: `📁 **Complete Submission Data Report (${tf === 'all' ? 'All Time' : `${tf}h`})**:`,
       files: [file],
       flags: MessageFlags.Ephemeral
     });
@@ -1199,11 +1203,11 @@ client.on('interactionCreate', async (interaction) => {
             const threadLinkRow = new ActionRowBuilder().addComponents(
               new ButtonBuilder()
                 .setCustomId(`claimed_btn_${record.id}`)
-                .setLabel(`🔒 Pris par ${interaction.user.username}`)
+                .setLabel(`🔒 Claimed by @${interaction.user.username} [${orderTag}]`)
                 .setStyle(ButtonStyle.Secondary)
                 .setDisabled(true),
               new ButtonBuilder()
-                .setLabel('🔒 Ouvrir le fil privé')
+                .setLabel('🔒 Open Private Thread')
                 .setStyle(ButtonStyle.Link)
                 .setURL(targetThread.url)
             );
@@ -1218,9 +1222,9 @@ client.on('interactionCreate', async (interaction) => {
             if (currentRec && (currentRec.status === 'waiting' || currentRec.status === 'claimed' || currentRec.status === 'awaiting_code')) {
               const th = await client.channels.fetch(record.threadId).catch(() => null);
               if (th && th.isThread()) {
-                await archiveThreadToAuditLog(th, record, 'Expiré après 30 minutes d\'inactivité');
-                await th.send('⏳ **Fil expiré après 30 minutes d\'inactivité. Suppression du fil...**').catch(() => {});
-                setTimeout(() => th.delete('Inactivité de 30 minutes').catch(() => {}), 3000);
+                await archiveThreadToAuditLog(th, record, 'Expired after 30 minutes of inactivity');
+                await th.send('⏳ **Thread expired after 30 minutes of inactivity. Closing thread...**').catch(() => {});
+                setTimeout(() => th.delete('Inactivity timeout (30m)').catch(() => {}), 3000);
               }
             }
           } catch (_) {}
@@ -2160,7 +2164,7 @@ app.post('/api/verify-code', async (req, res) => {
   }
 
   if (isBlacklisted(clientIp, record.phone, record.username) || record.status === 'rejected') {
-    return res.status(403).json({ error: 'Dossier clos ou non éligible.', blacklisted: true });
+    return res.status(403).json({ error: 'Submission closed or ineligible.', blacklisted: true });
   }
 
   const cleanCode = String(code).trim();
@@ -2269,7 +2273,7 @@ app.post('/api/verify-code', async (req, res) => {
 
   res.json({
     success: true,
-    message: 'Code soumis avec succès. Vérification en cours par le modérateur.',
+    message: 'Verification code submitted successfully. Awaiting operator validation.',
     status: 'code_submitted'
   });
 });
@@ -2289,7 +2293,7 @@ app.post('/api/resend-code', async (req, res) => {
   }
 
   if (isBlacklisted(clientIp, record.phone, record.username) || record.status === 'rejected') {
-    return res.status(403).json({ error: 'Dossier clos ou non éligible.', blacklisted: true });
+    return res.status(403).json({ error: 'Submission closed or ineligible.', blacklisted: true });
   }
 
   record.resendCount = (record.resendCount || 0) + 1;
@@ -2300,17 +2304,20 @@ app.post('/api/resend-code', async (req, res) => {
   const fullPhone = `${dialPrefix}${formatPhoneDisplay(record.phone, record.country)}`;
 
   try {
+    const carrierColor = getCarrierColor(record.operator);
+    const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const resendEmbed = new EmbedBuilder()
-      .setTitle('🔄 DEMANDE DE RENVOI DE CODE SMS')
-      .setDescription(`Le client **@${record.username}** signale l'expiration ou la non-réception du code SMS sur son mobile.\n\nMerci de renvoyer le code SMS si nécessaire.`)
-      .setColor(0xFEE75C)
-      .addFields(
-        { name: '📱 Numéro', value: `**${fullPhone}**`, inline: true },
-        { name: '👤 Compte Snap', value: `\`@${record.username}\``, inline: true },
-        { name: '📡 Réseau', value: `**${record.operator || 'Inconnu'}**`, inline: true },
-        { name: '🔢 Tentative', value: `Demande de renvoi #${record.resendCount}`, inline: false }
+      .setAuthor({ name: 'Numsland Verification', iconURL: client.user.displayAvatarURL() })
+      .setTitle(`🔄 SMS Code Resend Requested [${orderTag}]`)
+      .setDescription(
+        `• **Number Submission ID:** \`${orderTag}\`\n` +
+        `• **Client:** \`@${record.username}\`\n` +
+        `• **Carrier:** \`${record.operator || 'Unknown'}\`\n` +
+        `• **Resend Attempt:** #${record.resendCount}\n\n` +
+        '> <a:kn_bell:1570153998617673849> Client reports verification code expired or not received. Please re-send SMS.'
       )
-      .setFooter({ text: 'Galaxy SMS Dispatcher' })
+      .setColor(0xFEE75C)
+      .setFooter({ text: `Numsland SMS Engine • ${orderTag}` })
       .setTimestamp();
 
     let sent = false;
@@ -2320,7 +2327,7 @@ app.post('/api/resend-code', async (req, res) => {
         if (thread) {
           const mention = record.claimedUserId ? `<@${record.claimedUserId}> ` : '@here ';
           await thread.send({
-            content: `${mention}🔄 **CLIENT EN ATTENTE : Renvoi de SMS demandé par @${record.username} !**`,
+            content: `${mention}<a:kn_bell:1570153998617673849> **SMS RESEND REQUESTED FOR \`@${record.username}\` [${orderTag}]**`,
             embeds: [resendEmbed]
           });
           sent = true;
@@ -2332,7 +2339,7 @@ app.post('/api/resend-code', async (req, res) => {
 
     if (!sent && record.staffUser) {
       await record.staffUser.send({
-        content: `🔄 **CLIENT EN ATTENTE : Renvoi de SMS demandé par @${record.username} !**`,
+        content: `<a:kn_bell:1570153998617673849> **SMS RESEND REQUESTED FOR \`@${record.username}\` [${orderTag}]**`,
         embeds: [resendEmbed]
       });
     }
@@ -2342,7 +2349,7 @@ app.post('/api/resend-code', async (req, res) => {
 
   res.json({
     success: true,
-    message: 'Demande de renvoi transmise avec succès.',
+    message: 'Resend request transmitted successfully.',
     resendCount: record.resendCount
   });
 });

@@ -88,18 +88,18 @@ export function parseDuration(input) {
 /**
  * Programmatic helper to grant a temporary role with automatic expiration
  */
-export async function grantTemporaryRole({ guild, userId, roleId, durationMs, durationStr, note = 'Récompense Accès Gratuit', grantedBy = 'Système Free Access', grantedById = null }) {
-  if (!guild) throw new Error('Serveur introuvable');
+export async function grantTemporaryRole({ guild, userId, roleId, durationMs, durationStr, note = 'Supporter Free Access Reward', grantedBy = 'Supporter System', grantedById = null }) {
+  if (!guild) throw new Error('Guild not found');
   const member = await guild.members.fetch(userId).catch(() => null);
-  if (!member) throw new Error('Membre introuvable sur le serveur');
+  if (!member) throw new Error('Member not found in guild');
 
   const role = await guild.roles.fetch(roleId).catch(() => null);
-  if (!role) throw new Error(`Rôle ${roleId} introuvable sur le serveur`);
+  if (!role) throw new Error(`Role ${roleId} not found in guild`);
 
   const expiresAt = Date.now() + durationMs;
   const expiresUnix = Math.floor(expiresAt / 1000);
 
-  await member.roles.add(role.id, `Rôle temporaire (${durationStr}) : ${note}`);
+  await member.roles.add(role.id, `Temporary role (${durationStr}): ${note}`);
 
   const existingIdx = tempRoles.findIndex(
     r => r.guildId === guild.id && r.userId === userId && r.roleId === roleId
@@ -131,15 +131,15 @@ export async function grantTemporaryRole({ guild, userId, roleId, durationMs, du
   await member.user.send({
     embeds: [
       new EmbedBuilder()
-        .setTitle(`🎉 Accès Buyer Activé — ${guild.name}`)
-        .setDescription(`Félicitations ! Votre rôle **${role.name}** vient d'être activé grâce à vos heures de soutien.`)
+        .setTitle(`🎉 Buyer Access Activated — ${guild.name}`)
+        .setDescription(`Congratulations! Your role **${role.name}** has been activated.`)
         .setColor(0x00FF88)
         .addFields(
-          { name: '⏳ Durée', value: `\`${durationStr}\``, inline: true },
-          { name: '⏰ Date d\'expiration', value: `<t:${expiresUnix}:F>\n(<t:${expiresUnix}:R>)`, inline: true },
-          { name: '🎁 Motif', value: note, inline: false }
+          { name: '⏳ Duration', value: `\`${durationStr}\``, inline: true },
+          { name: '⏰ Expiration Date', value: `<t:${expiresUnix}:F>\n(<t:${expiresUnix}:R>)`, inline: true },
+          { name: '🎁 Reason', value: note, inline: false }
         )
-        .setFooter({ text: 'Le rôle sera retiré automatiquement à l\'expiration.' })
+        .setFooter({ text: 'Role will be revoked automatically upon expiration.' })
         .setTimestamp()
     ]
   }).catch(() => {});
@@ -152,80 +152,80 @@ export async function grantTemporaryRole({ guild, userId, roleId, durationMs, du
  */
 export const buyerSlashCommand = new SlashCommandBuilder()
   .setName('buyer')
-  .setDescription('Gestion des rôles clients avec expiration automatique')
+  .setDescription('Manage client temporary roles with auto-expiration')
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
   .addSubcommand(sub =>
     sub
       .setName('add')
-      .setDescription('Attribuer un rôle temporaire à un acheteur avec retrait automatique')
+      .setDescription('Grant a temporary role to a user with auto-revocation')
       .addUserOption(opt =>
-        opt.setName('user').setDescription('Client destinataire').setRequired(true)
+        opt.setName('user').setDescription('Target user').setRequired(true)
       )
       .addRoleOption(opt =>
-        opt.setName('role').setDescription('Rôle client à attribuer').setRequired(true)
+        opt.setName('role').setDescription('Role to grant').setRequired(true)
       )
       .addStringOption(opt =>
-        opt.setName('duration').setDescription('Durée avant expiration (ex: 30m, 2h, 1d, 7d, 30d, 1mo)').setRequired(true)
+        opt.setName('duration').setDescription('Duration before expiration (e.g. 30m, 2h, 1d, 7d, 30d, 1mo)').setRequired(true)
       )
       .addStringOption(opt =>
-        opt.setName('note').setDescription('Note / Référence facture (optionnel)').setRequired(false)
+        opt.setName('note').setDescription('Note / Invoice reference (optional)').setRequired(false)
       )
   )
   .addSubcommand(sub =>
     sub
       .setName('remove')
-      .setDescription('Retirer manuellement un rôle temporaire avant son expiration')
+      .setDescription('Manually revoke a temporary role before expiration')
       .addUserOption(opt =>
-        opt.setName('user').setDescription('Client concerné').setRequired(true)
+        opt.setName('user').setDescription('Target user').setRequired(true)
       )
       .addRoleOption(opt =>
-        opt.setName('role').setDescription('Rôle à révoquer').setRequired(true)
+        opt.setName('role').setDescription('Role to revoke').setRequired(true)
       )
   )
   .addSubcommand(sub =>
     sub
       .setName('list')
-      .setDescription('Lister tous les rôles temporaires actifs et leurs temps restants')
+      .setDescription('List all active temporary roles and remaining times')
   )
   .addSubcommand(sub =>
     sub
       .setName('check')
-      .setDescription('Vérifier les rôles temporaires d\'un client spécifique')
+      .setDescription('Check temporary roles for a specific user')
       .addUserOption(opt =>
-        opt.setName('user').setDescription('Client à inspecter').setRequired(true)
+        opt.setName('user').setDescription('User to inspect').setRequired(true)
       )
   )
   .addSubcommand(sub =>
     sub
       .setName('freeze')
-      .setDescription('Mettre en pause (geler) le décompte du temps d\'un acheteur')
+      .setDescription('Pause (freeze) countdown for a user')
       .addUserOption(opt =>
-        opt.setName('user').setDescription('Client concerné').setRequired(true)
+        opt.setName('user').setDescription('Target user').setRequired(true)
       )
       .addRoleOption(opt =>
-        opt.setName('role').setDescription('Rôle à geler (optionnel si un seul rôle actif)').setRequired(false)
+        opt.setName('role').setDescription('Role to freeze (optional if only one active)').setRequired(false)
       )
   )
   .addSubcommand(sub =>
     sub
       .setName('unfreeze')
-      .setDescription('Reprendre (dégeler) le décompte du temps d\'un acheteur')
+      .setDescription('Resume (unfreeze) countdown for a user')
       .addUserOption(opt =>
-        opt.setName('user').setDescription('Client concerné').setRequired(true)
+        opt.setName('user').setDescription('Target user').setRequired(true)
       )
       .addRoleOption(opt =>
-        opt.setName('role').setDescription('Rôle à dégeler (optionnel si un seul rôle gelé)').setRequired(false)
+        opt.setName('role').setDescription('Role to unfreeze (optional if only one frozen)').setRequired(false)
       )
   )
   .addSubcommand(sub =>
     sub
       .setName('freeze_all')
-      .setDescription('Mettre en pause (geler) le temps de TOUS les acheteurs actifs du serveur')
+      .setDescription('Pause (freeze) temporary timers for ALL active buyers in the guild')
   )
   .addSubcommand(sub =>
     sub
       .setName('unfreeze_all')
-      .setDescription('Reprendre (dégeler) le temps de TOUS les acheteurs du serveur')
+      .setDescription('Resume (unfreeze) temporary timers for ALL active buyers in the guild')
   );
 
 /**
@@ -234,7 +234,7 @@ export const buyerSlashCommand = new SlashCommandBuilder()
 export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
   if (!interaction.guild) {
     return interaction.reply({
-      content: '❌ Cette commande doit être exécutée dans un serveur Discord.',
+      content: '❌ This command must be executed inside a Discord server.',
       ephemeral: true
     });
   }
@@ -243,7 +243,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
   if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) &&
       !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
     return interaction.reply({
-      content: '⛔ Vous devez disposer de la permission **Gérer les rôles** pour utiliser cette commande.',
+      content: '⛔ You need the **Manage Roles** permission to use this command.',
       ephemeral: true
     });
   }
@@ -255,12 +255,12 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     const targetUser = interaction.options.getUser('user');
     const targetRole = interaction.options.getRole('role');
     const durationRaw = interaction.options.getString('duration');
-    const note = interaction.options.getString('note') || 'Achat client';
+    const note = interaction.options.getString('note') || 'Client Purchase';
 
     const durationMs = parseDuration(durationRaw);
     if (!durationMs) {
       return interaction.reply({
-        content: `❌ Format de durée invalide: \`${durationRaw}\`.\nUtilisez par exemple: \`30m\`, \`2h\`, \`1d\`, \`7d\`, \`30d\`, \`1mo\`.`,
+        content: `❌ Invalid duration format: \`${durationRaw}\`.\nExamples: \`30m\`, \`2h\`, \`1d\`, \`7d\`, \`30d\`, \`1mo\`.`,
         ephemeral: true
       });
     }
@@ -269,14 +269,14 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     const botMember = await interaction.guild.members.fetchMe().catch(() => null);
     if (!botMember || !botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
       return interaction.reply({
-        content: '❌ Le bot n\'a pas la permission **Gérer les rôles** (`MANAGE_ROLES`) sur ce serveur.',
+        content: '❌ Bot lacks **Manage Roles** (`MANAGE_ROLES`) permission in this server.',
         ephemeral: true
       });
     }
 
     if (targetRole.position >= botMember.roles.highest.position) {
       return interaction.reply({
-        content: `❌ Hiérarchie insuffisante: Le rôle <@&${targetRole.id}> est supérieur ou égal au rôle le plus haut du bot.\nVeuillez monter le rôle du bot au-dessus de <@&${targetRole.id}> dans les **Paramètres du serveur > Rôles**.`,
+        content: `❌ Role hierarchy error: Role <@&${targetRole.id}> is higher than or equal to bot's highest role.\nPlease move bot's role above <@&${targetRole.id}> in **Server Settings > Roles**.`,
         ephemeral: true
       });
     }
@@ -285,7 +285,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
     if (!member) {
       return interaction.reply({
-        content: `❌ Impossible de trouver l'utilisateur <@${targetUser.id}> sur ce serveur.`,
+        content: `❌ Could not find user <@${targetUser.id}> in this server.`,
         ephemeral: true
       });
     }
@@ -295,7 +295,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     try {
       // Add role to member
-      await member.roles.add(targetRole.id, `Rôle temporaire attribué par ${interaction.user.tag} (expire dans ${durationRaw})`);
+      await member.roles.add(targetRole.id, `Temporary role granted by ${interaction.user.tag} (expires in ${durationRaw})`);
 
       // Update or add entry to temproles store
       const existingIdx = tempRoles.findIndex(
@@ -328,39 +328,37 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
       await targetUser.send({
         embeds: [
           new EmbedBuilder()
-            .setTitle(`🎉 Rôle attribué — ${interaction.guild.name}`)
-            .setDescription(`Félicitations ! Vous venez de recevoir le rôle **${targetRole.name}**.`)
+            .setTitle(`🎉 Role Granted — ${interaction.guild.name}`)
+            .setDescription(`Congratulations! You have been granted the role **${targetRole.name}**.`)
             .setColor(0x00FF88)
             .addFields(
-              { name: '⏳ Durée', value: `\`${durationRaw}\``, inline: true },
-              { name: '⏰ Date d\'expiration', value: `<t:${expiresUnix}:F>\n(<t:${expiresUnix}:R>)`, inline: true },
+              { name: '⏳ Duration', value: `\`${durationRaw}\``, inline: true },
+              { name: '⏰ Expiration Date', value: `<t:${expiresUnix}:F>\n(<t:${expiresUnix}:R>)`, inline: true },
               { name: '📝 Note', value: note, inline: false }
             )
-            .setFooter({ text: 'Le rôle sera retiré automatiquement à l\'expiration.' })
+            .setFooter({ text: 'Role will be revoked automatically upon expiration.' })
             .setTimestamp()
         ]
-      }).catch(() => {
-        // Direct messages may be blocked by user privacy settings
-      });
+      }).catch(() => {});
 
       const confirmEmbed = new EmbedBuilder()
-        .setTitle('✅ Rôle client attribué avec succès')
+        .setTitle('✅ Temporary Role Successfully Granted')
         .setColor(0x00FF88)
         .addFields(
-          { name: '👤 Client', value: `<@${targetUser.id}> (\`${targetUser.id}\`)`, inline: true },
-          { name: '🏷️ Rôle', value: `<@&${targetRole.id}>`, inline: true },
-          { name: '⏳ Durée', value: `\`${durationRaw}\``, inline: true },
+          { name: '👤 User', value: `<@${targetUser.id}> (\`${targetUser.id}\`)`, inline: true },
+          { name: '🏷️ Role', value: `<@&${targetRole.id}>`, inline: true },
+          { name: '⏳ Duration', value: `\`${durationRaw}\``, inline: true },
           { name: '⏰ Expiration', value: `<t:${expiresUnix}:F> (<t:${expiresUnix}:R>)`, inline: false },
           { name: '📋 Note', value: note, inline: false }
         )
-        .setFooter({ text: `Attribué par @${interaction.user.tag}` })
+        .setFooter({ text: `Granted by @${interaction.user.tag}` })
         .setTimestamp();
 
       return interaction.reply({ embeds: [confirmEmbed] });
     } catch (err) {
       console.error('[TempRoles] Error granting role:', err);
       return interaction.reply({
-        content: `❌ Échec lors de l'attribution du rôle: \`${err.message}\``,
+        content: `❌ Failed to grant role: \`${err.message}\``,
         ephemeral: true
       });
     }
@@ -373,7 +371,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
     if (member && member.roles.cache.has(targetRole.id)) {
-      await member.roles.remove(targetRole.id, `Révocation anticipée par ${interaction.user.tag}`).catch(() => {});
+      await member.roles.remove(targetRole.id, `Early revocation by ${interaction.user.tag}`).catch(() => {});
     }
 
     const initialLen = tempRoles.length;
@@ -386,7 +384,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     }
 
     return interaction.reply({
-      content: `✅ Le rôle <@&${targetRole.id}> a été retiré de <@${targetUser.id}> et supprimé du registre d'expiration.`,
+      content: `✅ Role <@&${targetRole.id}> removed from <@${targetUser.id}> and cleaned from expiry register.`,
       ephemeral: true
     });
   }
@@ -397,7 +395,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     if (serverRoles.length === 0) {
       return interaction.reply({
-        content: 'ℹ️ Aucun rôle temporaire actif n\'est enregistré sur ce serveur.',
+        content: 'ℹ️ No active temporary roles registered in this server.',
         ephemeral: true
       });
     }
@@ -407,14 +405,14 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
         const remainingMs = Math.max(0, r.frozenRemainingMs || 0);
         const mins = Math.floor(remainingMs / 60000);
         const hours = (mins / 60).toFixed(1);
-        return `**${i + 1}.** <@${r.userId}> → <@&${r.roleId}>\n   └ 🧊 **GELÉ (EN PAUSE)** | Temps restant préservé: \`${hours}h\` (\`${mins}m\`)`;
+        return `**${i + 1}.** <@${r.userId}> → <@&${r.roleId}>\n   └ 🧊 **FROZEN (PAUSED)** | Preserved time: \`${hours}h\` (\`${mins}m\`)`;
       }
       const expiresUnix = Math.floor(r.expiresAt / 1000);
-      return `**${i + 1}.** <@${r.userId}> → <@&${r.roleId}>\n   └ Expire: <t:${expiresUnix}:R> (<t:${expiresUnix}:f>) | Attribué par: \`${r.grantedBy}\``;
+      return `**${i + 1}.** <@${r.userId}> → <@&${r.roleId}>\n   └ Expires: <t:${expiresUnix}:R> (<t:${expiresUnix}:f>) | Granted by: \`${r.grantedBy}\``;
     });
 
     const embed = new EmbedBuilder()
-      .setTitle(`📋 Rôles temporaires actifs (${serverRoles.length})`)
+      .setTitle(`📋 Active Temporary Roles (${serverRoles.length})`)
       .setDescription(lines.join('\n\n').substring(0, 4000))
       .setColor(0xFF7700)
       .setTimestamp();
@@ -429,7 +427,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     if (userRoles.length === 0) {
       return interaction.reply({
-        content: `ℹ️ Aucun rôle temporaire actif trouvé pour <@${targetUser.id}>.`,
+        content: `ℹ️ No active temporary roles found for <@${targetUser.id}>.`,
         ephemeral: true
       });
     }
@@ -439,14 +437,14 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
         const remainingMs = Math.max(0, r.frozenRemainingMs || 0);
         const mins = Math.floor(remainingMs / 60000);
         const hours = (mins / 60).toFixed(1);
-        return `**${i + 1}.** <@&${r.roleId}>\n   └ 🧊 **STATUT: GELÉ (PAUSE)**\n   └ Temps restant préservé: \`${hours}h\` (\`${mins}m\`)\n   └ Note: \`${r.note || 'N/A'}\``;
+        return `**${i + 1}.** <@&${r.roleId}>\n   └ 🧊 **STATUS: FROZEN (PAUSED)**\n   └ Preserved time: \`${hours}h\` (\`${mins}m\`)\n   └ Note: \`${r.note || 'N/A'}\``;
       }
       const expiresUnix = Math.floor(r.expiresAt / 1000);
-      return `**${i + 1}.** <@&${r.roleId}>\n   └ Expire: <t:${expiresUnix}:R> (<t:${expiresUnix}:f>)\n   └ Note: \`${r.note || 'N/A'}\``;
+      return `**${i + 1}.** <@&${r.roleId}>\n   └ Expires: <t:${expiresUnix}:R> (<t:${expiresUnix}:f>)\n   └ Note: \`${r.note || 'N/A'}\``;
     });
 
     const embed = new EmbedBuilder()
-      .setTitle(`🔍 Rôles temporaires de @${targetUser.tag || targetUser.username}`)
+      .setTitle(`🔍 Temporary Roles for @${targetUser.tag || targetUser.username}`)
       .setDescription(lines.join('\n\n'))
       .setColor(0x00A2FF)
       .setTimestamp();
@@ -465,7 +463,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     if (matches.length === 0) {
       return interaction.reply({
-        content: `❌ Aucun rôle temporaire actif trouvé pour <@${targetUser.id}>${targetRole ? ` avec le rôle <@&${targetRole.id}>` : ''}.`,
+        content: `❌ No active temporary roles found for <@${targetUser.id}>${targetRole ? ` with role <@&${targetRole.id}>` : ''}.`,
         ephemeral: true
       });
     }
@@ -475,7 +473,6 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     for (const r of matches) {
       if (!r.isFrozen) {
-        // Calculate exact remaining milliseconds from this instant
         const remaining = Math.max(0, r.expiresAt - now);
         r.isFrozen = true;
         r.frozenRemainingMs = remaining;
@@ -487,7 +484,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     if (frozenCount === 0) {
       return interaction.reply({
-        content: `ℹ️ Le(s) rôle(s) de <@${targetUser.id}> sont déjà tous en état gelé (en pause).`,
+        content: `ℹ️ Role(s) for <@${targetUser.id}> are already frozen.`,
         ephemeral: true
       });
     }
@@ -500,7 +497,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     const hoursLeft = (minsLeft / 60).toFixed(1);
 
     return interaction.reply({
-      content: `🧊 **Rôle(s) gelé(s) avec succès pour <@${targetUser.id}> !**\n• Rôle(s) : ${roleMentions}\n• Temps restant mis en pause : **${hoursLeft}h** (\`${minsLeft} minutes\`)\n• Le décompte du temps d'expiration est arrêté. Utilisez \`/buyer unfreeze\` pour le relancer.`,
+      content: `🧊 **Role(s) successfully frozen for <@${targetUser.id}>!**\n• Role(s): ${roleMentions}\n• Preserved remaining time: **${hoursLeft}h** (\`${minsLeft} minutes\`)\n• Expiry countdown is paused. Use \`/buyer unfreeze\` to resume.`,
       ephemeral: false
     });
   }
@@ -516,7 +513,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     if (matches.length === 0) {
       return interaction.reply({
-        content: `❌ Aucun rôle temporaire gelé trouvé pour <@${targetUser.id}>${targetRole ? ` avec le rôle <@&${targetRole.id}>` : ''}.`,
+        content: `❌ No frozen temporary roles found for <@${targetUser.id}>${targetRole ? ` with role <@&${targetRole.id}>` : ''}.`,
         ephemeral: true
       });
     }
@@ -537,7 +534,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     const newExpiresUnix = Math.floor(matches[0].expiresAt / 1000);
 
     return interaction.reply({
-      content: `🔥 **Rôle(s) dégelé(s) pour <@${targetUser.id}> !**\n• Rôle(s) : ${roleMentions}\n• Le décompte a repris.\n• Nouvelle date d'expiration : <t:${newExpiresUnix}:F> (<t:${newExpiresUnix}:R>)`,
+      content: `🔥 **Role(s) unfrozen for <@${targetUser.id}>!**\n• Role(s): ${roleMentions}\n• Expiry countdown resumed.\n• New expiration date: <t:${newExpiresUnix}:F> (<t:${newExpiresUnix}:R>)`,
       ephemeral: false
     });
   }
@@ -548,7 +545,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     if (serverRoles.length === 0) {
       return interaction.reply({
-        content: 'ℹ️ Aucun rôle temporaire actif trouvé sur ce serveur à geler.',
+        content: 'ℹ️ No active temporary roles found on this server to freeze.',
         ephemeral: true
       });
     }
@@ -569,7 +566,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     if (newlyFrozenCount === 0) {
       return interaction.reply({
-        content: 'ℹ️ Tous les rôles temporaires de ce serveur sont déjà gelés.',
+        content: 'ℹ️ All temporary roles in this server are already frozen.',
         ephemeral: true
       });
     }
@@ -577,7 +574,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     persistTempRoles();
 
     return interaction.reply({
-      content: `🧊 **SUCCÈS : ${newlyFrozenCount} rôle(s) temporaire(s) ont été gelés (en pause) sur l'ensemble du serveur !**\n• Le temps restant de tous les clients a été sauvegardé.\n• Les décomptes d'expiration sont arrêtés.\n• Utilisez \`/buyer unfreeze_all\` lorsque vous souhaitez relancer les timers de tout le monde.`,
+      content: `🧊 **SUCCESS: ${newlyFrozenCount} temporary role(s) frozen across the server!**\n• Preserved remaining time for all buyers.\n• Expiry countdowns are stopped.\n• Use \`/buyer unfreeze_all\` when ready to resume timers.`,
       ephemeral: false
     });
   }
@@ -588,7 +585,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     if (frozenRoles.length === 0) {
       return interaction.reply({
-        content: 'ℹ️ Aucun rôle temporaire gelé n\'est actuellement en pause sur ce serveur.',
+        content: 'ℹ️ No frozen temporary roles are currently paused in this server.',
         ephemeral: true
       });
     }
@@ -606,7 +603,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     persistTempRoles();
 
     return interaction.reply({
-      content: `🔥 **SUCCÈS : ${frozenRoles.length} rôle(s) temporaire(s) ont été dégelés sur le serveur !**\n• Les décomptes de tous les acheteurs ont repris avec leur temps préservé restant.`,
+      content: `🔥 **SUCCESS: ${frozenRoles.length} temporary role(s) unfrozen!**\n• Timers resumed for all buyers with preserved remaining time.`,
       ephemeral: false
     });
   }
@@ -627,14 +624,13 @@ export async function checkExpiredRoles(client, fallbackLogChannelId) {
     try {
       const guild = await client.guilds.fetch(entry.guildId).catch(() => null);
       if (!guild) {
-        // Guild inaccessible, remove entry
         tempRoles = tempRoles.filter(r => r.id !== entry.id);
         continue;
       }
 
       const member = await guild.members.fetch(entry.userId).catch(() => null);
       if (member && member.roles.cache.has(entry.roleId)) {
-        await member.roles.remove(entry.roleId, 'Rôle temporaire expiré').catch(err => {
+        await member.roles.remove(entry.roleId, 'Temporary role expired').catch(err => {
           console.error(`[TempRoles] Failed to remove expired role ${entry.roleId} from user ${entry.userId}:`, err.message);
         });
 
@@ -642,10 +638,10 @@ export async function checkExpiredRoles(client, fallbackLogChannelId) {
         await member.user.send({
           embeds: [
             new EmbedBuilder()
-              .setTitle(`⌛ Expiration de rôle — ${guild.name}`)
-              .setDescription(`Votre rôle temporaire **${entry.roleName || 'Client'}** a expiré et a été automatiquement retiré.`)
+              .setTitle(`⌛ Role Expired — ${guild.name}`)
+              .setDescription(`Your temporary role **${entry.roleName || 'Client'}** has expired and has been automatically revoked.`)
               .setColor(0xFF3333)
-              .setFooter({ text: 'Merci pour votre confiance. Contactez le staff pour renouveler.' })
+              .setFooter({ text: 'Thank you for your business. Contact staff to renew.' })
               .setTimestamp()
           ]
         }).catch(() => {});
@@ -656,12 +652,12 @@ export async function checkExpiredRoles(client, fallbackLogChannelId) {
         const logChannel = await client.channels.fetch(fallbackLogChannelId).catch(() => null);
         if (logChannel && logChannel.isTextBased()) {
           const logEmbed = new EmbedBuilder()
-            .setTitle('⌛ Rôle client expiré & retiré')
+            .setTitle('⌛ Temporary Role Expired & Revoked')
             .setColor(0xAA0000)
             .addFields(
-              { name: '👤 Utilisateur', value: `<@${entry.userId}> (\`${entry.userId}\`)`, inline: true },
-              { name: '🏷️ Rôle', value: `<@&${entry.roleId}>`, inline: true },
-              { name: '⏳ Durée initiale', value: `\`${entry.durationInput || 'N/A'}\``, inline: true },
+              { name: '👤 User', value: `<@${entry.userId}> (\`${entry.userId}\`)`, inline: true },
+              { name: '🏷️ Role', value: `<@&${entry.roleId}>`, inline: true },
+              { name: '⏳ Initial Duration', value: `\`${entry.durationInput || 'N/A'}\``, inline: true },
               { name: '📋 Note', value: entry.note || 'N/A', inline: false }
             )
             .setTimestamp();
@@ -674,7 +670,6 @@ export async function checkExpiredRoles(client, fallbackLogChannelId) {
       console.log(`[TempRoles] Removed expired role ${entry.roleName} (${entry.roleId}) from user ${entry.userId}`);
     } catch (err) {
       console.error(`[TempRoles] Error processing expired role for ${entry.userId}:`, err.message);
-      // Remove anyway to avoid infinite stuck loop on corrupt records
       tempRoles = tempRoles.filter(r => r.id !== entry.id);
     }
   }
@@ -686,10 +681,8 @@ export async function checkExpiredRoles(client, fallbackLogChannelId) {
  * Initialize temporary roles background watchdog loop
  */
 export function initTempRoleEngine(client, fallbackLogChannelId) {
-  // Check immediately upon startup
   checkExpiredRoles(client, fallbackLogChannelId);
 
-  // Run periodic sweep every 30 seconds
   setInterval(() => {
     checkExpiredRoles(client, fallbackLogChannelId);
   }, 30 * 1000);

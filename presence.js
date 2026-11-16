@@ -41,11 +41,11 @@ let rotationInterval = null;
 
 const defaultActivities = [
   {
-    name: 'Galaxy Top#1',
+    name: 'Numsland #1',
     type: ActivityType.Playing
   },
   {
-    name: '.gg/galaxy',
+    name: '.gg/numsland',
     type: ActivityType.Watching
   }
 ];
@@ -87,43 +87,43 @@ function applyPresence() {
  */
 export const statusSlashCommand = new SlashCommandBuilder()
   .setName('status')
-  .setDescription('Modifier le statut et l\'activité du bot Discord en direct')
+  .setDescription('Modify Discord bot live status and activity')
   .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   .addSubcommand(sub =>
     sub
       .setName('set')
-      .setDescription('Définir un statut personnalisé fixe')
+      .setDescription('Set a persistent custom bot status')
       .addStringOption(opt =>
-        opt.setName('texte').setDescription('Texte du statut (ex: Galaxy Top#1)').setRequired(true)
+        opt.setName('text').setDescription('Status activity text (e.g. Numsland #1)').setRequired(true)
       )
       .addStringOption(opt =>
         opt
-          .setName('activite')
-          .setDescription('Type d\'activité Discord')
+          .setName('activity')
+          .setDescription('Discord activity type')
           .setRequired(false)
           .addChoices(
-            { name: '🎮 Joue à (Playing)', value: 'Playing' },
-            { name: '📺 Regarde (Watching)', value: 'Watching' },
-            { name: '🎧 Écoute (Listening)', value: 'Listening' },
-            { name: '🏆 Participe à (Competing)', value: 'Competing' }
+            { name: '🎮 Playing', value: 'Playing' },
+            { name: '📺 Watching', value: 'Watching' },
+            { name: '🎧 Listening', value: 'Listening' },
+            { name: '🏆 Competing', value: 'Competing' }
           )
       )
       .addStringOption(opt =>
         opt
-          .setName('etat')
-          .setDescription('État en ligne (online, idle, dnd)')
+          .setName('state')
+          .setDescription('Online presence state (online, idle, dnd)')
           .setRequired(false)
           .addChoices(
-            { name: '🟢 En ligne (Online)', value: 'online' },
-            { name: '🟡 Absent (Idle)', value: 'idle' },
-            { name: '🔴 Ne pas déranger (DND)', value: 'dnd' }
+            { name: '🟢 Online', value: 'online' },
+            { name: '🟡 Idle', value: 'idle' },
+            { name: '🔴 Do Not Disturb (DND)', value: 'dnd' }
           )
       )
   )
   .addSubcommand(sub =>
     sub
       .setName('reset')
-      .setDescription('Réinitialiser la rotation automatique (Galaxy Top#1 / .gg/galaxy)')
+      .setDescription('Reset to default automatic rotation (Numsland #1 / .gg/numsland)')
   );
 
 /**
@@ -133,9 +133,9 @@ export async function handleStatusCommand(interaction) {
   const subcommand = interaction.options.getSubcommand();
 
   if (subcommand === 'set') {
-    const text = interaction.options.getString('texte');
-    const activityChoice = interaction.options.getString('activite') || 'Playing';
-    const statusChoice = interaction.options.getString('etat') || 'online';
+    const text = interaction.options.getString('text') || interaction.options.getString('texte');
+    const activityChoice = interaction.options.getString('activity') || interaction.options.getString('activite') || 'Playing';
+    const statusChoice = interaction.options.getString('state') || interaction.options.getString('etat') || 'online';
 
     const typeMap = {
       Playing: ActivityType.Playing,
@@ -155,7 +155,7 @@ export async function handleStatusCommand(interaction) {
     applyPresence();
 
     return interaction.reply({
-      content: `✅ Statut mis à jour avec succès :\n• **Activité :** \`${activityChoice}\` **${text}**\n• **État :** \`${statusChoice}\``,
+      content: `✅ Status successfully updated:\n• **Activity:** \`${activityChoice}\` **${text}**\n• **State:** \`${statusChoice}\``,
       ephemeral: true
     });
   }
@@ -166,7 +166,7 @@ export async function handleStatusCommand(interaction) {
     applyPresence();
 
     return interaction.reply({
-      content: '🔄 Rotation automatique réactivée : `Galaxy Top#1` ↔ `.gg/galaxy` (cycle de 15s).',
+      content: '🔄 Automatic rotation re-activated: `Numsland #1` ↔ `.gg/numsland` (15s cycle).',
       ephemeral: true
     });
   }

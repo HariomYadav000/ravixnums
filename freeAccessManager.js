@@ -23,8 +23,8 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 const DEFAULT_CONFIG = {
-  tag: 'GALAXY',
-  statusLink: '.gg/galaxy',
+  tag: 'NUMSLAND',
+  statusLink: '.gg/numsland',
   supporterRoleId: '1563829486443561050', // Auto-granted immediately when criteria met
   buyerRoleId: '1562869890283741214',
   freeAccessChannelId: '1563999176155467777',
@@ -61,7 +61,7 @@ function loadBalances() {
   try {
     if (fs.existsSync(BALANCES_FILE)) {
       const raw = fs.readFileSync(BALANCES_FILE, 'utf-8');
-      return JSON.parse(raw);
+      return JSON.parse(raw) || {};
     }
   } catch (err) {
     console.error('[FreeAccess] Error loading balances:', err.message);
@@ -83,54 +83,52 @@ function saveBalances() {
  * Check whether a guild member satisfies the supporter criteria right now
  */
 export function checkUserCriteria(member) {
-  if (!member) return { isValid: false, isOnline: false, hasTag: false, hasStatus: false, statusText: null };
+  if (!member) {
+    return { isValid: false, isOnline: false, hasTag: false, hasStatus: false };
+  }
 
-  // 1. Presence check (must be online, idle, or dnd)
   const presence = member.presence;
   const isOnline = Boolean(presence && presence.status && presence.status !== 'offline');
 
-  // 2. Tag check:
-  // - Discord Clan / Server Tag badge (member.user.primaryGuild?.tag)
-  // - Username, Display Name (Global Name), or Server Nickname
-  let hasTag = true;
-  if (config.requireTag && config.tag) {
-    const targetTag = config.tag.toLowerCase();
+  // 1. Tag Check: Primary Clan Tag or username/nickname
+  let hasTag = false;
+  if (!config.requireTag) {
+    hasTag = true;
+  } else {
+    const requiredTag = config.tag.toUpperCase();
+    const primaryClan = member.user?.primaryGuild?.clan;
+    if (primaryClan && primaryClan.tag && primaryClan.tag.toUpperCase().includes(requiredTag)) {
+      hasTag = true;
+    }
+    const displayName = (member.displayName || '').toUpperCase();
+    const username = (member.user.username || '').toUpperCase();
+    const globalName = (member.user.globalName || '').toUpperCase();
 
-    // Check Discord Primary Guild / Server Tag (Clan tag pill: e.g. "HGM")
-    const primaryGuildTag = (member.user?.primaryGuild?.tag || '').toLowerCase();
-
-    const username = (member.user?.username || '').toLowerCase();
-    const globalName = (member.user?.globalName || '').toLowerCase();
-    const nickname = (member.nickname || '').toLowerCase();
-    const displayName = (member.displayName || '').toLowerCase();
-
-    hasTag =
-      primaryGuildTag.includes(targetTag) ||
-      username.includes(targetTag) ||
-      globalName.includes(targetTag) ||
-      nickname.includes(targetTag) ||
-      displayName.includes(targetTag);
+    if (displayName.includes(requiredTag) || username.includes(requiredTag) || globalName.includes(requiredTag)) {
+      hasTag = true;
+    }
   }
 
-  // 3. Custom status check
-  let hasStatus = true;
-  let customStatusText = null;
-  if (config.requireStatus && config.statusLink) {
-    hasStatus = false;
-    if (presence && Array.isArray(presence.activities)) {
-      const customActivity = presence.activities.find(
-        a => a.type === ActivityType.Custom || a.name === 'Custom Status'
-      );
-      if (customActivity && customActivity.state) {
-        customStatusText = customActivity.state;
-        const normalizedState = customActivity.state.toLowerCase();
-        const targetLink = config.statusLink.toLowerCase();
-        hasStatus = normalizedState.includes(targetLink);
+  // 2. Custom Status Check
+  let hasStatus = false;
+  let customStatusText = '';
+
+  if (!config.requireStatus) {
+    hasStatus = true;
+  } else {
+    const requiredLink = config.statusLink.toLowerCase();
+    const activities = presence?.activities || [];
+    const customActivity = activities.find(a => a.type === ActivityType.Custom);
+
+    if (customActivity) {
+      customStatusText = (customActivity.state || '').trim();
+      if (customStatusText.toLowerCase().includes(requiredLink)) {
+        hasStatus = true;
       }
     }
   }
 
-  const isValid = isOnline && hasTag && hasStatus;
+  const isValid = Boolean(isOnline && hasTag && hasStatus);
 
   return {
     isValid,
@@ -142,62 +140,48 @@ export function checkUserCriteria(member) {
 }
 
 /**
- * Build the official Supporter Rewards Embed and Buttons (Bilingual EN / FR)
+ * Build the official Supporter Rewards Embed and Buttons
  */
 export function buildSupporterRewardsMessage() {
   const embed = new EmbedBuilder()
-    .setTitle('✨ Supporter Rewards • Free Access / Accès Gratuit')
+    .setTitle('✨ Supporter Rewards • Free Access')
     .setDescription(
-      `Support the server to unlock the <@&${config.buyerRoleId}> role for free and access live submitted numbers!\n` +
-      `Soutenez le serveur pour débloquer gratuitement le rôle <@&${config.buyerRoleId}> et accéder aux numéros soumis en direct !\n\n` +
-      `*The bot automatically tracks your active time while you fulfill the criteria below.*\n` +
-      `*Le bot suit automatiquement votre temps d'activité lorsque vous remplissez les conditions requises.*`
+      `Support Numsland to unlock the <@&${config.buyerRoleId}> role for free and access live numbers!\n\n` +
+      '*The system automatically tracks your active time while you fulfill the criteria below.*'
     )
     .setColor(0xFEE75C)
     .addFields(
       {
-        name: '📌 Requirements / Conditions Requises',
+        name: '📌 Requirements',
         value: [
-          `**🇬🇧 English:**`,
           `• **Status:** Set your custom status to \`${config.statusLink}\``,
-          `• **Server Tag:** Set your Server Tag To \`${config.tag}\``,
-          ``,
-          `**🇫🇷 Français :**`,
-          `• **Statut :** Définissez votre statut personnalisé sur \`${config.statusLink}\``,
-          `• **Tag Serveur :** Définissez votre tag de serveur sur \`${config.tag}\``
+          `• **Server Tag:** Include \`${config.tag}\` in your username or tag`
         ].join('\n'),
         inline: false
       },
       {
-        name: '🎁 Rewards / Récompenses',
+        name: '🎁 Rewards',
         value: [
-          `**🇬🇧 English:**`,
           `• Earn **30 minutes** of free access for every **24 hours** online.`,
           `• Redeemable in **2-hour blocks** (120 min) once your balance allows it.`,
           `• Click **Verify** to validate your profile in real-time.`,
-          `• Click **Check Time** to view your balance and claim access.`,
-          ``,
-          `**🇫🇷 Français :**`,
-          `• Gagnez **30 minutes** d'accès pour chaque **24 heures** de présence.`,
-          `• Réclamez vos accès par blocs de **2 heures** (120 min).`,
-          `• Cliquez sur **Vérifier** pour tester votre profil en temps réel.`,
-          `• Cliquez sur **Vérifier le Temps** pour consulter et réclamer.`
+          `• Click **Check Time** to view your balance and claim access.`
         ].join('\n'),
         inline: false
       }
     )
-    .setFooter({ text: 'MakeCenter Supporter System • Auto-Tracking Active / Suivi Automatique Actif' })
+    .setFooter({ text: 'Numsland Supporter Engine • Auto-Tracking Active' })
     .setTimestamp();
 
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('freeaccess_verify')
-      .setLabel('Verify / Vérifier')
+      .setLabel('Verify Profile')
       .setStyle(ButtonStyle.Success)
       .setEmoji('✅'),
     new ButtonBuilder()
       .setCustomId('freeaccess_checktime')
-      .setLabel('Check Time / Vérifier le Temps')
+      .setLabel('Check Balance')
       .setStyle(ButtonStyle.Primary)
       .setEmoji('⏱️')
   );
@@ -209,7 +193,6 @@ export function buildSupporterRewardsMessage() {
  * Background loop: increments online time for members who meet the criteria
  */
 export function initFreeAccessEngine(client) {
-  // Check every 60 seconds (1 minute tick)
   setInterval(async () => {
     if (!client || !client.isReady()) return;
 
@@ -226,21 +209,19 @@ export function initFreeAccessEngine(client) {
           const criteria = checkUserCriteria(member);
           const uid = member.id;
 
-          // Automatic role assignment/revocation for supporter role (1563829486443561050)
+          // Automatic role assignment/revocation for supporter role
           if (config.supporterRoleId) {
             try {
               if (criteria.isValid) {
                 if (!member.roles.cache.has(config.supporterRoleId)) {
-                  await member.roles.add(config.supporterRoleId, 'Supporter criteria verified (GALAXY tag & status)').catch(() => {});
+                  await member.roles.add(config.supporterRoleId, 'Supporter criteria verified (Numsland tag & status)').catch(() => {});
                 }
               } else {
                 if (member.roles.cache.has(config.supporterRoleId)) {
                   await member.roles.remove(config.supporterRoleId, 'Supporter criteria lost').catch(() => {});
                 }
               }
-            } catch (err) {
-              // Ignore role hierarchy or permission issues
-            }
+            } catch (err) {}
           }
 
           if (criteria.isValid) {
@@ -264,9 +245,7 @@ export function initFreeAccessEngine(client) {
         if (modified) {
           saveBalances();
         }
-      } catch (err) {
-        // Suppress transient presence errors
-      }
+      } catch (err) {}
     }
   }, 60 * 1000);
 
@@ -286,7 +265,6 @@ export async function ensureSupporterPanelDeployed(client) {
       return;
     }
 
-    // Inspect recent messages to check if an existing panel is present
     const existingMessages = await channel.messages.fetch({ limit: 20 }).catch(() => null);
     const existingPanel = existingMessages?.find(
       m => m.author.id === client.user.id && m.embeds.some(e => e.title?.includes('Supporter Rewards'))
@@ -295,9 +273,8 @@ export async function ensureSupporterPanelDeployed(client) {
     const payload = buildSupporterRewardsMessage();
 
     if (existingPanel) {
-      // Auto-update existing embed message to reflect bilingual text
       await existingPanel.edit(payload);
-      console.log(`[FreeAccess] Updated existing Supporter Rewards panel in <#${config.freeAccessChannelId}> with bilingual copy.`);
+      console.log(`[FreeAccess] Updated existing Supporter Rewards panel in <#${config.freeAccessChannelId}>.`);
     } else {
       await channel.send(payload);
       console.log(`[FreeAccess] Auto-deployed Supporter Rewards embed to channel <#${config.freeAccessChannelId}>.`);
@@ -308,7 +285,7 @@ export async function ensureSupporterPanelDeployed(client) {
 }
 
 /**
- * Handle interaction clicks on [Verify / Vérifier] and [Check Time / Vérifier le Temps]
+ * Handle interaction clicks on buttons
  */
 export async function handleFreeAccessInteraction(interaction) {
   if (!interaction.isButton()) return false;
@@ -320,46 +297,44 @@ export async function handleFreeAccessInteraction(interaction) {
     const member = await interaction.guild.members.fetch({ user: interaction.user.id, force: true }).catch(() => null);
     if (!member) {
       return interaction.reply({
-        content: '❌ Unable to load your profile / Impossible de charger votre profil.',
+        content: '❌ Unable to load your server profile.',
         ephemeral: true
       });
     }
 
-    // Force user fetch if primaryGuild is not cached
     if (!member.user.primaryGuild) {
       await interaction.client.users.fetch(interaction.user.id, { force: true }).catch(() => null);
     }
 
     const check = checkUserCriteria(member);
 
-    // If criteria are valid, grant the supporter role immediately
     if (check.isValid && config.supporterRoleId && !member.roles.cache.has(config.supporterRoleId)) {
       await member.roles.add(config.supporterRoleId, 'Supporter criteria verified via button').catch(() => {});
     }
 
     const embed = new EmbedBuilder()
-      .setTitle('🔍 Verification Result / Résultat de la Vérification')
+      .setTitle('🔍 Supporter Verification Result')
       .setColor(check.isValid ? 0x57F287 : 0xED4245)
       .addFields(
         {
-          name: '💬 Custom Status / Statut Personnalisé',
+          name: '💬 Custom Status',
           value: check.hasStatus
-            ? `✅ **Passed / Validé**\n• \`${config.statusLink}\` detected.\n• \`${config.statusLink}\` détecté.`
-            : `❌ **Missing / Manquant**\n• Set status to: \`${config.statusLink}\`\n• Votre statut doit être: \`${config.statusLink}\`\n*Current / Actuel : ${check.statusText ? `\`${check.statusText}\`` : '_None / Aucun_' }*`,
+            ? `✅ **Passed**\n• \`${config.statusLink}\` detected.`
+            : `❌ **Missing**\n• Set status to: \`${config.statusLink}\`\n*Current: ${check.statusText ? `\`${check.statusText}\`` : '_None_' }*`,
           inline: false
         },
         {
-          name: '🏷️ Server Tag / Tag du Serveur',
+          name: '🏷️ Server Tag',
           value: check.hasTag
-            ? `✅ **Passed / Validé**\n• \`${config.tag}\` detected.\n• \`${config.tag}\` détecté.`
-            : `❌ **Missing / Manquant**\n• Set your Server Tag To \`${config.tag}\`\n• Définissez votre tag de serveur sur \`${config.tag}\``,
+            ? `✅ **Passed**\n• \`${config.tag}\` detected.`
+            : `❌ **Missing**\n• Include \`${config.tag}\` in your username or nickname.`,
           inline: false
         }
       )
       .setFooter({
         text: check.isValid
-          ? '🎉 All criteria met! You are earning time. / Tous les critères sont validés ! Vous accumulez du temps.'
-          : '⚠️ Adjust your profile to start earning. / Ajustez votre profil pour commencer à accumuler.'
+          ? '🎉 All criteria met! You are earning free access time.'
+          : '⚠️ Adjust your profile to start earning.'
       })
       .setTimestamp();
 
@@ -374,7 +349,6 @@ export async function handleFreeAccessInteraction(interaction) {
     const totalMinutes = userBalance.totalOnlineMinutes || 0;
     const claimedMinutes = userBalance.claimedMinutes || 0;
 
-    // 30 min access per 1440 min (24h) online -> 1 minute access per 48 minutes online
     const totalEarnedMinutes = Math.floor((totalMinutes / 1440) * config.minutesPer24h);
     const availableMinutes = Math.max(0, totalEarnedMinutes - claimedMinutes);
 
@@ -385,43 +359,39 @@ export async function handleFreeAccessInteraction(interaction) {
     const availableHours = (availableMinutes / 60).toFixed(1);
     const minClaimBlock = config.minClaimMinutes || 120; // 2 hours
 
-    // Progress bar for next 2-hour block
     const progressPercent = Math.min(100, Math.floor((availableMinutes / minClaimBlock) * 100));
     const fullBlocks = Math.floor(progressPercent / 10);
     const emptyBlocks = 10 - fullBlocks;
     const progressBar = `[${'█'.repeat(fullBlocks)}${'░'.repeat(emptyBlocks)}] ${progressPercent}%`;
 
     const embed = new EmbedBuilder()
-      .setTitle(`⏱️ Supporter Dashboard / Tableau de Bord — @${interaction.user.username}`)
-      .setDescription(
-        `Track your supporter online time and claim free access to <@&${config.buyerRoleId}>.\n` +
-        `Suivi de votre présence et réclamation d'accès gratuit au rôle <@&${config.buyerRoleId}>.`
-      )
+      .setTitle(`⏱️ Supporter Dashboard — @${interaction.user.username}`)
+      .setDescription(`Track your supporter online time and claim free access to <@&${config.buyerRoleId}>.`)
       .setColor(availableMinutes >= minClaimBlock ? 0x57F287 : 0x5865F2)
       .addFields(
         {
-          name: '⏳ Eligible Online Time / Temps Éligible en Ligne',
-          value: `**${daysOnline}d ${hoursOnline}h ${minsOnline}m**\n*(${daysOnline}j ${hoursOnline}h ${minsOnline}m)*`,
+          name: '⏳ Eligible Online Time',
+          value: `**${daysOnline}d ${hoursOnline}h ${minsOnline}m**`,
           inline: true
         },
         {
-          name: '🎁 Total Earned / Total Temps Gagné',
+          name: '🎁 Total Earned',
           value: `**${totalEarnedMinutes} min** (~${(totalEarnedMinutes / 60).toFixed(1)}h)`,
           inline: true
         },
         {
-          name: '💎 Available Balance / Solde Disponible',
+          name: '💎 Available Balance',
           value: `**${availableMinutes} min** (${availableHours}h)`,
           inline: false
         },
         {
-          name: `📊 2-Hour Block Progress / Progression Palier 2h (${minClaimBlock} min)`,
-          value: `\`${progressBar}\`\n*🇬🇧 4 days online with tag & status required per 2h block.*\n*🇫🇷 4 jours en ligne avec tag et statut requis par bloc de 2h.*`,
+          name: `📊 2-Hour Block Progress (${minClaimBlock} min)`,
+          value: `\`${progressBar}\`\n*4 days online with tag & status required per 2h block.*`,
           inline: false
         }
       )
       .setFooter({
-        text: 'Every 24h online earns 30m Buyer role / Chaque 24h en ligne rapporte 30m de rôle Buyer'
+        text: 'Every 24h online earns 30m Buyer role access'
       })
       .setTimestamp();
 
@@ -430,7 +400,7 @@ export async function handleFreeAccessInteraction(interaction) {
       const claimRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
           .setCustomId('freeaccess_claim_2h')
-          .setLabel('Claim 2h Access / Réclamer 2h')
+          .setLabel('Claim 2h Access')
           .setStyle(ButtonStyle.Success)
           .setEmoji('🔓')
       );
@@ -446,7 +416,7 @@ export async function handleFreeAccessInteraction(interaction) {
     const userBalance = balances[uid];
     if (!userBalance) {
       return interaction.reply({
-        content: '❌ No balance record found. / Aucun solde trouvé.',
+        content: '❌ No balance record found.',
         ephemeral: true
       });
     }
@@ -458,15 +428,13 @@ export async function handleFreeAccessInteraction(interaction) {
     if (availableMinutes < minClaimBlock) {
       return interaction.reply({
         content:
-          `❌ **Insufficient Balance / Solde Insuffisant**\n` +
-          `• You have **${availableMinutes}m** available, but **${minClaimBlock}m** (2h) are required.\n` +
-          `• Vous disposez de **${availableMinutes}m**, mais **${minClaimBlock}m** (2h) sont requises.`,
+          `❌ **Insufficient Balance**\n` +
+          `• You have **${availableMinutes}m** available, but **${minClaimBlock}m** (2h) are required.`,
         ephemeral: true
       });
     }
 
     try {
-      // Grant temporary role for 2 hours (120 minutes = 7200000 ms)
       const durationMs = minClaimBlock * 60 * 1000;
       const res = await grantTemporaryRole({
         guild: interaction.guild,
@@ -474,28 +442,25 @@ export async function handleFreeAccessInteraction(interaction) {
         roleId: config.buyerRoleId,
         durationMs,
         durationStr: '2h',
-        note: 'Supporter Free Access Reward / Récompense Free Access',
+        note: 'Supporter Free Access Reward',
         grantedBy: 'Supporter Rewards Engine',
         grantedById: interaction.user.id
       });
 
-      // Deduct claimed time
       userBalance.claimedMinutes = (userBalance.claimedMinutes || 0) + minClaimBlock;
       saveBalances();
 
       return interaction.reply({
         content:
-          `🎉 **Congratulations / Félicitations !**\n` +
-          `🇬🇧 Your <@&${config.buyerRoleId}> role is activated for **2 hours**!\n` +
-          `🇫🇷 Votre rôle <@&${config.buyerRoleId}> est activé pour **2 heures** !\n\n` +
-          `⏳ **Expires at / Expire le :** <t:${res.expiresUnix}:F> (<t:${res.expiresUnix}:R>)`,
+          `🎉 **Congratulations!**\n` +
+          `Your <@&${config.buyerRoleId}> role is activated for **2 hours**!\n\n` +
+          `⏳ **Expires at:** <t:${res.expiresUnix}:F> (<t:${res.expiresUnix}:R>)`,
         ephemeral: true
       });
     } catch (err) {
       console.error('[FreeAccess] Error claiming role:', err.message);
       return interaction.reply({
-        content:
-          `❌ An error occurred while granting the role / Erreur lors de l'attribution du rôle : \`${err.message}\``,
+        content: `❌ An error occurred while granting the role: \`${err.message}\``,
         ephemeral: true
       });
     }
@@ -509,7 +474,7 @@ export async function handleFreeAccessInteraction(interaction) {
  */
 export const freeAccessSlashCommand = new SlashCommandBuilder()
   .setName('freeaccess')
-  .setDescription('Configuration and management of Free Access rewards / Gestion des récompenses')
+  .setDescription('Configuration and management of Free Access rewards')
   .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   .addSubcommand(sub =>
     sub
@@ -524,10 +489,10 @@ export const freeAccessSlashCommand = new SlashCommandBuilder()
       .setName('config')
       .setDescription('Update Free Access requirements and rewards')
       .addStringOption(opt =>
-        opt.setName('tag').setDescription('Required server tag (e.g. GALAXY)').setRequired(false)
+        opt.setName('tag').setDescription('Required server tag (e.g. NUMSLAND)').setRequired(false)
       )
       .addStringOption(opt =>
-        opt.setName('status').setDescription('Required status link (e.g. .gg/galaxy)').setRequired(false)
+        opt.setName('status').setDescription('Required status link (e.g. .gg/numsland)').setRequired(false)
       )
       .addRoleOption(opt =>
         opt.setName('buyer_role').setDescription('Buyer role awarded (e.g. @Buyer)').setRequired(false)
@@ -554,7 +519,7 @@ export const freeAccessSlashCommand = new SlashCommandBuilder()
 export async function handleFreeAccessCommand(interaction) {
   if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
     return interaction.reply({
-      content: '⛔ You must be an Administrator / Vous devez être Administrateur pour utiliser cette commande.',
+      content: '⛔ You must be an Administrator to use this command.',
       ephemeral: true
     });
   }
@@ -566,7 +531,7 @@ export async function handleFreeAccessCommand(interaction) {
     const targetChannel = interaction.options.getChannel('channel') || interaction.channel;
     if (!targetChannel.isTextBased()) {
       return interaction.reply({
-        content: '❌ Selected channel is not text-based / Le salon sélectionné n\'est pas textuel.',
+        content: '❌ Selected channel is not text-based.',
         ephemeral: true
       });
     }
@@ -575,7 +540,7 @@ export async function handleFreeAccessCommand(interaction) {
     await targetChannel.send(payload);
 
     return interaction.reply({
-      content: `✅ Supporter Rewards panel deployed to / envoyé dans <#${targetChannel.id}> !`,
+      content: `✅ Supporter Rewards panel deployed to <#${targetChannel.id}>!`,
       ephemeral: true
     });
   }
@@ -596,7 +561,7 @@ export async function handleFreeAccessCommand(interaction) {
     saveConfig(updates);
 
     return interaction.reply({
-      content: `✅ **Configuration updated / Configuration mise à jour :**\n• Tag : \`${config.tag}\`\n• Status : \`${config.statusLink}\`\n• Buyer Role : <@&${config.buyerRoleId}>\n• Rate : \`${config.minutesPer24h} min / 24h\`\n• Min Claim : \`${config.minClaimMinutes} min (2h)\``,
+      content: `✅ **Configuration updated:**\n• Tag: \`${config.tag}\`\n• Status: \`${config.statusLink}\`\n• Buyer Role: <@&${config.buyerRoleId}>\n• Rate: \`${config.minutesPer24h} min / 24h\`\n• Min Claim: \`${config.minClaimMinutes} min (2h)\``,
       ephemeral: true
     });
   }
@@ -608,7 +573,7 @@ export async function handleFreeAccessCommand(interaction) {
 
     if (!targetUser || !hours || hours <= 0) {
       return interaction.reply({
-        content: '❌ Invalid parameters / Paramètres invalides.',
+        content: '❌ Invalid parameters.',
         ephemeral: true
       });
     }
@@ -632,7 +597,7 @@ export async function handleFreeAccessCommand(interaction) {
     const available = Math.max(0, earnedMinutes - (balances[uid].claimedMinutes || 0));
 
     return interaction.reply({
-      content: `✅ **${hours} hour(s)** credited to <@${uid}>.\nNew available balance / Nouveau solde : **${available} min** (~${(available / 60).toFixed(1)}h).`,
+      content: `✅ **${hours} hour(s)** credited to <@${uid}>.\nNew available balance: **${available} min** (~${(available / 60).toFixed(1)}h).`,
       ephemeral: true
     });
   }

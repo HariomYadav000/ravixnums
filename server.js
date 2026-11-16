@@ -181,10 +181,10 @@ async function lookupCarrierInDatabase(phone) {
 const app = express();
 const PORT = process.env.PORT || 14310;
 const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN?.trim() || '';
-const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '1554856600970330215';
-const ORANGE_CHANNEL_ID = process.env.DISCORD_ORANGE_CHANNEL_ID?.trim() || '1563554609320951860';
-const SFR_CHANNEL_ID = process.env.DISCORD_SFR_CHANNEL_ID?.trim() || '1554856600970330215';
-const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '1554856600970330215';
+const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '1571943430139936869';
+const ORANGE_CHANNEL_ID = process.env.DISCORD_ORANGE_CHANNEL_ID?.trim() || '1571943430182015067';
+const SFR_CHANNEL_ID = process.env.DISCORD_SFR_CHANNEL_ID?.trim() || '1571943430139936869';
+const BOUYGUES_CHANNEL_ID = process.env.DISCORD_BOUYGUES_CHANNEL_ID?.trim() || '1571943430139936869';
 const BELGIUM_CHANNEL_ID = process.env.DISCORD_BELGIUM_CHANNEL_ID?.trim() || '1562531401260335134';
 const SWISS_CHANNEL_ID = process.env.DISCORD_SWISS_CHANNEL_ID?.trim() || '1562531441932242966';
 const AUDIT_LOG_CHANNEL_ID = process.env.DISCORD_AUDIT_LOG_CHANNEL_ID?.trim() || '1567983733762564286';
@@ -1125,11 +1125,11 @@ client.on('interactionCreate', async (interaction) => {
     const createdTime = new Date(record.createdAt || now).getTime();
     const ageMs = now - createdTime;
     const isExceeded30s = ageMs >= 30000;
-    const isOrange = String(interaction.channelId) === '1571866233014452336' || 
-                     String(record.staffChannelId) === '1571866233014452336' ||
+    const isOrange = String(interaction.channelId) === ORANGE_CHANNEL_ID || 
+                     String(record.staffChannelId) === ORANGE_CHANNEL_ID ||
                      String(record.operator || '').toLowerCase() === 'orange';
 
-    // Rate Limiting: If user claimed a number, must wait 2 numbers UNLESS 30s have elapsed (Bypassed for Orange / channel 1571866233014452336)
+    // Rate Limiting: If user claimed a number, must wait 2 numbers UNLESS 30s have elapsed (Bypassed for Orange / ORANGE_CHANNEL_ID)
     if (!isOrange && !isExceeded30s) {
       // Find the last 2 claimed numbers prior to this one
       const recentClaims = registrations
@@ -1763,7 +1763,7 @@ async function postToStaffChannel(record) {
     const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const createdTimestamp = Math.floor(new Date(record.createdAt || Date.now()).getTime() / 1000);
     const unlockTimestamp = createdTimestamp + 30;
-    const isOrange = String(targetChannelId) === '1571866233014452336' || 
+    const isOrange = String(targetChannelId) === ORANGE_CHANNEL_ID || 
                      String(record.operator || '').toLowerCase() === 'orange';
     const timeLines = isOrange 
       ? `**RECEIVED** <t:${createdTimestamp}:R>` 

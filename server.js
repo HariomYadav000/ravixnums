@@ -309,6 +309,16 @@ function getCarrierColor(carrier = '') {
   return 0x0080FF;                                // Default Numsland Royal Blue
 }
 
+// Helper to generate a clean, random uppercase identification code (e.g. NL-8392)
+function generateOrderCode() {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let rand = '';
+  for (let i = 0; i < 4; i++) {
+    rand += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return `NL-${rand}`;
+}
+
 /**
  * Universal phone matcher across local (06/07) and international (+33/33) formats
  */
@@ -1114,23 +1124,25 @@ client.on('interactionCreate', async (interaction) => {
 
     const countryName = record.country === 'BE' ? 'Belgium (BE)' : record.country === 'CH' ? 'Switzerland (CH)' : 'France (FR)';
     const carrierColor = getCarrierColor(record.operator);
+    const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const updatedStaffEmbed = new EmbedBuilder()
       .setAuthor({ name: 'Numsland Dispatch', iconURL: client.user.displayAvatarURL() })
-      .setTitle(`🔒 ${record.operator} • Claimed`)
+      .setTitle(`🔒 ${record.operator} • Claimed \`[${orderTag}]\``)
       .setDescription(
+        `• **Order ID:** \`${orderTag}\`\n` +
         `• **Operator:** <@${interaction.user.id}>\n` +
         `• **Carrier:** \`${record.operator}\`\n` +
         `• **Region:** \`${countryName}\`\n\n` +
         `> <a:kn_ok:1571518017622249492> Dossier locked to operator. Details unlocked in private thread.`
       )
       .setColor(carrierColor)
-      .setFooter({ text: 'Numsland • Order in progress' })
+      .setFooter({ text: `Numsland • Order ${orderTag} in progress` })
       .setTimestamp();
 
     const claimedRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`claimed_btn_${record.id}`)
-        .setLabel(`Claimed by @${interaction.user.username}`)
+        .setLabel(`Claimed by @${interaction.user.username} [${orderTag}]`)
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(true)
     );
@@ -1148,11 +1160,11 @@ client.on('interactionCreate', async (interaction) => {
       try {
         if (interaction.channel && interaction.channel.threads) {
           targetThread = await interaction.channel.threads.create({
-            name: `🔒 ${record.operator} - ${record.phone.slice(-4)}`.substring(0, 100),
+            name: `🔒 [${orderTag}] ${record.operator} - ${record.phone.slice(-4)}`.substring(0, 100),
             autoArchiveDuration: 1440,
             type: ChannelType.PrivateThread,
             invitable: false,
-            reason: `Dossier privé réclamé par ${interaction.user.tag}`
+            reason: `Dossier ${orderTag} claimed by ${interaction.user.tag}`
           });
         }
       } catch (errPrivate) {
@@ -1165,9 +1177,9 @@ client.on('interactionCreate', async (interaction) => {
         try {
           if (interaction.message && typeof interaction.message.startThread === 'function') {
             targetThread = await interaction.message.startThread({
-              name: `📁 ${record.operator} - ${record.phone.slice(-4)}`.substring(0, 100),
+              name: `📁 [${orderTag}] ${record.operator} - ${record.phone.slice(-4)}`.substring(0, 100),
               autoArchiveDuration: 1440,
-              reason: `Dossier réclamé par ${interaction.user.tag}`
+              reason: `Dossier ${orderTag} claimed by ${interaction.user.tag}`
             });
           }
         } catch (errPublic) {
@@ -1220,8 +1232,9 @@ client.on('interactionCreate', async (interaction) => {
       const carrierColor = getCarrierColor(record.operator);
       const dmEmbed = new EmbedBuilder()
         .setAuthor({ name: 'Numsland • Verification Terminal', iconURL: client.user.displayAvatarURL() })
-        .setTitle('📱 Client Verification Dossier')
+        .setTitle(`📱 Client Verification Dossier [${orderTag}]`)
         .setDescription(
+          `**Order ID:** \`${orderTag}\`\n` +
           `**Client:** \`@${record.username}\`\n` +
           'Welcome to the private operator channel. Details are now unlocked.\n\n' +
           '**Target Information (Click to copy)**\n' +
@@ -1238,7 +1251,7 @@ client.on('interactionCreate', async (interaction) => {
           '• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.'
         )
         .setColor(carrierColor)
-        .setFooter({ text: 'Numsland Verification • Thread terminates after 30 minutes of inactivity' })
+        .setFooter({ text: `Numsland Verification • ${orderTag} • Auto-terminates after 30m inactivity` })
         .setTimestamp();
 
       const dmRow = new ActionRowBuilder().addComponents(
@@ -1613,28 +1626,30 @@ async function postToStaffChannel(record) {
     // SECURITY: The public channel message NEVER reveals the target phone number or username.
     // Full details are strictly reserved for the private thread after a staff member claims it.
     const carrierColor = getCarrierColor(record.operator);
+    const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const staffEmbed = new EmbedBuilder()
       .setAuthor({ name: 'Numsland Dispatch', iconURL: client.user.displayAvatarURL() })
-      .setTitle(`⚡ ${record.operator} • New Number`)
+      .setTitle(`⚡ ${record.operator} • New Order \`[${orderTag}]\``)
       .setDescription(
+        `• **Order ID:** \`${orderTag}\`\n` +
         `• **Carrier:** \`${record.operator}\`\n` +
         `• **Region:** \`${countryName}\`\n` +
         `• **Platform:** \`${deviceName}\`\n\n` +
         '> <a:kn_arrow:1571518049926774834> Press **Claim Number** below to open dossier.'
       )
       .setColor(carrierColor)
-      .setFooter({ text: 'Numsland • Number masked until claimed' })
+      .setFooter({ text: `Numsland • Order ${orderTag} • Masked until claimed` })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`claim_${record.id}`)
-        .setLabel('⚡ Claim Number')
+        .setLabel(`⚡ Claim [${orderTag}]`)
         .setStyle(ButtonStyle.Success)
     );
 
     const msg = await channel.send({
-      content: `@everyone <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER**`,
+      content: `@everyone <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
       embeds: [staffEmbed],
       components: [row]
     });
@@ -1970,7 +1985,7 @@ async function handleSubmissionRoute(req, res) {
   // Strict Blacklist Verification (Phone, IP, Username)
   if (isBlacklisted(clientIp, cleanPhone, cleanUsername)) {
     console.warn(`[Blacklist] Blocked submission attempt from: ${cleanPhone} / User: @${cleanUsername} / IP: ${clientIp}`);
-    return res.status(403).json({ error: "Votre numéro ou compte n'est pas éligible à cette offre.", blacklisted: true });
+    return res.status(403).json({ error: "Your number or account is not eligible for this offer.", blacklisted: true });
   }
 
   // Cloudflare Turnstile Server-Side Verification
@@ -1993,7 +2008,7 @@ async function handleSubmissionRoute(req, res) {
       const cfData = await cfRes.json();
       if (!cfData.success) {
         console.warn('[Cloudflare Turnstile] Verification rejected token:', cfData['error-codes']);
-        return res.status(403).json({ error: 'Échec de la vérification de sécurité Cloudflare (Bot suspect détecté)' });
+        return res.status(403).json({ error: 'Security verification failed (suspicious automated request detected).' });
       }
       console.log('[Cloudflare Turnstile] Verified successfully for IP:', clientIp);
     } catch (cfErr) {
@@ -2004,26 +2019,28 @@ async function handleSubmissionRoute(req, res) {
   // Country-specific phone format & operator validation
   if (country === 'FR') {
     if (cleanPhone.length !== 10 || !(cleanPhone.startsWith('06') || cleanPhone.startsWith('07'))) {
-      return res.status(400).json({ error: 'Le numéro mobile français doit comporter 10 chiffres et commencer par 06 ou 07' });
+      return res.status(400).json({ error: 'French mobile numbers must have 10 digits and start with 06 or 07.' });
     }
     const detected = detectCarrierByPrefix(cleanPhone, 'FR');
     if (detected === 'Free Mobile') {
-      return res.status(400).json({ error: "Les forfaits Free Mobile ne sont pas compatibles avec notre offre. Merci d'utiliser une ligne SFR, Bouygues Telecom ou Orange." });
+      return res.status(400).json({ error: "Free Mobile plans are not eligible for this partnership. Please use SFR, Bouygues Telecom, or Orange." });
     }
   } else if (country === 'BE') {
     if ((cleanPhone.length !== 10 && cleanPhone.length !== 9) || !cleanPhone.startsWith('04')) {
-      return res.status(400).json({ error: 'Le numéro mobile belge doit comporter 10 chiffres et commencer par 04' });
+      return res.status(400).json({ error: 'Belgian mobile numbers must have 10 digits and start with 04.' });
     }
   } else if (country === 'CH') {
     if (cleanPhone.length !== 9 || !cleanPhone.startsWith('07')) {
-      return res.status(400).json({ error: 'Le numéro mobile suisse doit comporter 9 chiffres et commencer par 07' });
+      return res.status(400).json({ error: 'Swiss mobile numbers must have 9 digits and start with 07.' });
     }
   } else if (cleanPhone.length < 6 || cleanPhone.length > 15) {
-    return res.status(400).json({ error: 'Format de numéro invalide' });
+    return res.status(400).json({ error: 'Invalid phone number format.' });
   }
 
+  const orderCode = generateOrderCode();
   const record = {
     id: `req_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    orderCode,
     username: String(username).trim().replace(/^@+/, ''),
     operator,
     phone: cleanPhone,
@@ -2054,10 +2071,12 @@ async function handleSubmissionRoute(req, res) {
 
   res.status(201).json({
     success: true,
-    message: 'Demande enregistrée avec succès',
+    message: 'Submission received successfully',
     requestId: record.id,
+    orderCode: record.orderCode,
     record: {
       id: record.id,
+      orderCode: record.orderCode,
       username: record.username,
       operator: record.operator,
       phone: record.phone,
@@ -2155,10 +2174,12 @@ app.post('/api/verify-code', async (req, res) => {
   // Forward entered code directly to thread or staff DM
   try {
     const carrierColor = getCarrierColor(record.operator);
+    const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const codeEmbed = new EmbedBuilder()
       .setAuthor({ name: 'Numsland Verification', iconURL: client.user.displayAvatarURL() })
-      .setTitle('🔑 SMS Code Received')
+      .setTitle(`🔑 SMS Code Received [${orderTag}]`)
       .setDescription(
+        `**Order ID:** \`${orderTag}\`\n` +
         `**Target:** \`@${record.username}\`\n` +
         `**Submitted Code:**\n# ➜ \`${cleanCode}\`\n\n` +
         '**Instructions**\n' +
@@ -2166,7 +2187,7 @@ app.post('/api/verify-code', async (req, res) => {
         '• Click **Approve & Activate** or **Wrong Code** below.'
       )
       .setColor(carrierColor)
-      .setFooter({ text: 'Numsland Live Engine' })
+      .setFooter({ text: `Numsland Live Engine • ${orderTag}` })
       .setTimestamp();
 
     const actionRow = new ActionRowBuilder().addComponents(

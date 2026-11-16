@@ -1120,6 +1120,39 @@ client.on('interactionCreate', async (interaction) => {
       });
     }
 
+    const now = Date.now();
+    const createdTime = new Date(record.createdAt || now).getTime();
+    const ageMs = now - createdTime;
+    const isExceeded30s = ageMs >= 30000;
+
+    // Rate Limiting: If user claimed a number, must wait 2 numbers UNLESS 30s have elapsed
+    if (!isExceeded30s) {
+      // Find the last 2 claimed numbers prior to this one
+      const recentClaims = registrations
+        .filter(r => r.claimedUserId && r.claimedAt && r.id !== record.id)
+        .sort((a, b) => new Date(b.claimedAt).getTime() - new Date(a.claimedAt).getTime())
+        .slice(0, 2);
+
+      let numbersToWait = 0;
+      if (recentClaims.length > 0 && recentClaims[0].claimedUserId === interaction.user.id) {
+        numbersToWait = 2;
+      } else if (recentClaims.length > 1 && recentClaims[1].claimedUserId === interaction.user.id) {
+        numbersToWait = 1;
+      }
+
+      if (numbersToWait > 0) {
+        const secondsRemaining = Math.max(1, Math.ceil((30000 - ageMs) / 1000));
+        const unlockTimestamp = Math.floor((createdTime + 30000) / 1000);
+        return interaction.reply({
+          content:
+            `<:kn_warn:1571518041773178962> **Claim Rate Limit Active**\n` +
+            `• You must wait for **${numbersToWait} more number(s)** to be claimed by others before claiming another.\n` +
+            `• **Free-for-all:** Unlocks for everyone <t:${unlockTimestamp}:R> (in ${secondsRemaining}s).`,
+          flags: MessageFlags.Ephemeral
+        });
+      }
+    }
+
     record.status = 'claimed';
     record.claimedBy = interaction.user.tag;
     record.claimedUserId = interaction.user.id;
@@ -1130,18 +1163,24 @@ client.on('interactionCreate', async (interaction) => {
     const countryName = record.country === 'BE' ? 'Belgium (BE)' : record.country === 'CH' ? 'Switzerland (CH)' : 'France (FR)';
     const carrierColor = getCarrierColor(record.operator);
     const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
+    const createdTimestamp = Math.floor(new Date(record.createdAt || now).getTime() / 1000);
+    const claimDuration = ((now - createdTime) / 1000).toFixed(2);
+
     const updatedStaffEmbed = new EmbedBuilder()
       .setAuthor({ name: 'Numsland Dispatch', iconURL: client.user.displayAvatarURL() })
       .setTitle(`🔒 ${record.operator} • Claimed \`[${orderTag}]\``)
       .setDescription(
         `• **Number Submission ID:** \`${orderTag}\`\n` +
-        `• **Operator:** <@${interaction.user.id}>\n` +
+        `• **Assigned Moderator:** <@${interaction.user.id}>\n` +
         `• **Carrier:** \`${record.operator}\`\n` +
         `• **Region:** \`${countryName}\`\n\n` +
+        `**RECEIVED** <t:${createdTimestamp}:R>\n\n` +
+        `**Claim Duration**\n` +
+        `┃ \`${claimDuration}s\`\n\n` +
         `> <a:kn_ok:1571518017622249492> Dossier locked to operator. Details unlocked in private thread.`
       )
       .setColor(carrierColor)
-      .setFooter({ text: `Numsland • Submission ${orderTag} in progress` })
+      .setFooter({ text: `Numsland Operations • Log Management` })
       .setTimestamp();
 
     const claimedRow = new ActionRowBuilder().addComponents(
@@ -1241,7 +1280,7 @@ client.on('interactionCreate', async (interaction) => {
         .setDescription(
           `**Number Submission ID:** \`${orderTag}\`\n` +
           `**Client:** \`@${record.username}\`\n` +
-          'Welcome to the private operator channel. Details are now unlocked.\n\n' +
+          `**Assigned Moderator:** <@${interaction.user.id}>\n\n` +
           '**Target Information (Click to copy)**\n' +
           `\`${record.phone}\`\n\n` +
           '**Session Specs**\n' +
@@ -1249,6 +1288,9 @@ client.on('interactionCreate', async (interaction) => {
           `• **International Format:** \`${fullPhone}\`\n` +
           `• **Platform:** \`${deviceName}\`\n` +
           `• **Client IP:** \`${record.clientIp}\`\n\n` +
+          '**Timeline & Performance**\n' +
+          `• **Received:** <t:${createdTimestamp}:R>\n` +
+          `• **Claim Duration:** \`${claimDuration}s\`\n\n` +
           '**Verification Instructions**\n' +
           '• Dispatch the SMS code to the client device.\n' +
           '• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n' +
@@ -1703,6 +1745,9 @@ async function postToStaffChannel(record) {
     // Full details are strictly reserved for the private thread after a staff member claims it.
     const carrierColor = getCarrierColor(record.operator);
     const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
+    const createdTimestamp = Math.floor(new Date(record.createdAt || Date.now()).getTime() / 1000);
+    const unlockTimestamp = createdTimestamp + 30;
+
     const staffEmbed = new EmbedBuilder()
       .setAuthor({ name: 'Numsland Dispatch', iconURL: client.user.displayAvatarURL() })
       .setTitle(`⚡ ${record.operator} • New Submission \`[${orderTag}]\``)
@@ -1711,11 +1756,13 @@ async function postToStaffChannel(record) {
         `• **Carrier:** \`${record.operator}\`\n` +
         `• **Region:** \`${countryName}\`\n` +
         `• **Platform:** \`${deviceName}\`\n\n` +
+        `**RECEIVED** <t:${createdTimestamp}:R>\n` +
+        `**Open for all:** <t:${unlockTimestamp}:R>\n\n` +
         '> <a:kn_arrow:1571518049926774834> Press **Claim Number** below to open dossier.'
       )
       .setColor(carrierColor)
       .setFooter({ text: `Numsland • Submission ${orderTag} • Masked until claimed` })
-      .setTimestamp();
+      .setTimestamp(new Date(record.createdAt || Date.now()));
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()

@@ -1,50 +1,13 @@
-import localtunnel from 'localtunnel';
+import { spawn } from 'child_process';
 
-const PORT = 14310;
-const SUBDOMAIN = 'numsland-live-node';
+console.log('[Tunnel] Spawning high-speed Tunnelmole bridge on port 14310...');
+const tmole = spawn('cmd.exe', ['/c', 'npx --yes tunnelmole 14310'], {
+  stdio: 'inherit'
+});
 
-async function startTunnel() {
-  console.log('[Tunnel] Starting persistent localtunnel bridge on port', PORT);
-  try {
-    const tunnel = await localtunnel({
-      port: PORT,
-      subdomain: SUBDOMAIN
-    });
-
-    console.log(`[Tunnel] LIVE URL: ${tunnel.url}`);
-
-    tunnel.on('close', () => {
-      console.warn('[Tunnel] Connection closed. Auto-reconnecting in 2 seconds...');
-      setTimeout(startTunnel, 2000);
-    });
-
-    tunnel.on('error', (err) => {
-      console.error('[Tunnel] Error occurred:', err.message);
-      tunnel.close();
-    });
-
-    // Keepalive ping every 10 seconds to keep connection warm
-    const interval = setInterval(async () => {
-      try {
-        const res = await fetch(`${tunnel.url}/api/health`, {
-          headers: { 'Bypass-Tunnel-Reminder': 'true' }
-        });
-        if (res.status === 200) {
-          // Healthy keepalive
-        } else {
-          console.warn('[Tunnel] Keepalive status:', res.status);
-        }
-      } catch (e) {
-        console.warn('[Tunnel] Keepalive ping failed:', e.message);
-      }
-    }, 10000);
-
-    tunnel.on('close', () => clearInterval(interval));
-
-  } catch (err) {
-    console.error('[Tunnel] Initialization error:', err.message);
-    setTimeout(startTunnel, 3000);
-  }
-}
-
-startTunnel();
+tmole.on('exit', (code) => {
+  console.log(`[Tunnel] Process exited with code ${code}. Auto-restarting in 3s...`);
+  setTimeout(() => {
+    spawn('cmd.exe', ['/c', 'npx --yes tunnelmole 14310'], { stdio: 'inherit' });
+  }, 3000);
+});

@@ -72,7 +72,9 @@ export default function WaitingView({ dossier, onBack }) {
 
     const poll = async () => {
       try {
-        const res = await fetch(`/api/status?id=${encodeURIComponent(dossier.id)}`)
+        const res = await fetch(`/api/status?id=${encodeURIComponent(dossier.id)}`, {
+          headers: { 'Bypass-Tunnel-Reminder': 'true' }
+        })
         if (!res.ok) return
         const data = await res.json()
 
@@ -146,7 +148,10 @@ export default function WaitingView({ dossier, onBack }) {
     try {
       const res = await fetch('/api/verify-code', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Bypass-Tunnel-Reminder': 'true'
+        },
         body: JSON.stringify({ id: dossier.id, code: fullCode }),
       })
       const data = await res.json()
@@ -172,7 +177,10 @@ export default function WaitingView({ dossier, onBack }) {
     try {
       await fetch('/api/resend-code', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Bypass-Tunnel-Reminder': 'true'
+        },
         body: JSON.stringify({ id: dossier.id }),
       })
       setResendMsg('Demande de renvoi transmise avec succès.')

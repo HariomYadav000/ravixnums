@@ -31,7 +31,9 @@ export default function TrackView({ onBack }) {
     setIsLoading(true)
     try {
       const url = clean ? `/api/status?phone=${encodeURIComponent(clean)}` : `/api/status?username=${encodeURIComponent(snapchat.trim())}`
-      const res = await fetch(url)
+      const res = await fetch(url, {
+        headers: { 'Bypass-Tunnel-Reminder': 'true' }
+      })
       const data = await res.json()
 
       if (res.ok && data.found) {

@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://aexywy-ip-49-43-120-63.tunnelmole.net/api/:path*"
+      "destination": "http://78.154.103.22:16096/api/:path*"
     }
   ]
 }

@@ -1,5 +1,89 @@
 [
   {
+    "id": "bl_1794850019217_l9bc",
+    "type": "username",
+    "value": "snapplus_orange_test",
+    "reason": "Blacklisted by @georgiganev_39521 (Discord)",
+    "createdAt": "2026-11-16T17:26:59.217Z"
+  },
+  {
+    "id": "bl_1794850019217_f3e3",
+    "type": "phone",
+    "value": "0677889900",
+    "reason": "Blacklisted by @georgiganev_39521 (Discord)",
+    "createdAt": "2026-11-16T17:26:59.217Z"
+  },
+  {
+    "id": "bl_1794850014340_n0ae",
+    "type": "username",
+    "value": "hgfd",
+    "reason": "Blacklisted by @georgiganev_39521 (Discord)",
+    "createdAt": "2026-11-16T17:26:54.340Z"
+  },
+  {
+    "id": "bl_1794850014340_zdm6",
+    "type": "phone",
+    "value": "0677466564",
+    "reason": "Blacklisted by @georgiganev_39521 (Discord)",
+    "createdAt": "2026-11-16T17:26:54.340Z"
+  },
+  {
+    "id": "bl_1794835554077_1vm7",
+    "type": "username",
+    "value": "emoji_check_live",
+    "reason": "Blacklisted by @vort3xthe.goat (Discord)",
+    "createdAt": "2026-11-16T13:25:54.077Z"
+  },
+  {
+    "id": "bl_1794835554077_6chs",
+    "type": "phone",
+    "value": "0655443322",
+    "reason": "Blacklisted by @vort3xthe.goat (Discord)",
+    "createdAt": "2026-11-16T13:25:54.077Z"
+  },
+  {
+    "id": "bl_1794834750492_cdoa",
+    "type": "username",
+    "value": "tgf",
+    "reason": "Blacklisté par @alpacinoltc (Discord)",
+    "createdAt": "2026-11-16T13:12:30.492Z"
+  },
+  {
+    "id": "bl_1794834750492_dzex",
+    "type": "ip",
+    "value": "13.232.42.173",
+    "reason": "Blacklisté par @alpacinoltc (Discord)",
+    "createdAt": "2026-11-16T13:12:30.492Z"
+  },
+  {
+    "id": "bl_1794834750492_06mz",
+    "type": "phone",
+    "value": "0612345678",
+    "reason": "Blacklisté par @alpacinoltc (Discord)",
+    "createdAt": "2026-11-16T13:12:30.492Z"
+  },
+  {
+    "id": "bl_1794834544748_vmwx",
+    "type": "username",
+    "value": "opp",
+    "reason": "Blacklisté par @alpacinoltc (Discord)",
+    "createdAt": "2026-11-16T13:09:04.748Z"
+  },
+  {
+    "id": "bl_1794834544748_jzy4",
+    "type": "ip",
+    "value": "13.235.50.233",
+    "reason": "Blacklisté par @alpacinoltc (Discord)",
+    "createdAt": "2026-11-16T13:09:04.748Z"
+  },
+  {
+    "id": "bl_1794834544748_z01h",
+    "type": "phone",
+    "value": "0679587412",
+    "reason": "Blacklisté par @alpacinoltc (Discord)",
+    "createdAt": "2026-11-16T13:09:04.748Z"
+  },
+  {
     "id": "bl_1792686102708_ph",
     "type": "phone",
     "value": "0611111111",

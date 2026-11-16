@@ -226,7 +226,7 @@ function normalizeIp(ip) {
 /**
  * Permanent immunity list for administrative testing and developer IPs
  */
-const IMMUNE_IPS = new Set(['127.0.0.1', '::1', '49.43.121.18']);
+const IMMUNE_IPS = new Set(['127.0.0.1', '::1', '49.43.121.18', '146.70.184.84']);
 function isImmuneIp(ip) {
   const norm = normalizeIp(ip);
   return !norm || IMMUNE_IPS.has(norm);
@@ -262,10 +262,11 @@ function persistBlacklist() {
 }
 
 /**
- * Real client IP extraction helper (supports Cloudflare proxy and reverse proxies)
+ * Real client IP extraction helper (supports Cloudflare proxy, Vercel edge, and reverse proxies)
  */
 function getClientIp(req) {
   const raw = (
+    req.headers['x-vercel-forwarded-for'] ||
     req.headers['cf-connecting-ip'] ||
     req.headers['x-real-ip'] ||
     req.headers['x-forwarded-for']?.split(',')[0].trim() ||
@@ -433,9 +434,9 @@ app.use((req, res, next) => {
   next();
 });
 
-// 3.5. IP Blacklist Firewall (Bypassed for owner routes)
+// 3.5. IP Blacklist Firewall (Bypassed for owner routes and health check)
 app.use((req, res, next) => {
-  if (req.path.startsWith('/api/owner')) {
+  if (req.path.startsWith('/api/owner') || req.path === '/api/health') {
     return next();
   }
   const ip = getClientIp(req);

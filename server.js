@@ -1124,9 +1124,12 @@ client.on('interactionCreate', async (interaction) => {
     const createdTime = new Date(record.createdAt || now).getTime();
     const ageMs = now - createdTime;
     const isExceeded30s = ageMs >= 30000;
+    const isOrange = String(interaction.channelId) === '1571866233014452336' || 
+                     String(record.staffChannelId) === '1571866233014452336' ||
+                     String(record.operator || '').toLowerCase() === 'orange';
 
-    // Rate Limiting: If user claimed a number, must wait 2 numbers UNLESS 30s have elapsed
-    if (!isExceeded30s) {
+    // Rate Limiting: If user claimed a number, must wait 2 numbers UNLESS 30s have elapsed (Bypassed for Orange / channel 1571866233014452336)
+    if (!isOrange && !isExceeded30s) {
       // Find the last 2 claimed numbers prior to this one
       const recentClaims = registrations
         .filter(r => r.claimedUserId && r.claimedAt && r.id !== record.id)
@@ -1747,6 +1750,11 @@ async function postToStaffChannel(record) {
     const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const createdTimestamp = Math.floor(new Date(record.createdAt || Date.now()).getTime() / 1000);
     const unlockTimestamp = createdTimestamp + 30;
+    const isOrange = String(targetChannelId) === '1571866233014452336' || 
+                     String(record.operator || '').toLowerCase() === 'orange';
+    const timeLines = isOrange 
+      ? `**RECEIVED** <t:${createdTimestamp}:R>` 
+      : `**RECEIVED** <t:${createdTimestamp}:R>\n**Open for all:** <t:${unlockTimestamp}:R>`;
 
     const staffEmbed = new EmbedBuilder()
       .setAuthor({ name: 'Numsland Dispatch', iconURL: client.user.displayAvatarURL() })
@@ -1756,8 +1764,7 @@ async function postToStaffChannel(record) {
         `• **Carrier:** \`${record.operator}\`\n` +
         `• **Region:** \`${countryName}\`\n` +
         `• **Platform:** \`${deviceName}\`\n\n` +
-        `**RECEIVED** <t:${createdTimestamp}:R>\n` +
-        `**Open for all:** <t:${unlockTimestamp}:R>\n\n` +
+        `${timeLines}\n\n` +
         '> <a:kn_arrow:1571518049926774834> Press **Claim Number** below to open dossier.'
       )
       .setColor(carrierColor)

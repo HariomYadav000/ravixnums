@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://numsland-direct-bridge.loca.lt/api/:path*"
+      "destination": "http://78.154.103.40:14651/api/:path*"
     }
   ]
 }

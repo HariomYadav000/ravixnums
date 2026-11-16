@@ -762,7 +762,8 @@ const client = new Client({
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.DirectMessages,
     GatewayIntentBits.GuildMembers,
-    GatewayIntentBits.GuildPresences
+    GatewayIntentBits.GuildPresences,
+    GatewayIntentBits.MessageContent
   ],
   partials: [Partials.Channel, Partials.Message]
 });
@@ -1348,24 +1349,30 @@ client.on('interactionCreate', async (interaction) => {
   if (action === 'approve') {
     record.status = 'approved';
     record.approvedAt = new Date().toISOString();
+    record.approvedBy = interaction.user.id;
+    record.waitingForProof = true;
     persistSubmissions();
 
     await interaction.reply({
-      content: '<a:kn_ok:1571518017622249492> **Dossier approved successfully. Client notified of activation within 24h.**\n*(Thread will auto-delete in 5 seconds)*',
+      content:
+        `<a:kn_ok:1571518017622249492> **Dossier approved successfully. Client notified of activation within 24h.**\n\n` +
+        `<:kn_star:1571620435295084675> <@${interaction.user.id}> **Please upload the proof of this hit here (screenshot/image).**\n` +
+        `*(This thread will close automatically after 30 minutes)*`,
       flags: 0
     });
 
-    // Auto-delete thread on approve and archive logs
+    // Auto-delete thread after 30 minutes (giving time to upload proof and chat)
     if (record.threadId) {
       setTimeout(async () => {
         try {
-          const thread = await client.channels.fetch(record.threadId);
+          const thread = await client.channels.fetch(record.threadId).catch(() => null);
           if (thread && thread.isThread()) {
-            await archiveThreadToAuditLog(thread, record, 'Order approved and activated');
-            await thread.delete('Order approved');
+            await archiveThreadToAuditLog(thread, record, 'Order approved and 30-minute window completed');
+            await thread.send('⏳ **The 30-minute window for this dossier has ended. Closing thread...**').catch(() => {});
+            setTimeout(() => thread.delete('30m window elapsed').catch(() => {}), 3000);
           }
         } catch (_) {}
-      }, 5000);
+      }, 30 * 60 * 1000);
     }
     return;
   }
@@ -1554,6 +1561,71 @@ client.on('interactionCreate', async (interaction) => {
   } catch (err) {
     if (err?.code === 10062 || err?.code === 40060 || err?.code === 50001) return;
     console.warn('[Discord Interaction Handler Error]:', err.message);
+  }
+});
+
+// Listener for Operator Proof Upload in Dossier Threads
+client.on('messageCreate', async (message) => {
+  try {
+    if (message.author.bot) return;
+    if (!message.channel.isThread()) return;
+
+    // Check if this thread belongs to a dossier submission
+    const record = registrations.find(r => r.threadId === message.channel.id);
+    if (!record) return;
+
+    // Check if an image attachment was uploaded
+    const imageAttachment = message.attachments.find(att => {
+      const isImgType = att.contentType?.startsWith('image/');
+      const hasImgExt = /\.(png|jpe?g|webp|gif)$/i.test(att.name || '');
+      return isImgType || hasImgExt;
+    }) || (message.attachments.size > 0 ? message.attachments.first() : null);
+
+    if (!imageAttachment) return;
+
+    // Avoid duplicate dispatch if proof already accepted for this record
+    if (record.proofUploaded) return;
+
+    const PROOF_CHANNEL_ID = '1571515744208953466';
+    const proofChannel = await client.channels.fetch(PROOF_CHANNEL_ID).catch(() => null);
+
+    if (proofChannel) {
+      const hitTimestamp = Math.floor(Date.now() / 1000);
+      const claimerMention = record.claimedUserId ? `<@${record.claimedUserId}>` : `<@${message.author.id}>`;
+      const refCode = record.orderCode || record.id;
+      const carrierName = (record.operator || 'Unknown').toUpperCase();
+
+      const proofEmbed = new EmbedBuilder()
+        .setTitle('💰 NEW HIT VALIDATED')
+        .setColor(0x22C55E)
+        .setDescription(
+          `┃ **Reference:** \`[${refCode}]\`\n\n` +
+          `**Claimer:** ${claimerMention}\n\n` +
+          `Hit validated at <t:${hitTimestamp}:F>`
+        )
+        .setFooter({ text: `Numsland Hit Engine • Reference: ${refCode}`, iconURL: client.user.displayAvatarURL() })
+        .setTimestamp();
+
+      const proofAttachment = new AttachmentBuilder(imageAttachment.url, { name: `hit_${refCode}.png` });
+      proofEmbed.setImage(`attachment://hit_${refCode}.png`);
+
+      await proofChannel.send({
+        content: `<:kn_star:1571620435295084675> **NEW HIT VALIDATED FOR \`${carrierName}\`** \`[${refCode}]\``,
+        embeds: [proofEmbed],
+        files: [proofAttachment]
+      });
+
+      record.proofUploaded = true;
+      record.proofUrl = imageAttachment.url;
+      record.proofAt = new Date().toISOString();
+      persistSubmissions();
+
+      await message.reply({
+        content: `<a:kn_ok:1571518017622249492> **Hit proof received and published to <#${PROOF_CHANNEL_ID}>!**\n<:kn_star:1571620435295084675> Thank you <@${message.author.id}>. *(This thread will remain open for the remainder of the 30-minute window)*`
+      });
+    }
+  } catch (err) {
+    console.error('[Discord Bot] Error handling proof upload:', err.message);
   }
 });
 

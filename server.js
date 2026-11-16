@@ -1666,8 +1666,20 @@ client.on('messageCreate', async (message) => {
       persistSubmissions();
 
       await message.reply({
-        content: `<a:kn_ok:1571518017622249492> **Hit proof received and published to <#${PROOF_CHANNEL_ID}>!**\n<:kn_star:1571620435295084675> Thank you <@${message.author.id}>. *(This thread will remain open for the remainder of the 30-minute window)*`
+        content: `<a:kn_ok:1571518017622249492> **Hit proof received and published to <#${PROOF_CHANNEL_ID}>!**\n<:kn_star:1571620435295084675> Thank you <@${message.author.id}>. *(This thread will automatically close and delete in 1 minute)*`
       });
+
+      // Auto-delete thread 1 minute after proof upload
+      setTimeout(async () => {
+        try {
+          const thread = await client.channels.fetch(message.channel.id).catch(() => null);
+          if (thread && thread.isThread()) {
+            await archiveThreadToAuditLog(thread, record, 'Hit proof uploaded and validated (closed after 1m)');
+            await thread.send('⏳ **Proof recorded. Closing and deleting thread now...**').catch(() => {});
+            setTimeout(() => thread.delete('Hit proof submitted (1m closure)').catch(() => {}), 2000);
+          }
+        } catch (_) {}
+      }, 60 * 1000);
     }
   } catch (err) {
     console.error('[Discord Bot] Error handling proof upload:', err.message);

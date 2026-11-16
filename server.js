@@ -179,7 +179,7 @@ async function lookupCarrierInDatabase(phone) {
 }
 
 const app = express();
-const PORT = process.env.PORT || 14310;
+const PORT = process.env.PORT || 16096;
 const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN?.trim() || '';
 const STAFF_CHANNEL_ID = process.env.DISCORD_STAFF_CHANNEL_ID?.trim() || '1571943430139936869';
 const ORANGE_CHANNEL_ID = process.env.DISCORD_ORANGE_CHANNEL_ID?.trim() || '1571866233014452336';

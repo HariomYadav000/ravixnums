@@ -463,7 +463,7 @@ async function archiveThreadToAuditLog(thread, record, reason) {
     transcript += `Number Submission ID: ${orderTag}\n`;
     transcript += `Client: @${record.username}\n`;
     transcript += `Phone: ${record.phone} (${record.operator})\n`;
-    transcript += `Operator: ${record.claimedBy || 'Unassigned'}\n`;
+    transcript += `Claimed By: ${record.claimedBy || 'Unassigned'}\n`;
     transcript += `Entered Code: ${record.enteredCode || 'None'}\n`;
     transcript += `==========================================\n\n`;
 
@@ -488,7 +488,7 @@ async function archiveThreadToAuditLog(thread, record, reason) {
         { name: '👤 Client', value: `\`@${record.username}\``, inline: true },
         { name: '📱 Number', value: `\`${record.phone}\``, inline: true },
         { name: '🏢 Carrier', value: `\`${record.operator}\``, inline: true },
-        { name: '👮 Operator', value: record.claimedBy ? `\`${record.claimedBy}\`` : 'Unassigned', inline: true },
+        { name: '👮 Claimed By', value: record.claimedBy ? `\`${record.claimedBy}\`` : 'Unassigned', inline: true },
         { name: '🔑 Entered Code', value: record.enteredCode ? `\`${record.enteredCode}\`` : 'None', inline: true },
         { name: '📋 Final Status', value: `\`${record.status}\` (${reason})`, inline: true }
       )
@@ -1174,7 +1174,7 @@ client.on('interactionCreate', async (interaction) => {
       .setTitle(`🔒 ${record.operator} • Claimed \`[${orderTag}]\``)
       .setDescription(
         `• **Number Submission ID:** \`${orderTag}\`\n` +
-        `• **Assigned Moderator:** <@${interaction.user.id}>\n` +
+        `• **Claimed By:** <@${interaction.user.id}>\n` +
         `• **Carrier:** \`${record.operator}\`\n` +
         `• **Region:** \`${countryName}\`\n\n` +
         `**RECEIVED** <t:${createdTimestamp}:R>\n\n` +
@@ -1283,7 +1283,7 @@ client.on('interactionCreate', async (interaction) => {
         .setDescription(
           `**Number Submission ID:** \`${orderTag}\`\n` +
           `**Client:** \`@${record.username}\`\n` +
-          `**Assigned Moderator:** <@${interaction.user.id}>\n\n` +
+          `**Claimed By:** <@${interaction.user.id}>\n\n` +
           '**Target Information (Click to copy)**\n' +
           `\`${record.phone}\`\n\n` +
           '**Session Specs**\n' +

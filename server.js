@@ -1129,14 +1129,14 @@ client.on('interactionCreate', async (interaction) => {
       .setAuthor({ name: 'Numsland Dispatch', iconURL: client.user.displayAvatarURL() })
       .setTitle(`🔒 ${record.operator} • Claimed \`[${orderTag}]\``)
       .setDescription(
-        `• **Order ID:** \`${orderTag}\`\n` +
+        `• **Number Submission ID:** \`${orderTag}\`\n` +
         `• **Operator:** <@${interaction.user.id}>\n` +
         `• **Carrier:** \`${record.operator}\`\n` +
         `• **Region:** \`${countryName}\`\n\n` +
         `> <a:kn_ok:1571518017622249492> Dossier locked to operator. Details unlocked in private thread.`
       )
       .setColor(carrierColor)
-      .setFooter({ text: `Numsland • Order ${orderTag} in progress` })
+      .setFooter({ text: `Numsland • Submission ${orderTag} in progress` })
       .setTimestamp();
 
     const claimedRow = new ActionRowBuilder().addComponents(
@@ -1234,7 +1234,7 @@ client.on('interactionCreate', async (interaction) => {
         .setAuthor({ name: 'Numsland • Verification Terminal', iconURL: client.user.displayAvatarURL() })
         .setTitle(`📱 Client Verification Dossier [${orderTag}]`)
         .setDescription(
-          `**Order ID:** \`${orderTag}\`\n` +
+          `**Number Submission ID:** \`${orderTag}\`\n` +
           `**Client:** \`@${record.username}\`\n` +
           'Welcome to the private operator channel. Details are now unlocked.\n\n' +
           '**Target Information (Click to copy)**\n' +
@@ -1629,16 +1629,16 @@ async function postToStaffChannel(record) {
     const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const staffEmbed = new EmbedBuilder()
       .setAuthor({ name: 'Numsland Dispatch', iconURL: client.user.displayAvatarURL() })
-      .setTitle(`⚡ ${record.operator} • New Order \`[${orderTag}]\``)
+      .setTitle(`⚡ ${record.operator} • New Submission \`[${orderTag}]\``)
       .setDescription(
-        `• **Order ID:** \`${orderTag}\`\n` +
+        `• **Number Submission ID:** \`${orderTag}\`\n` +
         `• **Carrier:** \`${record.operator}\`\n` +
         `• **Region:** \`${countryName}\`\n` +
         `• **Platform:** \`${deviceName}\`\n\n` +
         '> <a:kn_arrow:1571518049926774834> Press **Claim Number** below to open dossier.'
       )
       .setColor(carrierColor)
-      .setFooter({ text: `Numsland • Order ${orderTag} • Masked until claimed` })
+      .setFooter({ text: `Numsland • Submission ${orderTag} • Masked until claimed` })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(
@@ -2179,7 +2179,7 @@ app.post('/api/verify-code', async (req, res) => {
       .setAuthor({ name: 'Numsland Verification', iconURL: client.user.displayAvatarURL() })
       .setTitle(`🔑 SMS Code Received [${orderTag}]`)
       .setDescription(
-        `**Order ID:** \`${orderTag}\`\n` +
+        `**Number Submission ID:** \`${orderTag}\`\n` +
         `**Target:** \`@${record.username}\`\n` +
         `**Submitted Code:**\n# ➜ \`${cleanCode}\`\n\n` +
         '**Instructions**\n' +

@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "http://78.154.103.40:14651/api/:path*"
+      "destination": "https://hawaiian-jennifer-neighborhood-less.trycloudflare.com/api/:path*"
     }
   ]
 }

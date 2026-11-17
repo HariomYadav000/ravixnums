@@ -309,35 +309,31 @@ export default function WaitingView({ dossier, onBack }) {
         <div className="flex flex-col items-center mb-6">
           {status === 'approved' ? (
             <>
-              {/* Snapchat+ VIP Glowing Icon */}
+              {/* Snapchat+ VIP Halloween Glowing Icon */}
               <div className="relative mb-3.5">
                 <div
                   className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none animate-pulse"
-                  style={{ backgroundColor: 'rgba(255, 252, 0, 0.25)' }}
+                  style={{ backgroundColor: 'rgba(255, 252, 0, 0.35)' }}
                   aria-hidden="true"
                 />
-                <div
-                  className="relative w-[76px] h-[76px] aspect-square rounded-2xl flex items-center justify-center shadow-2xl"
+                <img
+                  src="/snap-halloween.webp"
+                  alt="Snapchat+"
+                  width="76"
+                  height="76"
+                  className="relative w-[76px] h-[76px] aspect-square object-contain rounded-2xl shadow-2xl"
                   style={{
-                    backgroundColor: '#0f0e0c',
+                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.9), 0 0 24px rgba(255, 252, 0, 0.25)',
                     border: '1.5px solid rgba(255, 252, 0, 0.45)',
-                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
                   }}
+                />
+                <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
+                {/* Official Star Badge */}
+                <div
+                  className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-black flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
+                  title="Snapchat+ VIP Member"
                 >
-                  <img
-                    src="/snap-logo.png"
-                    alt="Snapchat"
-                    width="48"
-                    height="48"
-                    className="w-12 h-12 object-contain drop-shadow-[0_4px_12px_rgba(255,252,0,0.5)]"
-                  />
-                  {/* Official Star Badge */}
-                  <div
-                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-black flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
-                    title="Snapchat+ VIP Member"
-                  >
-                    <span className="text-[#FFFC00] text-sm leading-none font-black select-none">★</span>
-                  </div>
+                  <span className="text-[#FFFC00] text-xs leading-none font-black select-none">★</span>
                 </div>
               </div>
 
@@ -419,7 +415,7 @@ export default function WaitingView({ dossier, onBack }) {
               <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
                 <div className="flex items-center gap-2">
                   <img
-                    src="/snap-logo.png"
+                    src="/snap-halloween.webp"
                     alt="Snapchat"
                     className="w-5 h-5 object-contain"
                   />
@@ -571,7 +567,7 @@ export default function WaitingView({ dossier, onBack }) {
                   boxShadow: '0 8px 24px rgba(255, 252, 0, 0.35)',
                 }}
               >
-                <img src="/snap-logo.png" alt="" className="w-4 h-4 object-contain" />
+                <img src="/snap-halloween.webp" alt="" className="w-5 h-5 object-contain" />
                 <span>Ouvrir l'application Snapchat</span>
                 <ExternalLink className="w-4 h-4" />
               </button>

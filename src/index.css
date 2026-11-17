@@ -61,21 +61,23 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Hardware-Accelerated Mobile-Safe Fixed Background (prevents repaint scroll stalls) */
+/* Hardware-Accelerated Mobile-Safe Fixed Background (Ultra High-Definition 4K) */
 body::before {
   content: '';
   position: fixed;
-  inset: -12px;
-  width: calc(100vw + 24px);
-  height: calc(100vh + 24px);
-  height: calc(100dvh + 24px);
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   background-image: url('/winter-bg.jpg');
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
   z-index: -2;
   pointer-events: none;
-  filter: blur(2.5px);
+  filter: none;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
   transform: translate3d(0, 0, 0);
   will-change: transform;
 }
@@ -115,14 +117,10 @@ body::before {
 
 .fog-overlay {
   position: fixed;
-  inset: -15px;
+  inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: 
-    radial-gradient(ellipse 90% 55% at 50% 15%, rgba(224, 242, 254, 0.08) 0%, transparent 60%),
-    radial-gradient(ellipse 80% 50% at 20% 80%, rgba(186, 230, 253, 0.07) 0%, transparent 55%),
-    radial-gradient(ellipse 85% 60% at 80% 75%, rgba(224, 242, 254, 0.06) 0%, transparent 60%),
-    linear-gradient(180deg, rgba(6, 10, 20, 0.08) 0%, rgba(8, 14, 26, 0.20) 50%, rgba(5, 8, 16, 0.65) 100%);
+  background: linear-gradient(180deg, rgba(6, 10, 20, 0.04) 0%, rgba(8, 14, 26, 0.10) 50%, rgba(5, 8, 16, 0.45) 100%);
   transform: translate3d(0, 0, 0);
 }
 
@@ -131,8 +129,8 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: radial-gradient(ellipse 110% 60% at 50% 100%, rgba(224, 242, 254, 0.12) 0%, rgba(186, 230, 253, 0.04) 45%, transparent 75%);
-  filter: blur(24px);
+  background: radial-gradient(ellipse 110% 45% at 50% 100%, rgba(224, 242, 254, 0.08) 0%, transparent 60%);
+  filter: blur(20px);
   animation: smokePulse 14s ease-in-out infinite alternate;
 }
 

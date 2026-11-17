@@ -1,18 +1,18 @@
-// Particle distribution model for winter snow crystals & light blue/white embers
-const embers = Array.from({ length: 28 }, (_, n) => ({
-  left: `${(n * 61) % 100}%`,
-  delay: `${(n * 1.6) % 13}s`,
-  duration: `${10 + ((n * 6) % 9)}s`,
-  drift: `${((n % 5) - 2) * 22}px`,
-  size: 2 + (n % 3),
-  isWhite: n % 3 === 0,
+// Particle distribution model for winter falling snow crystals
+const flakes = Array.from({ length: 36 }, (_, n) => ({
+  left: `${(n * 29) % 100}%`,
+  delay: `${(n * 0.45) % 11}s`,
+  duration: `${8 + ((n * 5) % 9)}s`,
+  drift: `${((n % 7) - 3) * 16}px`,
+  size: 2 + (n % 4),
+  isWhite: n % 2 === 0,
 }))
 
 export default function AmbientParticles() {
   return (
     <div className="hw-backdrop" aria-hidden="true">
       <div className="hw-backdrop__shade" />
-      {embers.map((p, i) => (
+      {flakes.map((p, i) => (
         <span
           key={i}
           className={`hw-ember ${p.isWhite ? 'hw-ember--white' : ''}`}

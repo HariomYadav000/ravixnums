@@ -294,18 +294,18 @@ export default function WaitingView({ dossier, onBack }) {
   return (
     <div className="w-full max-w-[420px] mx-auto py-4">
       {status === 'approved' && <ConfettiCanvas />}
-      {/* Frosted Glass Winter Card */}
+      {/* Frosted Glass Winter Card with Specular Depth */}
       <div
         className="rounded-[28px] px-5 sm:px-6 py-7 sm:py-8 shadow-2xl text-center transition-all duration-300 relative overflow-hidden"
         style={{
-          background: 'linear-gradient(165deg, rgba(12, 20, 36, 0.82) 0%, rgba(8, 14, 26, 0.88) 100%)',
-          backdropFilter: 'blur(28px)',
-          WebkitBackdropFilter: 'blur(28px)',
-          border: status === 'approved' ? '1px solid rgba(255, 252, 0, 0.35)' : '1px solid rgba(186, 230, 253, 0.22)',
-          borderTop: status === 'approved' ? '1px solid rgba(255, 252, 0, 0.7)' : '1px solid rgba(255, 255, 255, 0.3)',
+          background: 'linear-gradient(165deg, rgba(10, 18, 34, 0.78) 0%, rgba(6, 12, 24, 0.85) 100%)',
+          backdropFilter: 'blur(32px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(32px) saturate(160%)',
+          border: status === 'approved' ? '1.5px solid rgba(56, 189, 248, 0.45)' : '1px solid rgba(186, 230, 253, 0.26)',
+          borderTop: status === 'approved' ? '1.5px solid rgba(255, 255, 255, 0.75)' : '1px solid rgba(255, 255, 255, 0.38)',
           boxShadow: status === 'approved'
-            ? '0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 35px rgba(255, 252, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15)'
-            : '0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 32px rgba(56, 189, 248, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.18)',
+            ? '0 30px 70px -15px rgba(0, 0, 0, 0.95), 0 0 35px rgba(56, 189, 248, 0.25), inset 0 1px 1px 0 rgba(255, 255, 255, 0.35)'
+            : '0 30px 70px -15px rgba(0, 0, 0, 0.90), 0 0 35px rgba(56, 189, 248, 0.12), inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 0 rgba(0, 0, 0, 0.40)',
         }}
       >
         {/* Specular top highlight */}
@@ -313,8 +313,8 @@ export default function WaitingView({ dossier, onBack }) {
           className="absolute top-0 left-0 right-0 h-[1.5px] pointer-events-none"
           style={{
             background: status === 'approved'
-              ? 'linear-gradient(90deg, transparent 0%, rgba(255, 252, 0, 0.75) 50%, transparent 100%)'
-              : 'linear-gradient(90deg, transparent 0%, rgba(186, 230, 253, 0.75) 50%, transparent 100%)',
+              ? 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 30%, rgba(56, 189, 248, 0.95) 50%, rgba(255, 255, 255, 0.85) 70%, transparent 100%)'
+              : 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 30%, rgba(186, 230, 253, 0.95) 50%, rgba(255, 255, 255, 0.85) 70%, transparent 100%)',
           }}
         />
 

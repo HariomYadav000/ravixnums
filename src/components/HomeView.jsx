@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Check
 } from 'lucide-react'
+import { OperatorIcon } from './OperatorIcons'
 import { triggerHaptic, playTapSound, playSuccessChime } from '../utils/audioHaptics'
 
 // Country specifications matching snaplus.ca
@@ -326,22 +327,23 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
 
   return (
     <div className="w-full max-w-[420px] mx-auto py-4">
-      {/* Frosted Glass Winter Card */}
+      {/* Frosted Glass Winter Card with Specular Depth */}
       <div
         className="rounded-[28px] px-6 py-7 shadow-2xl relative overflow-hidden"
         style={{
-          background: 'linear-gradient(165deg, rgba(12, 20, 36, 0.80) 0%, rgba(8, 14, 26, 0.86) 100%)',
-          backdropFilter: 'blur(28px)',
-          WebkitBackdropFilter: 'blur(28px)',
-          border: '1px solid rgba(186, 230, 253, 0.22)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 32px rgba(56, 189, 248, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.30)',
+          background: 'linear-gradient(165deg, rgba(10, 18, 34, 0.78) 0%, rgba(6, 12, 24, 0.85) 100%)',
+          backdropFilter: 'blur(32px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(32px) saturate(160%)',
+          border: '1px solid rgba(186, 230, 253, 0.26)',
+          borderTop: '1px solid rgba(255, 255, 255, 0.38)',
+          boxShadow: '0 30px 70px -15px rgba(0, 0, 0, 0.90), 0 0 35px rgba(56, 189, 248, 0.12), inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 0 rgba(0, 0, 0, 0.40)',
         }}
       >
         {/* Specular top highlight */}
         <div
           className="absolute top-0 left-0 right-0 h-[1.5px] pointer-events-none"
           style={{
-            background: 'linear-gradient(90deg, transparent 0%, rgba(186, 230, 253, 0.75) 50%, transparent 100%)',
+            background: 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 30%, rgba(186, 230, 253, 0.95) 50%, rgba(255, 255, 255, 0.85) 70%, transparent 100%)',
           }}
         />
 
@@ -377,21 +379,31 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           </p>
         </div>
 
-        {/* Live Proof Claimer Banner */}
-        <div className="mb-5 flex items-center overflow-hidden h-10">
+        {/* Live Proof Claimer Banner (iOS Dynamic Island Style) */}
+        <div className="mb-5 flex items-center justify-center h-10">
           <div
-            className="rounded-full px-4 py-2 text-center text-xs font-semibold w-full flex items-center justify-center transition-opacity duration-300"
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 mx-auto"
             style={{
-              backgroundColor: 'rgba(56, 189, 248, 0.08)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              border: '1px solid rgba(186, 230, 253, 0.22)',
-              color: '#7dd3fc',
-              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+              background: 'linear-gradient(135deg, rgba(8, 14, 26, 0.92) 0%, rgba(15, 23, 42, 0.88) 100%)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              border: '1px solid rgba(186, 230, 253, 0.28)',
+              borderTop: '1px solid rgba(255, 255, 255, 0.40)',
+              boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.20)',
+              color: '#bae6fd',
               opacity: toastVisible ? 1 : 0,
+              transform: toastVisible ? 'translateY(0) scale(1)' : 'translateY(-4px) scale(0.97)',
             }}
           >
-            <span>🎉 <span className="text-white font-bold">{CLAIMERS[claimerIdx]}</span> vient de recevoir son Snap+ !</span>
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            <span className="truncate">
+              <span className="text-white font-bold tracking-tight">{CLAIMERS[claimerIdx]}</span>
+              <span className="text-slate-300"> vient d'activer son </span>
+              <span className="text-[#38bdf8] font-bold">Snapchat+</span>
+            </span>
           </div>
         </div>
 
@@ -560,23 +572,24 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       if (errors.operator) setErrors((prev) => ({ ...prev, operator: '' }))
                     }}
-                    className="flex-1 min-w-[28%] py-3.5 rounded-xl text-sm font-bold transition-all duration-200 active:scale-95 cursor-pointer"
+                    className="flex-1 min-w-[28%] py-3.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                     style={{
                       background: isSelected
-                        ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.28) 0%, rgba(14, 165, 233, 0.16) 100%)'
+                        ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.32) 0%, rgba(14, 165, 233, 0.20) 100%)'
                         : 'rgba(255, 255, 255, 0.05)',
-                      backdropFilter: 'blur(14px)',
-                      WebkitBackdropFilter: 'blur(14px)',
+                      backdropFilter: 'blur(16px)',
+                      WebkitBackdropFilter: 'blur(16px)',
                       border: isSelected ? '1.5px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.12)',
-                      borderTop: isSelected ? '1.5px solid rgba(255, 255, 255, 0.65)' : '1px solid rgba(255, 255, 255, 0.16)',
+                      borderTop: isSelected ? '1.5px solid rgba(255, 255, 255, 0.75)' : '1px solid rgba(255, 255, 255, 0.18)',
                       color: isSelected ? '#ffffff' : '#cbd5e1',
                       boxShadow: isSelected
-                        ? '0 0 20px rgba(56, 189, 248, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.45)'
+                        ? '0 0 22px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.50)'
                         : 'inset 0 1px 0 rgba(255, 255, 255, 0.06)',
                       textShadow: isSelected ? '0 1px 3px rgba(0,0,0,0.5)' : 'none',
                     }}
                   >
-                    {opName}
+                    <OperatorIcon code={opName} className="w-4 h-4 object-contain shrink-0" />
+                    <span>{opName}</span>
                   </button>
                 )
               })}
@@ -673,35 +686,33 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             <div ref={turnstileContainerRef} className="min-h-[66px] flex items-center justify-center" />
           </div>
 
-          {/* Transparent Detailed Glassmorphic CTA */}
+          {/* Ice Glacier Glassmorphic CTA */}
           <button
             type="submit"
             disabled={isSubmitting}
-            className="group relative w-full font-black py-4 px-6 rounded-xl text-base tracking-wide transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 overflow-hidden active:scale-[0.99] cursor-pointer"
+            className="group relative w-full font-black py-4 px-6 rounded-xl text-base tracking-wide transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 overflow-hidden active:scale-[0.98] cursor-pointer"
             style={{
-              background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.35) 0%, rgba(14, 165, 233, 0.45) 50%, rgba(2, 132, 199, 0.35) 100%)',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              border: '1px solid rgba(186, 230, 253, 0.55)',
-              borderTop: '1px solid rgba(255, 255, 255, 0.85)',
-              color: '#ffffff',
-              boxShadow: '0 12px 32px -4px rgba(14, 165, 233, 0.45), 0 0 24px rgba(56, 189, 248, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.30)',
-              textShadow: '0 1px 3px rgba(0, 0, 0, 0.5)',
+              background: 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 45%, #0284c7 100%)',
+              border: '1px solid rgba(255, 255, 255, 0.40)',
+              borderTop: '1.5px solid rgba(255, 255, 255, 0.85)',
+              color: '#041329',
+              boxShadow: '0 14px 34px -4px rgba(14, 165, 233, 0.55), 0 0 24px rgba(56, 189, 248, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.70)',
+              textShadow: '0 1px 1px rgba(255, 255, 255, 0.4)',
             }}
           >
-            {/* Shimmer light reflection effect */}
+            {/* Autonomous Periodic Light Shimmer Beam */}
             <div
-              className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none"
+              className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/45 to-transparent pointer-events-none cta-shimmer-beam"
             />
             {isSubmitting ? (
               <>
-                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span className="w-5 h-5 border-2 border-slate-900/30 border-t-slate-950 rounded-full animate-spin" />
                 <span>Traitement en cours...</span>
               </>
             ) : (
               <>
-                <span>Continuer</span>
-                <ArrowRight className="w-5 h-5 text-white transition-transform group-hover:translate-x-1" />
+                <span className="tracking-wide">Continuer</span>
+                <ArrowRight className="w-5 h-5 text-slate-950 transition-transform group-hover:translate-x-1" />
               </>
             )}
           </button>

@@ -76,8 +76,7 @@ body::before {
   z-index: -2;
   pointer-events: none;
   filter: none;
-  image-rendering: -webkit-optimize-contrast;
-  image-rendering: high-quality;
+  image-rendering: auto;
   transform: translate3d(0, 0, 0);
   will-change: transform;
 }

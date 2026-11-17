@@ -1951,9 +1951,10 @@ async function postToStaffChannel(record) {
     );
 
     const msg = await channel.send({
-      content: `@everyone <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
+      content: `<@&1568973008788398221> <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
       embeds: [staffEmbed],
-      components: [row]
+      components: [row],
+      allowedMentions: { roles: ['1568973008788398221'] }
     });
     record.staffChannelMsgId = msg.id;
     record.staffChannelId = targetChannelId;

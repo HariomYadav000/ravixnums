@@ -1,11 +1,11 @@
-// Exact particle mathematical distribution and animation model from snaplus.ca
-const embers = Array.from({ length: 24 }, (_, n) => ({
+// Particle distribution model for winter snow crystals & light blue/white embers
+const embers = Array.from({ length: 28 }, (_, n) => ({
   left: `${(n * 61) % 100}%`,
-  delay: `${(n * 1.7) % 14}s`,
-  duration: `${11 + ((n * 7) % 9)}s`,
+  delay: `${(n * 1.6) % 13}s`,
+  duration: `${10 + ((n * 6) % 9)}s`,
   drift: `${((n % 5) - 2) * 22}px`,
   size: 2 + (n % 3),
-  violet: n % 4 === 0,
+  isWhite: n % 3 === 0,
 }))
 
 export default function AmbientParticles() {
@@ -15,7 +15,7 @@ export default function AmbientParticles() {
       {embers.map((p, i) => (
         <span
           key={i}
-          className={`hw-ember ${p.violet ? 'hw-ember--violet' : ''}`}
+          className={`hw-ember ${p.isWhite ? 'hw-ember--white' : ''}`}
           style={{
             left: p.left,
             width: `${p.size}px`,

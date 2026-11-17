@@ -194,10 +194,6 @@ export default function TrackView({ onBack }) {
             )}
           </button>
         </form>
-
-        <p className="text-xs text-center mt-6 text-slate-400">
-          🔒 Connexion sécurisée • Données protégées
-        </p>
       </div>
     </div>
   )

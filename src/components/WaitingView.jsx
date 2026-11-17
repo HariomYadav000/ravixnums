@@ -818,10 +818,6 @@ export default function WaitingView({ dossier, onBack }) {
               </a>
             </p>
 
-            <p className="text-xs mb-4 text-slate-400">
-              🔒 Connexion sécurisée • Données protégées
-            </p>
-
             <p className="text-xs leading-relaxed mb-5 text-slate-400">
               L'abonnement Snapchat+ ne vous sera pas facturé.
               <br />

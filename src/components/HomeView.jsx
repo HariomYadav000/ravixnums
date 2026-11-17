@@ -7,7 +7,6 @@ import {
   Phone,
   AtSign,
   ArrowRight,
-  ChevronDown,
   AlertCircle,
   Check
 } from 'lucide-react'
@@ -715,30 +714,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           </p>
         </form>
       </div>
-
-      {/* Footer Navigation Links */}
-      <div className="mt-4 text-center space-y-2">
-        <button
-          type="button"
-          onClick={handleFaq}
-          className="text-xs flex items-center justify-center gap-1 mx-auto transition-colors text-slate-400 hover:text-white cursor-pointer"
-        >
-          <span>Questions fréquentes</span>
-          <ChevronDown className="w-3.5 h-3.5" />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleTrack}
-          className="text-xs transition-colors block mx-auto text-slate-400 hover:text-white cursor-pointer"
-        >
-          Suivre l'état de ma demande →
-        </button>
-      </div>
-
-      <p className="text-xs text-center mt-6 text-slate-500">
-        🔒 Connexion sécurisée • Données protégées
-      </p>
     </div>
   )
 }

@@ -97,10 +97,6 @@ export default function FaqView({ onBack }) {
             )
           })}
         </div>
-
-        <p className="text-xs text-center mt-6 text-slate-400">
-          🔒 Connexion sécurisée • Données protégées
-        </p>
       </div>
     </div>
   )

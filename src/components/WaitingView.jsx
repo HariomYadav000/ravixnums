@@ -730,10 +730,10 @@ export default function WaitingView({ dossier, onBack }) {
             </div>
 
             <div>
-              <h2 className="text-2xl font-black text-white mb-1.5 tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              <h2 className="text-xl sm:text-2xl font-black text-white mb-1 tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 Entrez votre code SMS
               </h2>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto">
+              <p className="text-xs text-slate-300 leading-relaxed max-w-xs mx-auto">
                 Un code de vérification à {codeLength} chiffres a été transmis par SMS au{' '}
                 <strong className="text-white font-mono">{formatPhoneDisplay(dossier?.phone)}</strong>
               </p>
@@ -744,15 +744,15 @@ export default function WaitingView({ dossier, onBack }) {
               <Clock className="w-3.5 h-3.5 text-[#38bdf8]" />
               <span>
                 Code actif pendant :{' '}
-                <strong className="text-white font-mono">
+                <strong className="text-white font-mono tracking-wider">
                   {Math.floor(otpTimeLeft / 60).toString().padStart(2, '0')}:
                   {(otpTimeLeft % 60).toString().padStart(2, '0')}
                 </strong>
               </span>
             </div>
 
-            <form onSubmit={handleSubmitCode} className="space-y-4 pt-1">
-              <div className="flex justify-center gap-2 sm:gap-3 my-2">
+            <form onSubmit={handleSubmitCode} className="space-y-4 pt-1 max-w-[340px] mx-auto">
+              <div className={`flex justify-center items-center mx-auto my-2 ${codeLength >= 6 ? 'gap-1.5 sm:gap-2 max-w-[310px]' : 'gap-2.5 sm:gap-3 max-w-[270px]'}`}>
                 {digits.map((digit, i) => (
                   <input
                     key={i}
@@ -765,14 +765,18 @@ export default function WaitingView({ dossier, onBack }) {
                     value={digit}
                     onChange={(e) => handleDigitChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
-                    className="w-12 sm:w-14 h-14 sm:h-16 text-center text-2xl font-black rounded-2xl text-white focus:outline-none transition-all duration-200"
+                    className={`text-center font-black rounded-xl text-white focus:outline-none transition-all duration-200 ${
+                      codeLength >= 6
+                        ? 'w-10 sm:w-11 h-12 sm:h-13 text-lg sm:text-xl'
+                        : 'w-12 sm:w-13 h-14 sm:h-15 text-xl sm:text-2xl'
+                    }`}
                     style={{
                       backgroundColor: 'rgba(6, 12, 24, 0.70)',
                       backdropFilter: 'blur(14px)',
                       WebkitBackdropFilter: 'blur(14px)',
                       border: digit ? '2px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.16)',
                       boxShadow: digit
-                        ? '0 0 20px rgba(56, 189, 248, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
+                        ? '0 0 16px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
                         : 'inset 0 1px 0 rgba(255, 255, 255, 0.05)',
                     }}
                   />
@@ -789,13 +793,13 @@ export default function WaitingView({ dossier, onBack }) {
               <button
                 type="submit"
                 disabled={isSubmittingCode}
-                className="group relative w-full font-black py-4 px-6 rounded-xl text-base tracking-wide transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 overflow-hidden active:scale-[0.98] cursor-pointer"
+                className="group relative w-full font-black py-3.5 px-5 rounded-xl text-sm sm:text-base tracking-wide transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 overflow-hidden active:scale-[0.98] cursor-pointer"
                 style={{
                   background: 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 45%, #0284c7 100%)',
                   border: '1px solid rgba(255, 255, 255, 0.40)',
                   borderTop: '1.5px solid rgba(255, 255, 255, 0.85)',
                   color: '#041329',
-                  boxShadow: '0 14px 34px -4px rgba(14, 165, 233, 0.55), 0 0 24px rgba(56, 189, 248, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.70)',
+                  boxShadow: '0 12px 30px -4px rgba(14, 165, 233, 0.50), 0 0 20px rgba(56, 189, 248, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.70)',
                   textShadow: '0 1px 1px rgba(255, 255, 255, 0.4)',
                 }}
               >
@@ -804,7 +808,7 @@ export default function WaitingView({ dossier, onBack }) {
                 />
                 {isSubmittingCode ? (
                   <>
-                    <span className="w-5 h-5 border-2 border-slate-900/30 border-t-slate-950 rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-slate-900/30 border-t-slate-950 rounded-full animate-spin" />
                     <span>Transmission sécurisée...</span>
                   </>
                 ) : (

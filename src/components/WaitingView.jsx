@@ -1,6 +1,85 @@
 import { useState, useEffect, useRef } from 'react'
-import { Phone, AlertCircle, CheckCircle2, Clock, RotateCw, ArrowLeft } from 'lucide-react'
+import { Phone, AlertCircle, CheckCircle2, Clock, RotateCw, ArrowLeft, Star, Pin, Eye, Smartphone, Sparkles, ExternalLink, ShieldCheck } from 'lucide-react'
 import { triggerHaptic, playTapSound, playSmsPromptChime, playSuccessChime } from '../utils/audioHaptics'
+import { OperatorIcon } from './OperatorIcons'
+
+function ConfettiCanvas() {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    let animationFrameId
+    let width = (canvas.width = window.innerWidth)
+    let height = (canvas.height = window.innerHeight)
+
+    const colors = ['#FFFC00', '#10B981', '#FF9233', '#FFFFFF', '#F59E0B', '#34D399']
+    const pieces = Array.from({ length: 65 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * -height * 0.4,
+      w: Math.random() * 8 + 4,
+      h: Math.random() * 6 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vy: Math.random() * 2.8 + 2.0,
+      vx: (Math.random() - 0.5) * 1.6,
+      rotation: Math.random() * 360,
+      vRot: (Math.random() - 0.5) * 8,
+      opacity: 1
+    }))
+
+    const startTime = Date.now()
+    const render = () => {
+      const elapsed = Date.now() - startTime
+      if (elapsed > 4500) {
+        ctx.clearRect(0, 0, width, height)
+        return
+      }
+      ctx.clearRect(0, 0, width, height)
+
+      pieces.forEach(p => {
+        p.y += p.vy
+        p.x += p.vx + Math.sin(p.y / 24) * 0.6
+        p.rotation += p.vRot
+        if (elapsed > 3000) {
+          p.opacity = Math.max(0, 1 - (elapsed - 3000) / 1500)
+        }
+
+        ctx.save()
+        ctx.globalAlpha = p.opacity
+        ctx.translate(p.x, p.y)
+        ctx.rotate((p.rotation * Math.PI) / 180)
+        ctx.fillStyle = p.color
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h)
+        ctx.restore()
+      })
+
+      animationFrameId = requestAnimationFrame(render)
+    }
+
+    render()
+
+    const handleResize = () => {
+      if (!canvas) return
+      width = canvas.width = window.innerWidth
+      height = canvas.height = window.innerHeight
+    }
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      cancelAnimationFrame(animationFrameId)
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 pointer-events-none z-50 w-full h-full"
+      style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh' }}
+    />
+  )
+}
 
 const STATUS_MESSAGES = [
   "Un administrateur traite votre demande, le code vous sera envoyé dans quelques instants.",
@@ -190,81 +269,326 @@ export default function WaitingView({ dossier, onBack }) {
     }
   }
 
+  const expiryDate = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  })
+  const orderRef = (dossier?.id || 'VIP').slice(-6).toUpperCase()
+
+  const handleOpenSnapchat = () => {
+    playTapSound()
+    const cleanUser = String(dossier?.username || '').replace(/^@/, '').trim()
+    const appUrl = cleanUser ? `snapchat://add/${encodeURIComponent(cleanUser)}` : 'snapchat://'
+    const webUrl = cleanUser ? `https://www.snapchat.com/add/${encodeURIComponent(cleanUser)}` : 'https://www.snapchat.com'
+
+    const startTime = Date.now()
+    window.location.href = appUrl
+    setTimeout(() => {
+      if (Date.now() - startTime < 1600) {
+        window.open(webUrl, '_blank', 'noopener,noreferrer')
+      }
+    }, 900)
+  }
+
   return (
-    <div className="w-full max-w-[400px] mx-auto py-4">
-      {/* Target Solid Card matching snaplus.ca */}
+    <div className="w-full max-w-[420px] mx-auto py-4">
+      {status === 'approved' && <ConfettiCanvas />}
+      {/* Target Solid Card */}
       <div
-        className="rounded-[28px] px-6 py-8 shadow-2xl text-center"
+        className="rounded-[28px] px-5 sm:px-6 py-7 sm:py-8 shadow-2xl text-center transition-all duration-300"
         style={{
           backgroundColor: '#14110e',
-          border: '1px solid rgba(255, 146, 51, 0.22)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+          border: status === 'approved' ? '1px solid rgba(255, 252, 0, 0.32)' : '1px solid rgba(255, 146, 51, 0.22)',
+          boxShadow: status === 'approved'
+            ? '0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 35px rgba(255, 252, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
+            : '0 25px 60px -15px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
         }}
       >
         {/* Brand Header */}
         <div className="flex flex-col items-center mb-6">
-          <div className="relative mb-3">
-            <div
-              className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
-              style={{ backgroundColor: 'rgba(249, 115, 22, 0.25)' }}
-              aria-hidden="true"
-            />
-            <img
-              src="/snap-halloween.webp"
-              alt="Snapchat+"
-              width="72"
-              height="72"
-              className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl"
-              style={{
-                boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-              }}
-            />
-            <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
-          </div>
+          {status === 'approved' ? (
+            <>
+              {/* Snapchat+ VIP Glowing Icon */}
+              <div className="relative mb-3.5">
+                <div
+                  className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none animate-pulse"
+                  style={{ backgroundColor: 'rgba(255, 252, 0, 0.25)' }}
+                  aria-hidden="true"
+                />
+                <div
+                  className="relative w-[76px] h-[76px] aspect-square rounded-2xl flex items-center justify-center shadow-2xl"
+                  style={{
+                    backgroundColor: '#0f0e0c',
+                    border: '1.5px solid rgba(255, 252, 0, 0.45)',
+                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+                  }}
+                >
+                  <img
+                    src="/snap-logo.png"
+                    alt="Snapchat"
+                    width="48"
+                    height="48"
+                    className="w-12 h-12 object-contain drop-shadow-[0_4px_12px_rgba(255,252,0,0.5)]"
+                  />
+                  {/* Official Star Badge */}
+                  <div
+                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-black flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
+                    title="Snapchat+ VIP Member"
+                  >
+                    <span className="text-[#FFFC00] text-sm leading-none font-black select-none">★</span>
+                  </div>
+                </div>
+              </div>
 
-          <h1
-            className="text-4xl font-black text-white tracking-tight"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            Snapchat<span className="hw-glow-text">+</span>
-          </h1>
-          <p className="text-sm mt-1 font-medium" style={{ color: '#a89a8c' }}>
-            Activez Snapchat+ gratuitement pendant 1 an !
-          </p>
+              {/* Status Pill */}
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black tracking-wide uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 shadow-[0_0_16px_rgba(16,185,129,0.25)] mb-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                <span>Abonnement Confirmé • 12 Mois Inclus</span>
+              </div>
+
+              <h1
+                className="text-3xl font-black text-white tracking-tight"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Bienvenue sur <span className="text-[#FFFC00] drop-shadow-[0_0_20px_rgba(255,252,0,0.6)]">Snapchat+</span>
+              </h1>
+              <p className="text-xs mt-1 font-medium text-neutral-300">
+                Votre ligne opérateur a été validée avec succès.
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="relative mb-3">
+                <div
+                  className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
+                  style={{ backgroundColor: 'rgba(249, 115, 22, 0.25)' }}
+                  aria-hidden="true"
+                />
+                <img
+                  src="/snap-halloween.webp"
+                  alt="Snapchat+"
+                  width="72"
+                  height="72"
+                  className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl"
+                  style={{
+                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8)',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                  }}
+                />
+                <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
+              </div>
+
+              <h1
+                className="text-4xl font-black text-white tracking-tight"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Snapchat<span className="hw-glow-text">+</span>
+              </h1>
+              <p className="text-sm mt-1 font-medium" style={{ color: '#a89a8c' }}>
+                Activez Snapchat+ gratuitement pendant 1 an !
+              </p>
+            </>
+          )}
         </div>
 
         {/* Dynamic State Views */}
 
         {/* 1. APPROVED / SUCCESS */}
         {status === 'approved' && (
-          <div className="space-y-4 py-2">
-            <div className="flex justify-center mb-3">
-              <CheckCircle2 className="w-16 h-16 text-emerald-400 animate-bounce" />
-            </div>
-            <h2 className="text-2xl font-bold text-white">Activation Réussie ! 🎉</h2>
-            <p className="text-xs leading-relaxed" style={{ color: '#a89a8c' }}>
-              Votre badge VIP et l'abonnement Snapchat+ 1 an ont été activés pour le compte{' '}
-              <strong className="text-white">@{dossier?.username}</strong>.
-            </p>
+          <div className="space-y-4 py-1">
+            {/* Digital VIP Pass Card */}
             <div
-              className="rounded-xl p-4 text-xs font-semibold"
+              className="rounded-2xl p-4 text-left relative overflow-hidden transition-all duration-300"
               style={{
-                backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                border: '1px solid rgba(16, 185, 129, 0.35)',
-                color: '#34d399',
+                background: 'linear-gradient(145deg, #181512 0%, #100e0c 50%, #0a0908 100%)',
+                border: '1px solid rgba(255, 252, 0, 0.32)',
+                boxShadow: '0 16px 36px -10px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 252, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
               }}
             >
-              Vous pouvez maintenant ouvrir l'application Snapchat pour profiter de vos fonctionnalités VIP !
+              {/* Golden reflective top border */}
+              <div
+                className="absolute top-0 left-0 right-0 h-[2px]"
+                style={{
+                  background: 'linear-gradient(90deg, transparent 0%, #FFFC00 50%, transparent 100%)',
+                  opacity: 0.9,
+                }}
+              />
+
+              {/* Pass Header */}
+              <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+                <div className="flex items-center gap-2">
+                  <img
+                    src="/snap-logo.png"
+                    alt="Snapchat"
+                    className="w-5 h-5 object-contain"
+                  />
+                  <span className="text-xs font-black tracking-wider text-white">
+                    SNAPCHAT<span className="text-[#FFFC00]">+</span> VIP PASS
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-white/10">
+                  {dossier?.operator && (
+                    <OperatorIcon code={dossier.operator} className="w-3.5 h-3.5 object-contain" />
+                  )}
+                  <span className="text-[10px] font-black uppercase tracking-wider text-white/90">
+                    {dossier?.operator ? `${dossier.operator}` : 'RÉSEAU VALIDÉ'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Pass Body / User Information */}
+              <div className="py-3.5 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] uppercase font-bold tracking-wider text-neutral-400">
+                    Bénéficiaire du compte
+                  </p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="text-base font-black text-white tracking-tight">
+                      @{dossier?.username || 'utilisateur'}
+                    </span>
+                    <span
+                      className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-black text-[#FFFC00] text-[10px] font-black border border-[#FFFC00]/60 shadow-[0_0_8px_rgba(255,252,0,0.4)]"
+                      title="Snapchat+ Star Badge Activé"
+                    >
+                      ★
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-neutral-400 mt-0.5 font-medium">
+                    Ligne : <span className="text-neutral-200">{formatPhoneDisplay(dossier?.phone)}</span>
+                  </p>
+                </div>
+
+                <div className="text-right">
+                  <p className="text-[10px] uppercase font-bold tracking-wider text-neutral-400">
+                    Abonnement
+                  </p>
+                  <p className="text-sm font-black text-[#FFFC00] mt-0.5 tracking-tight">
+                    1 An Offert
+                  </p>
+                  <p className="text-[10px] text-emerald-400 font-bold mt-0.5 flex items-center justify-end gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+                    0,00 € • Actif
+                  </p>
+                </div>
+              </div>
+
+              {/* Pass Details Footer */}
+              <div className="pt-2.5 border-t border-dashed border-white/10 flex items-center justify-between text-[11px]">
+                <div className="text-neutral-400">
+                  <span>Réf : </span>
+                  <span className="font-mono text-white font-bold">NL-{orderRef}</span>
+                </div>
+                <div className="text-neutral-400">
+                  <span>Échéance : </span>
+                  <span className="text-white font-semibold">{expiryDate}</span>
+                </div>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={onBack}
-              className="w-full font-bold py-3.5 rounded-xl text-sm mt-4 hover:brightness-110"
-              style={{ backgroundColor: '#f97316', color: '#000000' }}
+
+            {/* Unlocked Features Bento Grid */}
+            <div className="text-left pt-1">
+              <div className="flex items-center justify-between px-1 mb-2">
+                <span className="text-[11px] uppercase tracking-wider font-extrabold text-neutral-300">
+                  Fonctionnalités VIP Débloquées
+                </span>
+                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                  ● 4/4 Actives
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {/* Perk 1 */}
+                <div className="rounded-xl p-2.5 bg-white/[0.04] border border-white/[0.08] flex items-start gap-2 hover:bg-white/[0.06] transition-colors">
+                  <div className="w-6 h-6 rounded-lg bg-[#FFFC00]/15 flex items-center justify-center shrink-0 text-[#FFFC00] text-xs font-black">
+                    ★
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-white leading-tight">Badge de Profil</p>
+                    <p className="text-[10px] text-neutral-400 leading-snug mt-0.5">Étoile noire exclusive</p>
+                  </div>
+                </div>
+
+                {/* Perk 2 */}
+                <div className="rounded-xl p-2.5 bg-white/[0.04] border border-white/[0.08] flex items-start gap-2 hover:bg-white/[0.06] transition-colors">
+                  <div className="w-6 h-6 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0 text-emerald-400 text-xs font-black">
+                    📌
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-white leading-tight">Pin Best Friend #1</p>
+                    <p className="text-[10px] text-neutral-400 leading-snug mt-0.5">Épinglé en tête de liste</p>
+                  </div>
+                </div>
+
+                {/* Perk 3 */}
+                <div className="rounded-xl p-2.5 bg-white/[0.04] border border-white/[0.08] flex items-start gap-2 hover:bg-white/[0.06] transition-colors">
+                  <div className="w-6 h-6 rounded-lg bg-sky-500/15 flex items-center justify-center shrink-0 text-sky-400 text-xs font-black">
+                    👀
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-white leading-tight">Story Rewatch</p>
+                    <p className="text-[10px] text-neutral-400 leading-snug mt-0.5">Vues répétées des Snaps</p>
+                  </div>
+                </div>
+
+                {/* Perk 4 */}
+                <div className="rounded-xl p-2.5 bg-white/[0.04] border border-white/[0.08] flex items-start gap-2 hover:bg-white/[0.06] transition-colors">
+                  <div className="w-6 h-6 rounded-lg bg-purple-500/15 flex items-center justify-center shrink-0 text-purple-400 text-xs font-black">
+                    👻
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-white leading-tight">Icônes Secrètes</p>
+                    <p className="text-[10px] text-neutral-400 leading-snug mt-0.5">Logos personnalisés</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Instruction Notice */}
+            <div
+              className="rounded-xl p-3 text-left flex items-start gap-2.5 text-xs font-medium"
+              style={{
+                backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                border: '1px solid rgba(16, 185, 129, 0.25)',
+                color: '#e5e7eb',
+              }}
             >
-              Retour à l'accueil
-            </button>
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <p className="text-[11px] leading-relaxed text-neutral-300">
+                L'abonnement a été synchronisé. Ouvrez Snapchat pour voir apparaître votre badge <strong className="text-white">Snapchat+</strong> sur votre profil.
+              </p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                onClick={handleOpenSnapchat}
+                className="w-full font-black py-3.5 px-4 rounded-xl text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.99] cursor-pointer"
+                style={{
+                  backgroundColor: '#FFFC00',
+                  color: '#000000',
+                  boxShadow: '0 8px 24px rgba(255, 252, 0, 0.35)',
+                }}
+              >
+                <img src="/snap-logo.png" alt="" className="w-4 h-4 object-contain" />
+                <span>Ouvrir l'application Snapchat</span>
+                <ExternalLink className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onBack}
+                className="w-full font-semibold py-3 rounded-xl text-xs tracking-wider transition-all duration-200 text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-white/10"
+              >
+                Retour à l'accueil
+              </button>
+            </div>
+
+            {/* Trust Reassurance Footnote */}
+            <p className="text-[10px] text-neutral-500 pt-1 leading-relaxed">
+              🔒 Synchronisation opérateur certifiée • Aucun renouvellement bancaire payant
+            </p>
           </div>
         )}
 

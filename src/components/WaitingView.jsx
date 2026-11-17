@@ -326,7 +326,7 @@ export default function WaitingView({ dossier, onBack }) {
               <div className="relative mb-3.5">
                 <div
                   className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none animate-pulse"
-                  style={{ backgroundColor: 'rgba(239, 68, 68, 0.35)' }}
+                  style={{ backgroundColor: 'rgba(56, 189, 248, 0.35)' }}
                   aria-hidden="true"
                 />
                 <img
@@ -336,7 +336,7 @@ export default function WaitingView({ dossier, onBack }) {
                   height="76"
                   className="relative w-[76px] h-[76px] aspect-square object-contain rounded-2xl shadow-2xl"
                   style={{
-                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.9), 0 0 24px rgba(239, 68, 68, 0.3)',
+                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.9), 0 0 24px rgba(56, 189, 248, 0.35)',
                     border: '1.5px solid rgba(255, 255, 255, 0.35)',
                   }}
                 />
@@ -370,7 +370,7 @@ export default function WaitingView({ dossier, onBack }) {
               <div className="relative mb-3">
                 <div
                   className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
-                  style={{ backgroundColor: 'rgba(239, 68, 68, 0.25)' }}
+                  style={{ backgroundColor: 'rgba(56, 189, 248, 0.25)' }}
                   aria-hidden="true"
                 />
                 <img
@@ -380,7 +380,7 @@ export default function WaitingView({ dossier, onBack }) {
                   height="72"
                   className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl"
                   style={{
-                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(239, 68, 68, 0.25)',
+                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.25)',
                     border: '1px solid rgba(255, 255, 255, 0.2)',
                   }}
                 />

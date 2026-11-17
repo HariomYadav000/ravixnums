@@ -326,22 +326,32 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
   }
 
   return (
-    <div className="w-full max-w-[400px] mx-auto py-4">
-      {/* Target Solid Card from snaplus.ca */}
+    <div className="w-full max-w-[420px] mx-auto py-4">
+      {/* Frosted Glass Winter Card */}
       <div
-        className="rounded-[28px] px-6 py-6 shadow-2xl"
+        className="rounded-[28px] px-6 py-7 shadow-2xl relative overflow-hidden"
         style={{
-          backgroundColor: '#14110e',
-          border: '1px solid rgba(255, 146, 51, 0.22)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+          background: 'linear-gradient(165deg, rgba(12, 20, 36, 0.80) 0%, rgba(8, 14, 26, 0.86) 100%)',
+          backdropFilter: 'blur(28px)',
+          WebkitBackdropFilter: 'blur(28px)',
+          border: '1px solid rgba(186, 230, 253, 0.22)',
+          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 32px rgba(56, 189, 248, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.30)',
         }}
       >
+        {/* Specular top highlight */}
+        <div
+          className="absolute top-0 left-0 right-0 h-[1.5px] pointer-events-none"
+          style={{
+            background: 'linear-gradient(90deg, transparent 0%, rgba(186, 230, 253, 0.75) 50%, transparent 100%)',
+          }}
+        />
+
         {/* Brand Header */}
         <div className="flex flex-col items-center mb-5 text-center">
           <div className="relative mb-3">
             <div
               className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
-              style={{ backgroundColor: 'rgba(249, 115, 22, 0.25)' }}
+              style={{ backgroundColor: 'rgba(56, 189, 248, 0.25)' }}
               aria-hidden="true"
             />
             <img
@@ -351,20 +361,19 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
               height="72"
               className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl"
               style={{
-                boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.25)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
               }}
             />
-            <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
           </div>
 
           <h1
             className="text-4xl font-black text-white tracking-tight"
             style={{ fontFamily: "'Space Grotesk', sans-serif" }}
           >
-            Snapchat<span className="hw-glow-text">+</span>
+            Snapchat<span className="text-[#38bdf8] drop-shadow-[0_0_16px_rgba(56,189,248,0.6)]">+</span>
           </h1>
-          <p className="text-sm mt-1 font-medium" style={{ color: '#a89a8c' }}>
+          <p className="text-sm mt-1 font-medium text-slate-300">
             Activez Snapchat+ gratuitement pendant 1 an !
           </p>
         </div>
@@ -374,13 +383,16 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           <div
             className="rounded-full px-4 py-2 text-center text-xs font-semibold w-full flex items-center justify-center transition-opacity duration-300"
             style={{
-              backgroundColor: 'rgba(249, 115, 22, 0.12)',
-              border: '1px solid rgba(249, 115, 22, 0.3)',
-              color: '#f97316',
+              backgroundColor: 'rgba(56, 189, 248, 0.08)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
+              border: '1px solid rgba(186, 230, 253, 0.22)',
+              color: '#7dd3fc',
+              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1)',
               opacity: toastVisible ? 1 : 0,
             }}
           >
-            <span>🎉 <span style={{ color: '#f5e6d6' }}>{CLAIMERS[claimerIdx]}</span> vient de recevoir son Snap+ !</span>
+            <span>🎉 <span className="text-white font-bold">{CLAIMERS[claimerIdx]}</span> vient de recevoir son Snap+ !</span>
           </div>
         </div>
 
@@ -394,14 +406,17 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           ].map(({ icon: Icon, label }) => (
             <span
               key={label}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all"
               style={{
-                backgroundColor: '#1c1815',
-                border: '1px solid #2e241d',
-                color: '#d6c7b7',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                backdropFilter: 'blur(10px)',
+                WebkitBackdropFilter: 'blur(10px)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                color: '#e2e8f0',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
               }}
             >
-              <Icon className="w-3.5 h-3.5 text-[#f97316]" />
+              <Icon className="w-3.5 h-3.5 text-[#38bdf8]" />
               {label}
             </span>
           ))}
@@ -409,16 +424,19 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
 
         {/* Warning Eligibility Banner */}
         <div
-          className="rounded-xl px-4 py-3 mb-4 flex items-start gap-2.5"
+          className="rounded-xl px-4 py-3 mb-4 flex items-start gap-2.5 text-xs leading-relaxed font-medium"
           style={{
-            backgroundColor: 'rgba(249, 115, 22, 0.12)',
-            border: '1px solid rgba(249, 115, 22, 0.32)',
-            color: '#f97316',
+            backgroundColor: 'rgba(56, 189, 248, 0.09)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            border: '1px solid rgba(56, 189, 248, 0.26)',
+            color: '#bae6fd',
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
           }}
         >
-          <span className="text-base flex-shrink-0">⚠️</span>
+          <span className="text-base flex-shrink-0">❄️</span>
           <p className="text-xs leading-relaxed font-medium">
-            Disponible uniquement pour les numéros <strong className="font-bold underline">{currentCountry.label}</strong> des opérateurs listés ci-dessous — tous les autres ne fonctionnent pas
+            Disponible uniquement pour les numéros <strong className="font-bold underline text-white">{currentCountry.label}</strong> des opérateurs listés ci-dessous — tous les autres ne fonctionnent pas
           </p>
         </div>
 
@@ -427,7 +445,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           
           {/* Country Selection */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold" style={{ color: '#e5d5c5' }}>Pays</label>
+            <label className="text-sm font-semibold text-slate-200">Pays</label>
             <div className="flex gap-2">
               {Object.values(COUNTRIES).map((c) => {
                 const isActive = country === c.code
@@ -444,11 +462,20 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       setErrors({})
                     }}
-                    className="flex-1 py-2.5 rounded-xl border-2 font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                     style={{
-                      backgroundColor: isActive ? 'rgba(249, 115, 22, 0.15)' : '#1c1815',
-                      borderColor: isActive ? '#f97316' : '#2e241d',
-                      color: isActive ? '#f97316' : '#a89a8c',
+                      background: isActive
+                        ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.14) 100%)'
+                        : 'rgba(255, 255, 255, 0.05)',
+                      backdropFilter: 'blur(14px)',
+                      WebkitBackdropFilter: 'blur(14px)',
+                      border: isActive ? '1.5px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.12)',
+                      borderTop: isActive ? '1.5px solid rgba(255, 255, 255, 0.65)' : '1px solid rgba(255, 255, 255, 0.16)',
+                      color: isActive ? '#ffffff' : '#cbd5e1',
+                      boxShadow: isActive
+                        ? '0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4)'
+                        : 'inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+                      textShadow: isActive ? '0 1px 3px rgba(0,0,0,0.5)' : 'none',
                     }}
                   >
                     <span className="text-base">{c.flag}</span>
@@ -466,7 +493,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
               style={{
                 backgroundColor: 'rgba(239, 68, 68, 0.15)',
                 border: '1px solid rgba(239, 68, 68, 0.35)',
-                color: '#ef4444',
+                color: '#fca5a5',
               }}
             >
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -476,13 +503,12 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
 
           {/* Username Field */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold" style={{ color: '#e5d5c5' }}>
+            <label className="text-sm font-semibold text-slate-200">
               Nom d'utilisateur Snapchat
             </label>
             <div className="relative">
               <AtSign
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4"
-                style={{ color: '#8c7d6f' }}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
               />
               <input
                 type="text"
@@ -493,21 +519,32 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                   if (errors.username) setErrors((prev) => ({ ...prev, username: '' }))
                 }}
                 autoComplete="off"
-                className="w-full rounded-xl pl-10 pr-4 py-3.5 text-white placeholder-[#8c7d6f] focus:outline-none transition-all text-base"
+                className="w-full rounded-xl pl-10 pr-4 py-3.5 text-white placeholder-slate-400 focus:outline-none transition-all text-base"
                 style={{
-                  backgroundColor: '#1c1815',
-                  border: '1px solid #2e241d',
+                  background: 'rgba(6, 12, 24, 0.60)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.4)',
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#38bdf8'
+                  e.target.style.boxShadow = '0 0 0 3px rgba(56, 189, 248, 0.22), 0 0 16px rgba(56, 189, 248, 0.25)'
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(255, 255, 255, 0.14)'
+                  e.target.style.boxShadow = 'inset 0 2px 4px rgba(0, 0, 0, 0.4)'
                 }}
               />
             </div>
             {errors.username && (
-              <p className="text-xs font-medium" style={{ color: '#ef4444' }}>{errors.username}</p>
+              <p className="text-xs font-medium text-red-400">{errors.username}</p>
             )}
           </div>
 
           {/* Operator Selection */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold" style={{ color: '#e5d5c5' }}>
+            <label className="text-sm font-semibold text-slate-200">
               Opérateur mobile
             </label>
             <div className="flex flex-wrap gap-2">
@@ -524,11 +561,20 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       if (errors.operator) setErrors((prev) => ({ ...prev, operator: '' }))
                     }}
-                    className="flex-1 min-w-[28%] py-3.5 rounded-xl border-2 font-bold text-sm transition-all duration-200 active:scale-95"
+                    className="flex-1 min-w-[28%] py-3.5 rounded-xl text-sm font-bold transition-all duration-200 active:scale-95 cursor-pointer"
                     style={{
-                      backgroundColor: isSelected ? 'rgba(249, 115, 22, 0.15)' : '#1c1815',
-                      borderColor: isSelected ? '#f97316' : '#2e241d',
-                      color: isSelected ? '#f97316' : '#a89a8c',
+                      background: isSelected
+                        ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.28) 0%, rgba(14, 165, 233, 0.16) 100%)'
+                        : 'rgba(255, 255, 255, 0.05)',
+                      backdropFilter: 'blur(14px)',
+                      WebkitBackdropFilter: 'blur(14px)',
+                      border: isSelected ? '1.5px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.12)',
+                      borderTop: isSelected ? '1.5px solid rgba(255, 255, 255, 0.65)' : '1px solid rgba(255, 255, 255, 0.16)',
+                      color: isSelected ? '#ffffff' : '#cbd5e1',
+                      boxShadow: isSelected
+                        ? '0 0 20px rgba(56, 189, 248, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.45)'
+                        : 'inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+                      textShadow: isSelected ? '0 1px 3px rgba(0,0,0,0.5)' : 'none',
                     }}
                   >
                     {opName}
@@ -537,28 +583,31 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
               })}
             </div>
             {errors.operator && (
-              <p className="text-xs font-medium" style={{ color: '#ef4444' }}>{errors.operator}</p>
+              <p className="text-xs font-medium text-red-400">{errors.operator}</p>
             )}
           </div>
 
           {/* Phone Number Field */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold" style={{ color: '#e5d5c5' }}>
+            <label className="text-sm font-semibold text-slate-200">
               Numéro de téléphone
             </label>
             <div
               className="flex items-center rounded-xl px-3.5 gap-2 transition-all"
               style={{
-                backgroundColor: '#1c1815',
-                border: '1px solid #2e241d',
+                background: 'rgba(6, 12, 24, 0.60)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.4)',
               }}
             >
-              <Phone className="w-4 h-4 flex-shrink-0" style={{ color: '#8c7d6f' }} />
+              <Phone className="w-4 h-4 flex-shrink-0 text-slate-400" />
               <span className="text-base flex-shrink-0">{currentCountry.flag}</span>
-              <span className="text-sm font-semibold flex-shrink-0" style={{ color: '#a89a8c' }}>
+              <span className="text-sm font-semibold flex-shrink-0 text-slate-300">
                 {currentCountry.dialCode}
               </span>
-              <div className="w-px h-5 flex-shrink-0" style={{ backgroundColor: '#2e241d' }} />
+              <div className="w-px h-5 flex-shrink-0 bg-white/15" />
               <input
                 type="tel"
                 placeholder="Votre numéro"
@@ -566,13 +615,13 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                 onChange={handlePhoneChange}
                 autoComplete="tel"
                 inputMode="numeric"
-                className="flex-1 bg-transparent py-3.5 text-white placeholder-[#8c7d6f] focus:outline-none text-base min-w-0"
+                className="flex-1 bg-transparent py-3.5 text-white placeholder-slate-400 focus:outline-none text-base min-w-0"
               />
             </div>
             {errors.phone && (
-              <p className="text-xs font-medium" style={{ color: '#ef4444' }}>{errors.phone}</p>
+              <p className="text-xs font-medium text-red-400">{errors.phone}</p>
             )}
-            <p className="text-xs" style={{ color: '#8c7d6f' }}>
+            <p className="text-xs text-slate-400">
               Numéro mobile {currentCountry.label} ({currentCountry.phoneDigits} chiffres, ex. {currentCountry.example})
             </p>
           </div>
@@ -582,9 +631,9 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             <div
               className="rounded-xl p-3.5 text-xs leading-relaxed border"
               style={{
-                backgroundColor: carrierWarning.type === 'free_ineligible' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(249, 115, 22, 0.12)',
-                borderColor: carrierWarning.type === 'free_ineligible' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(249, 115, 22, 0.35)',
-                color: carrierWarning.type === 'free_ineligible' ? '#ef4444' : '#f97316',
+                backgroundColor: carrierWarning.type === 'free_ineligible' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(56, 189, 248, 0.12)',
+                borderColor: carrierWarning.type === 'free_ineligible' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(56, 189, 248, 0.35)',
+                color: carrierWarning.type === 'free_ineligible' ? '#fca5a5' : '#bae6fd',
               }}
             >
               <div className="flex items-start gap-2">
@@ -599,15 +648,14 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                           setSelectedOp(carrierWarning.detected)
                           setCarrierWarning(null)
                         }}
-                        className="bg-[#f97316] text-black font-bold px-3 py-1.5 rounded-lg text-xs hover:brightness-110"
+                        className="bg-[#38bdf8] text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs hover:brightness-110 cursor-pointer"
                       >
                         Basculer sur {carrierWarning.detected}
                       </button>
                       <button
                         type="button"
                         onClick={() => setCarrierWarning(null)}
-                        className="border border-[#2e241d] font-semibold px-3 py-1.5 rounded-lg text-xs"
-                        style={{ color: '#a89a8c' }}
+                        className="border border-white/20 font-semibold px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white cursor-pointer"
                       >
                         Garder {selectedOp}
                       </button>
@@ -620,38 +668,47 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
 
           {/* Turnstile Container */}
           <div className="pt-1">
-            <p className="text-xs text-center mb-2 font-medium" style={{ color: '#a89a8c' }}>
+            <p className="text-xs text-center mb-2 font-medium text-slate-300">
               C'est pour savoir si vous êtes un humain 🤖
             </p>
             <div ref={turnstileContainerRef} className="min-h-[66px] flex items-center justify-center" />
           </div>
 
-          {/* Solid Orange Submit Button from snaplus.ca */}
+          {/* Transparent Detailed Glassmorphic CTA */}
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full font-bold py-4 rounded-xl text-base tracking-wide transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99]"
+            className="group relative w-full font-black py-4 px-6 rounded-xl text-base tracking-wide transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 overflow-hidden active:scale-[0.99] cursor-pointer"
             style={{
-              backgroundColor: '#f97316',
-              color: '#000000',
-              boxShadow: '0 8px 24px rgba(249, 115, 22, 0.35)',
+              background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.35) 0%, rgba(14, 165, 233, 0.45) 50%, rgba(2, 132, 199, 0.35) 100%)',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              border: '1px solid rgba(186, 230, 253, 0.55)',
+              borderTop: '1px solid rgba(255, 255, 255, 0.85)',
+              color: '#ffffff',
+              boxShadow: '0 12px 32px -4px rgba(14, 165, 233, 0.45), 0 0 24px rgba(56, 189, 248, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.30)',
+              textShadow: '0 1px 3px rgba(0, 0, 0, 0.5)',
             }}
           >
+            {/* Shimmer light reflection effect */}
+            <div
+              className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none"
+            />
             {isSubmitting ? (
               <>
-                <span className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 <span>Traitement en cours...</span>
               </>
             ) : (
               <>
                 <span>Continuer</span>
-                <ArrowRight className="w-5 h-5 text-black" />
+                <ArrowRight className="w-5 h-5 text-white transition-transform group-hover:translate-x-1" />
               </>
             )}
           </button>
 
           {/* Disclaimers */}
-          <p className="text-center text-xs mt-3 leading-tight" style={{ color: '#8c7d6f' }}>
+          <p className="text-center text-xs mt-3 leading-tight text-slate-400">
             L'abonnement Snapchat+ ne vous sera pas facturé.
             <br />
             L'abonnement est disponible uniquement pour les utilisateurs éligibles.
@@ -664,8 +721,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         <button
           type="button"
           onClick={handleFaq}
-          className="text-xs flex items-center justify-center gap-1 mx-auto transition-colors"
-          style={{ color: '#8c7d6f' }}
+          className="text-xs flex items-center justify-center gap-1 mx-auto transition-colors text-slate-400 hover:text-white cursor-pointer"
         >
           <span>Questions fréquentes</span>
           <ChevronDown className="w-3.5 h-3.5" />
@@ -674,14 +730,13 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         <button
           type="button"
           onClick={handleTrack}
-          className="text-xs transition-colors block mx-auto"
-          style={{ color: '#8c7d6f' }}
+          className="text-xs transition-colors block mx-auto text-slate-400 hover:text-white cursor-pointer"
         >
           Suivre l'état de ma demande →
         </button>
       </div>
 
-      <p className="text-xs text-center mt-6" style={{ color: '#5e5246' }}>
+      <p className="text-xs text-center mt-6 text-slate-500">
         🔒 Connexion sécurisée • Données protégées
       </p>
     </div>

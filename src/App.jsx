@@ -49,6 +49,7 @@ function App() {
     <div className="page-shell">
       <AmbientParticles />
       <div className="fog-overlay" aria-hidden="true" />
+      <div className="smoky-mist" aria-hidden="true" />
       <div className="glow glow-top" aria-hidden="true" />
       <div className="glow glow-bottom" aria-hidden="true" />
 

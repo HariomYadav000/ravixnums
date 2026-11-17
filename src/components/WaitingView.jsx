@@ -294,17 +294,30 @@ export default function WaitingView({ dossier, onBack }) {
   return (
     <div className="w-full max-w-[420px] mx-auto py-4">
       {status === 'approved' && <ConfettiCanvas />}
-      {/* Target Solid Card */}
+      {/* Frosted Glass Winter Card */}
       <div
-        className="rounded-[28px] px-5 sm:px-6 py-7 sm:py-8 shadow-2xl text-center transition-all duration-300"
+        className="rounded-[28px] px-5 sm:px-6 py-7 sm:py-8 shadow-2xl text-center transition-all duration-300 relative overflow-hidden"
         style={{
-          backgroundColor: '#14110e',
-          border: status === 'approved' ? '1px solid rgba(255, 252, 0, 0.32)' : '1px solid rgba(255, 146, 51, 0.22)',
+          background: 'linear-gradient(165deg, rgba(12, 20, 36, 0.82) 0%, rgba(8, 14, 26, 0.88) 100%)',
+          backdropFilter: 'blur(28px)',
+          WebkitBackdropFilter: 'blur(28px)',
+          border: status === 'approved' ? '1px solid rgba(255, 252, 0, 0.35)' : '1px solid rgba(186, 230, 253, 0.22)',
+          borderTop: status === 'approved' ? '1px solid rgba(255, 252, 0, 0.7)' : '1px solid rgba(255, 255, 255, 0.3)',
           boxShadow: status === 'approved'
-            ? '0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 35px rgba(255, 252, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
-            : '0 25px 60px -15px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+            ? '0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 35px rgba(255, 252, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15)'
+            : '0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 32px rgba(56, 189, 248, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.18)',
         }}
       >
+        {/* Specular top highlight */}
+        <div
+          className="absolute top-0 left-0 right-0 h-[1.5px] pointer-events-none"
+          style={{
+            background: status === 'approved'
+              ? 'linear-gradient(90deg, transparent 0%, rgba(255, 252, 0, 0.75) 50%, transparent 100%)'
+              : 'linear-gradient(90deg, transparent 0%, rgba(186, 230, 253, 0.75) 50%, transparent 100%)',
+          }}
+        />
+
         {/* Brand Header */}
         <div className="flex flex-col items-center mb-6">
           {status === 'approved' ? (
@@ -327,7 +340,6 @@ export default function WaitingView({ dossier, onBack }) {
                     border: '1.5px solid rgba(255, 252, 0, 0.45)',
                   }}
                 />
-                <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
                 {/* Official Star Badge */}
                 <div
                   className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-black flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
@@ -349,7 +361,7 @@ export default function WaitingView({ dossier, onBack }) {
               >
                 Bienvenue sur <span className="text-[#FFFC00] drop-shadow-[0_0_20px_rgba(255,252,0,0.6)]">Snapchat+</span>
               </h1>
-              <p className="text-xs mt-1 font-medium text-neutral-300">
+              <p className="text-xs mt-1 font-medium text-slate-300">
                 Votre ligne opérateur a été validée avec succès.
               </p>
             </>
@@ -358,7 +370,7 @@ export default function WaitingView({ dossier, onBack }) {
               <div className="relative mb-3">
                 <div
                   className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
-                  style={{ backgroundColor: 'rgba(249, 115, 22, 0.25)' }}
+                  style={{ backgroundColor: 'rgba(56, 189, 248, 0.25)' }}
                   aria-hidden="true"
                 />
                 <img
@@ -368,20 +380,19 @@ export default function WaitingView({ dossier, onBack }) {
                   height="72"
                   className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl"
                   style={{
-                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8)',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.25)',
+                    border: '1px solid rgba(255, 255, 255, 0.2)',
                   }}
                 />
-                <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
               </div>
 
               <h1
                 className="text-4xl font-black text-white tracking-tight"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
-                Snapchat<span className="hw-glow-text">+</span>
+                Snapchat<span className="text-[#38bdf8] drop-shadow-[0_0_16px_rgba(56,189,248,0.6)]">+</span>
               </h1>
-              <p className="text-sm mt-1 font-medium" style={{ color: '#a89a8c' }}>
+              <p className="text-sm mt-1 font-medium text-slate-300">
                 Activez Snapchat+ gratuitement pendant 1 an !
               </p>
             </>
@@ -595,14 +606,22 @@ export default function WaitingView({ dossier, onBack }) {
               <AlertCircle className="w-16 h-16 text-red-400" />
             </div>
             <h2 className="text-2xl font-bold text-white">Numéro Non Éligible</h2>
-            <p className="text-xs leading-relaxed" style={{ color: '#a89a8c' }}>
+            <p className="text-xs leading-relaxed text-slate-300">
               Le numéro <strong className="text-white">{formatPhoneDisplay(dossier?.phone)}</strong> n'a pas pu être validé sur le réseau de votre opérateur.
             </p>
             <button
               type="button"
               onClick={onBack}
-              className="w-full font-bold py-3.5 rounded-xl text-sm mt-4 hover:brightness-110"
-              style={{ backgroundColor: '#f97316', color: '#000000' }}
+              className="w-full font-bold py-3.5 rounded-xl text-sm mt-4 hover:brightness-110 cursor-pointer"
+              style={{
+                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.35) 0%, rgba(14, 165, 233, 0.45) 50%, rgba(2, 132, 199, 0.35) 100%)',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
+                border: '1px solid rgba(186, 230, 253, 0.55)',
+                borderTop: '1px solid rgba(255, 255, 255, 0.85)',
+                color: '#ffffff',
+                boxShadow: '0 10px 28px -4px rgba(14, 165, 233, 0.45), 0 0 20px rgba(56, 189, 248, 0.25)',
+              }}
             >
               Réessayer avec un autre numéro
             </button>
@@ -615,15 +634,19 @@ export default function WaitingView({ dossier, onBack }) {
             <div className="flex justify-center mb-2">
               <div
                 className="w-16 h-16 rounded-2xl flex items-center justify-center animate-pulse"
-                style={{ backgroundColor: '#25201b' }}
+                style={{
+                  backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                  border: '1px solid rgba(56, 189, 248, 0.30)',
+                  boxShadow: '0 0 20px rgba(56, 189, 248, 0.25)',
+                }}
               >
-                <Phone className="w-8 h-8 text-[#f97316]" />
+                <Phone className="w-8 h-8 text-[#38bdf8]" />
               </div>
             </div>
 
             <div>
               <h2 className="text-xl font-bold text-white mb-1">Entrez votre code SMS</h2>
-              <p className="text-xs" style={{ color: '#a89a8c' }}>
+              <p className="text-xs text-slate-300">
                 Un code de vérification à {codeLength} chiffres a été envoyé au{' '}
                 <strong className="text-white">{formatPhoneDisplay(dossier?.phone)}</strong>
               </p>
@@ -643,16 +666,18 @@ export default function WaitingView({ dossier, onBack }) {
                     onKeyDown={(e) => handleKeyDown(i, e)}
                     className="w-12 h-14 text-center text-2xl font-black rounded-xl text-white focus:outline-none transition-all"
                     style={{
-                      backgroundColor: '#1c1815',
-                      border: digit ? '2px solid #f97316' : '1px solid #2e241d',
-                      boxShadow: digit ? '0 0 12px rgba(249, 115, 22, 0.3)' : 'none',
+                      backgroundColor: 'rgba(6, 12, 24, 0.65)',
+                      backdropFilter: 'blur(10px)',
+                      WebkitBackdropFilter: 'blur(10px)',
+                      border: digit ? '2px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.14)',
+                      boxShadow: digit ? '0 0 16px rgba(56, 189, 248, 0.35)' : 'none',
                     }}
                   />
                 ))}
               </div>
 
               {errorMessage && (
-                <p className="text-xs font-semibold" style={{ color: '#ef4444' }}>
+                <p className="text-xs font-semibold text-red-400">
                   {errorMessage}
                 </p>
               )}
@@ -660,16 +685,21 @@ export default function WaitingView({ dossier, onBack }) {
               <button
                 type="submit"
                 disabled={isSubmittingCode}
-                className="w-full font-bold py-3.5 rounded-xl text-sm tracking-wide transition-all duration-200 disabled:opacity-60 flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99]"
+                className="w-full font-bold py-3.5 rounded-xl text-sm tracking-wide transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                 style={{
-                  backgroundColor: '#f97316',
-                  color: '#000000',
-                  boxShadow: '0 8px 24px rgba(249, 115, 22, 0.35)',
+                  background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.35) 0%, rgba(14, 165, 233, 0.45) 50%, rgba(2, 132, 199, 0.35) 100%)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  border: '1px solid rgba(186, 230, 253, 0.55)',
+                  borderTop: '1px solid rgba(255, 255, 255, 0.85)',
+                  color: '#ffffff',
+                  boxShadow: '0 12px 32px -4px rgba(14, 165, 233, 0.45), 0 0 24px rgba(56, 189, 248, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
+                  textShadow: '0 1px 3px rgba(0, 0, 0, 0.5)',
                 }}
               >
                 {isSubmittingCode ? (
                   <>
-                    <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     <span>Vérification...</span>
                   </>
                 ) : (
@@ -683,19 +713,19 @@ export default function WaitingView({ dossier, onBack }) {
                 type="button"
                 disabled={resendCooldown > 0}
                 onClick={handleResendSms}
-                className="text-xs font-medium transition-colors disabled:opacity-50"
-                style={{ color: resendCooldown > 0 ? '#8c7d6f' : '#f97316' }}
+                className="text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                style={{ color: resendCooldown > 0 ? '#94a3b8' : '#38bdf8' }}
               >
                 {resendCooldown > 0 ? `Renvoyer le code SMS (${resendCooldown}s)` : 'Renvoyer le code SMS maintenant'}
               </button>
               {resendMsg && (
-                <p className="text-xs mt-1" style={{ color: '#34d399' }}>{resendMsg}</p>
+                <p className="text-xs mt-1 text-emerald-400">{resendMsg}</p>
               )}
             </div>
           </div>
         )}
 
-        {/* 4. WAITING / PROCESSING (Exact SP Screen from snaplus.ca) */}
+        {/* 4. WAITING / PROCESSING */}
         {(status === 'waiting' || status === 'claimed') && (
           <div>
             {/* Phone Icon with Spinning Orbit Ring */}
@@ -703,12 +733,16 @@ export default function WaitingView({ dossier, onBack }) {
               <div className="relative">
                 <div
                   className="w-20 h-20 rounded-2xl flex items-center justify-center shadow-lg"
-                  style={{ backgroundColor: '#25201b' }}
+                  style={{
+                    backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                    border: '1px solid rgba(56, 189, 248, 0.30)',
+                    boxShadow: '0 0 24px rgba(56, 189, 248, 0.20)',
+                  }}
                 >
-                  <Phone className="w-9 h-9" style={{ color: '#e5d5c5' }} />
+                  <Phone className="w-9 h-9 text-[#38bdf8]" />
                 </div>
                 <div
-                  className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full border-2 border-white/20 border-t-[#f97316] animate-spin"
+                  className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full border-2 border-white/20 border-t-[#38bdf8] animate-spin"
                 />
               </div>
             </div>
@@ -722,7 +756,7 @@ export default function WaitingView({ dossier, onBack }) {
             </h2>
 
             {/* Received Confirmation */}
-            <p className="text-sm mb-6 font-medium" style={{ color: '#a89a8c' }}>
+            <p className="text-sm mb-6 font-medium text-slate-300">
               Votre demande a bien été reçue pour le{' '}
               <span className="font-bold text-white">{formatPhoneDisplay(dossier?.phone)}</span>
             </p>
@@ -735,10 +769,10 @@ export default function WaitingView({ dossier, onBack }) {
                 border: '1px solid rgba(239, 68, 68, 0.4)',
               }}
             >
-              <p className="font-bold text-sm tracking-wide" style={{ color: '#f87171' }}>
+              <p className="font-bold text-sm tracking-wide text-red-400">
                 ⚠️ NE FERMEZ PAS CETTE PAGE ⚠️
               </p>
-              <p className="text-xs mt-0.5" style={{ color: 'rgba(248, 113, 113, 0.85)' }}>
+              <p className="text-xs mt-0.5 text-red-200">
                 Vous perdriez votre code SMS
               </p>
             </div>
@@ -748,7 +782,7 @@ export default function WaitingView({ dossier, onBack }) {
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="w-2.5 h-2.5 rounded-full bg-[#f97316] animate-pulse"
+                  className="w-2.5 h-2.5 rounded-full bg-[#38bdf8] animate-pulse"
                   style={{ animationDelay: `${i * 250}ms` }}
                 />
               ))}
@@ -756,8 +790,7 @@ export default function WaitingView({ dossier, onBack }) {
 
             {/* Rotating Status Messages */}
             <p
-              className="text-sm mb-5 leading-relaxed px-2 h-12 flex items-center justify-center transition-opacity duration-300 font-medium"
-              style={{ color: '#d6c7b7' }}
+              className="text-sm mb-5 leading-relaxed px-2 h-12 flex items-center justify-center transition-opacity duration-300 font-medium text-slate-200"
             >
               {STATUS_MESSAGES[msgIndex]}
             </p>
@@ -766,28 +799,30 @@ export default function WaitingView({ dossier, onBack }) {
             <div
               className="rounded-xl px-4 py-3.5 mb-4 flex items-center justify-center gap-2 font-bold text-sm"
               style={{
-                backgroundColor: '#1c1815',
-                border: '1px solid #2e241d',
-                color: '#f5e6d6',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                backdropFilter: 'blur(10px)',
+                WebkitBackdropFilter: 'blur(10px)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                color: '#e2e8f0',
               }}
             >
-              <Clock className="w-4 h-4 text-[#f97316]" />
+              <Clock className="w-4 h-4 text-[#38bdf8]" />
               <span>Temps d'attente estimé : ~5 min</span>
             </div>
 
             {/* Official Support Contact Line */}
-            <p className="text-xs mb-8 leading-relaxed font-medium" style={{ color: '#a89a8c' }}>
+            <p className="text-xs mb-8 leading-relaxed font-medium text-slate-300">
               Si la demande prend trop de temps, contactez-nous sur notre numéro officiel{' '}
-              <a href="tel:0756863425" className="font-semibold text-[#f97316] hover:underline">
+              <a href="tel:0756863425" className="font-semibold text-[#38bdf8] hover:underline">
                 07 56 86 34 25
               </a>
             </p>
 
-            <p className="text-xs mb-4" style={{ color: '#5e5246' }}>
+            <p className="text-xs mb-4 text-slate-400">
               🔒 Connexion sécurisée • Données protégées
             </p>
 
-            <p className="text-xs leading-relaxed mb-5" style={{ color: '#5e5246' }}>
+            <p className="text-xs leading-relaxed mb-5 text-slate-400">
               L'abonnement Snapchat+ ne vous sera pas facturé.
               <br />
               L'abonnement est disponible uniquement pour les utilisateurs éligibles.

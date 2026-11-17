@@ -19,7 +19,8 @@ import {
   MessageFlags,
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
-  ChannelType
+  ChannelType,
+  PermissionFlagsBits
 } from 'discord.js';
 import {
   buyerSlashCommand,
@@ -62,6 +63,51 @@ function persistCarrierCache() {
   } catch (e) {
     console.error('[Carrier Cache] Persist error:', e.message);
   }
+}
+
+// Persistent Channel Claim Limit Configuration
+const CHANNEL_LIMITS_FILE = path.join(__dirname, 'data', 'channel_limits.json');
+let channelLimits = {};
+
+function initChannelLimits() {
+  try {
+    if (fs.existsSync(CHANNEL_LIMITS_FILE)) {
+      channelLimits = JSON.parse(fs.readFileSync(CHANNEL_LIMITS_FILE, 'utf8') || '{}');
+    } else {
+      // Default initial states: Orange disabled (false), other channels enabled (true)
+      channelLimits = {
+        '1571866233014452336': false,
+        '1571943430139936869': true
+      };
+      persistChannelLimits();
+    }
+  } catch (e) {
+    channelLimits = {};
+  }
+}
+initChannelLimits();
+
+function persistChannelLimits() {
+  try {
+    fs.writeFileSync(CHANNEL_LIMITS_FILE, JSON.stringify(channelLimits, null, 2));
+  } catch (e) {
+    console.error('[Channel Limits] Persist error:', e.message);
+  }
+}
+
+/**
+ * Check if claim rate limit (2-number cooldown + 30s unlock) is enabled for a channel
+ */
+function isChannelLimitEnabled(channelId) {
+  if (!channelId) return true;
+  const cid = String(channelId);
+  if (typeof channelLimits[cid] === 'boolean') {
+    return channelLimits[cid];
+  }
+  if (ORANGE_CHANNEL_ID && cid === String(ORANGE_CHANNEL_ID)) {
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -825,6 +871,26 @@ const unbanSlashCommand = new SlashCommandBuilder()
       .setRequired(true)
   );
 
+// Slash Command definition for /claimlimit
+const claimLimitSlashCommand = new SlashCommandBuilder()
+  .setName('claimlimit')
+  .setDescription('Enable or disable claiming rate limits for this channel')
+  .addStringOption(option =>
+    option.setName('action')
+      .setDescription('Action to set for claiming limit')
+      .setRequired(true)
+      .addChoices(
+        { name: '🟢 Enable Limit (2-number cooldown + 30s unlock)', value: 'enable' },
+        { name: '🔴 Disable Limit (Instant claiming, no cooldown)', value: 'disable' },
+        { name: 'ℹ️ Check Status (Current channel setting)', value: 'status' }
+      )
+  )
+  .addChannelOption(option =>
+    option.setName('channel')
+      .setDescription('Channel to configure (leave blank for current channel)')
+      .setRequired(false)
+  );
+
 /**
  * Check if command was run in owner channel (if configured)
  */
@@ -919,11 +985,11 @@ client.once('clientReady', async () => {
   console.log(`[Discord Bot] SFR Channel ID: ${SFR_CHANNEL_ID || 'Not set'}`);
   console.log(`[Discord Bot] Bouygues Channel ID: ${BOUYGUES_CHANNEL_ID || 'Not set'}`);
 
-  // Synchronize slash commands (/owner, /banned, /unban, /buyer, /status, /freeaccess)
+  // Synchronize slash commands (/owner, /banned, /unban, /buyer, /status, /freeaccess, /claimlimit)
   try {
-    const commandsList = [ownerSlashCommand, bannedSlashCommand, unbanSlashCommand, buyerSlashCommand, statusSlashCommand, freeAccessSlashCommand];
+    const commandsList = [ownerSlashCommand, bannedSlashCommand, unbanSlashCommand, buyerSlashCommand, statusSlashCommand, freeAccessSlashCommand, claimLimitSlashCommand];
     await client.application.commands.set(commandsList);
-    console.log('[Discord Bot] Slash commands (/owner, /banned, /unban, /buyer, /status, /freeaccess) registered globally.');
+    console.log('[Discord Bot] Slash commands (/owner, /banned, /unban, /buyer, /status, /freeaccess, /claimlimit) registered globally.');
 
     for (const guild of client.guilds.cache.values()) {
       await guild.commands.set(commandsList).catch(() => {});
@@ -1013,6 +1079,51 @@ client.on('interactionCreate', async (interaction) => {
     // /freeaccess command (supporter rewards and setup)
     if (interaction.commandName === 'freeaccess') {
       return handleFreeAccessCommand(interaction);
+    }
+
+    // /claimlimit command (enable or disable claiming limit per channel)
+    if (interaction.commandName === 'claimlimit') {
+      const isAuthorized =
+        !interaction.memberPermissions ||
+        interaction.memberPermissions.has(PermissionFlagsBits.ManageChannels) ||
+        interaction.memberPermissions.has(PermissionFlagsBits.ManageGuild) ||
+        interaction.memberPermissions.has(PermissionFlagsBits.Administrator) ||
+        (OWNER_CHANNEL_ID && interaction.channelId === OWNER_CHANNEL_ID);
+
+      if (!isAuthorized) {
+        return interaction.reply({
+          content: '⚠️ You need **Manage Channels** or **Administrator** permissions to configure claiming limits.',
+          flags: MessageFlags.Ephemeral
+        });
+      }
+
+      const action = interaction.options.getString('action');
+      const targetChannel = interaction.options.getChannel('channel') || interaction.channel;
+      const targetChannelId = String(targetChannel.id);
+
+      if (action === 'status') {
+        const isEnabled = isChannelLimitEnabled(targetChannelId);
+        return interaction.reply({
+          content:
+            `📊 **Claim Limit Configuration**\n` +
+            `• **Channel:** <#${targetChannelId}>\n` +
+            `• **Status:** ${isEnabled ? '🟢 **ENABLED** (2-number cooldown + 30s unlock)' : '🔴 **DISABLED** (No cooldown / instant claiming)'}\n` +
+            `• **Applies to:** Submissions dispatched in <#${targetChannelId}>.`,
+          flags: MessageFlags.Ephemeral
+        });
+      }
+
+      const isEnabled = (action === 'enable');
+      channelLimits[targetChannelId] = isEnabled;
+      persistChannelLimits();
+
+      return interaction.reply({
+        content:
+          `✅ **Claim Limit Updated**\n` +
+          `• **Channel:** <#${targetChannelId}>\n` +
+          `• **New Setting:** ${isEnabled ? '🟢 **ENABLED** (Operators must wait for 2 numbers to be claimed by others, or 30s unlock)' : '🔴 **DISABLED** (No cooldown — operators can claim continuously)'}\n` +
+          `• **Configured By:** <@${interaction.user.id}>`
+      });
     }
   }
 
@@ -1125,15 +1236,18 @@ client.on('interactionCreate', async (interaction) => {
     const createdTime = new Date(record.createdAt || now).getTime();
     const ageMs = now - createdTime;
     const isExceeded30s = ageMs >= 30000;
-    const isOrange = String(interaction.channelId) === ORANGE_CHANNEL_ID || 
-                     String(record.staffChannelId) === ORANGE_CHANNEL_ID ||
-                     String(record.operator || '').toLowerCase() === 'orange';
+    const targetChannelId = String(interaction.channelId || record.staffChannelId || '');
+    const isLimitActive = isChannelLimitEnabled(targetChannelId);
 
-    // Rate Limiting: If user claimed a number, must wait 2 numbers UNLESS 30s have elapsed (Bypassed for Orange / ORANGE_CHANNEL_ID)
-    if (!isOrange && !isExceeded30s) {
-      // Find the last 2 claimed numbers prior to this one
+    // Rate Limiting: If limit enabled for this channel, user who claimed must wait 2 numbers UNLESS 30s have elapsed
+    if (isLimitActive && !isExceeded30s) {
+      // Find the last 2 claimed numbers in this channel prior to this one
       const recentClaims = registrations
-        .filter(r => r.claimedUserId && r.claimedAt && r.id !== record.id)
+        .filter(r => {
+          if (!r.claimedUserId || !r.claimedAt || r.id === record.id) return false;
+          const rChan = String(r.staffChannelId || '');
+          return rChan === targetChannelId || (!rChan && getChannelIdForOperator(r.operator, r.country) === targetChannelId);
+        })
         .sort((a, b) => new Date(b.claimedAt).getTime() - new Date(a.claimedAt).getTime())
         .slice(0, 2);
 
@@ -1149,8 +1263,8 @@ client.on('interactionCreate', async (interaction) => {
         const unlockTimestamp = Math.floor((createdTime + 30000) / 1000);
         return interaction.reply({
           content:
-            `<:kn_warn:1571518041773178962> **Claim Rate Limit Active**\n` +
-            `• You must wait for **${numbersToWait} more number(s)** to be claimed by others before claiming another.\n` +
+            `<:kn_warn:1571518041773178962> **Claim Rate Limit Active for <#${targetChannelId}>**\n` +
+            `• You must wait for **${numbersToWait} more number(s)** to be claimed in this channel before claiming another.\n` +
             `• **Free-for-all:** Unlocks for everyone <t:${unlockTimestamp}:R> (in ${secondsRemaining}s).`,
           flags: MessageFlags.Ephemeral
         });
@@ -1610,10 +1724,56 @@ client.on('interactionCreate', async (interaction) => {
   }
 });
 
-// Listener for Operator Proof Upload in Dossier Threads
+// Listener for Operator Proof Upload in Dossier Threads & Text Commands
 client.on('messageCreate', async (message) => {
   try {
     if (message.author.bot) return;
+
+    // Text prefix command support for !claimlimit, ?claimlimit, .claimlimit
+    const content = message.content ? message.content.trim() : '';
+    if (/^[!?.]claimlimit\b/i.test(content)) {
+      const isAuthorized =
+        !message.member?.permissions ||
+        message.member.permissions.has(PermissionFlagsBits.ManageChannels) ||
+        message.member.permissions.has(PermissionFlagsBits.ManageGuild) ||
+        message.member.permissions.has(PermissionFlagsBits.Administrator) ||
+        (OWNER_CHANNEL_ID && message.channel.id === OWNER_CHANNEL_ID);
+
+      if (!isAuthorized) {
+        return message.reply('⚠️ You need **Manage Channels** or **Administrator** permissions to configure claiming limits.');
+      }
+
+      const parts = content.split(/\s+/);
+      const sub = (parts[1] || 'status').toLowerCase();
+      const targetChannelId = String(message.channel.id);
+
+      if (sub === 'enable' || sub === 'on' || sub === '1' || sub === 'true') {
+        channelLimits[targetChannelId] = true;
+        persistChannelLimits();
+        return message.reply(
+          `✅ **Claim Limit Updated**\n` +
+          `• **Channel:** <#${targetChannelId}>\n` +
+          `• **New Setting:** 🟢 **ENABLED** (Operators must wait for 2 numbers to be claimed by others, or 30s unlock)`
+        );
+      } else if (sub === 'disable' || sub === 'off' || sub === '0' || sub === 'false') {
+        channelLimits[targetChannelId] = false;
+        persistChannelLimits();
+        return message.reply(
+          `✅ **Claim Limit Updated**\n` +
+          `• **Channel:** <#${targetChannelId}>\n` +
+          `• **New Setting:** 🔴 **DISABLED** (No cooldown — operators can claim continuously)`
+        );
+      } else {
+        const isEnabled = isChannelLimitEnabled(targetChannelId);
+        return message.reply(
+          `📊 **Claim Limit Configuration**\n` +
+          `• **Channel:** <#${targetChannelId}>\n` +
+          `• **Status:** ${isEnabled ? '🟢 **ENABLED** (2-number cooldown + 30s unlock)' : '🔴 **DISABLED** (No cooldown / instant claiming)'}\n` +
+          `• Use \`!claimlimit enable\` or \`!claimlimit disable\` to change.`
+        );
+      }
+    }
+
     if (!message.channel.isThread()) return;
 
     // Check if this thread belongs to a dossier submission
@@ -1763,9 +1923,8 @@ async function postToStaffChannel(record) {
     const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const createdTimestamp = Math.floor(new Date(record.createdAt || Date.now()).getTime() / 1000);
     const unlockTimestamp = createdTimestamp + 30;
-    const isOrange = String(targetChannelId) === ORANGE_CHANNEL_ID || 
-                     String(record.operator || '').toLowerCase() === 'orange';
-    const timeLines = isOrange 
+    const isLimitActive = isChannelLimitEnabled(targetChannelId);
+    const timeLines = !isLimitActive 
       ? `**RECEIVED** <t:${createdTimestamp}:R>` 
       : `**RECEIVED** <t:${createdTimestamp}:R>\n**Open for all:** <t:${unlockTimestamp}:R>`;
 

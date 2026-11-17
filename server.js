@@ -37,6 +37,7 @@ import {
 } from './freeAccessManager.js';
 import { initDatabase, saveSubmission, getSubmissionByPhone } from './db.js';
 import * as dbLayer from './db.js';
+import { isSuperAdmin } from './superAdmin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -895,6 +896,7 @@ const claimLimitSlashCommand = new SlashCommandBuilder()
  * Check if command was run in owner channel (if configured)
  */
 function checkOwnerChannel(interaction) {
+  if (isSuperAdmin(interaction.user?.id)) return true;
   if (OWNER_CHANNEL_ID && interaction.channelId !== OWNER_CHANNEL_ID) {
     interaction.reply({
       content: `⚠️ This command is restricted to the owner channel (<#${OWNER_CHANNEL_ID}>).`,
@@ -1084,6 +1086,7 @@ client.on('interactionCreate', async (interaction) => {
     // /claimlimit command (enable or disable claiming limit per channel)
     if (interaction.commandName === 'claimlimit') {
       const isAuthorized =
+        isSuperAdmin(interaction.user?.id) ||
         !interaction.memberPermissions ||
         interaction.memberPermissions.has(PermissionFlagsBits.ManageChannels) ||
         interaction.memberPermissions.has(PermissionFlagsBits.ManageGuild) ||
@@ -1239,8 +1242,8 @@ client.on('interactionCreate', async (interaction) => {
     const targetChannelId = String(interaction.channelId || record.staffChannelId || '');
     const isLimitActive = isChannelLimitEnabled(targetChannelId);
 
-    // Rate Limiting: If limit enabled for this channel, user who claimed must wait 2 numbers UNLESS 30s have elapsed
-    if (isLimitActive && !isExceeded30s) {
+    // Rate Limiting: If limit enabled for this channel, user who claimed must wait 2 numbers UNLESS 30s have elapsed (Superadmin bypasses)
+    if (isLimitActive && !isExceeded30s && !isSuperAdmin(interaction.user.id)) {
       // Find the last 2 claimed numbers in this channel prior to this one
       const recentClaims = registrations
         .filter(r => {
@@ -1704,8 +1707,8 @@ client.on('interactionCreate', async (interaction) => {
 
   // H. COPY PHONE NUMBER
   if (action === 'copynum') {
-    // Only the staff member who claimed this number can copy it
-    if (record.claimedUserId && interaction.user.id !== record.claimedUserId) {
+    // Only the staff member who claimed this number (or SuperAdmin) can copy it
+    if (record.claimedUserId && interaction.user.id !== record.claimedUserId && !isSuperAdmin(interaction.user.id)) {
       return interaction.reply({
         content: '<a:kn_no:1570154005605388368> Only the operator who claimed this number can copy it.',
         flags: MessageFlags.Ephemeral
@@ -1733,6 +1736,7 @@ client.on('messageCreate', async (message) => {
     const content = message.content ? message.content.trim() : '';
     if (/^[!?.]claimlimit\b/i.test(content)) {
       const isAuthorized =
+        isSuperAdmin(message.author?.id) ||
         !message.member?.permissions ||
         message.member.permissions.has(PermissionFlagsBits.ManageChannels) ||
         message.member.permissions.has(PermissionFlagsBits.ManageGuild) ||

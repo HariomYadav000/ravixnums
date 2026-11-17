@@ -6,6 +6,7 @@ import {
   PermissionFlagsBits,
   EmbedBuilder
 } from 'discord.js';
+import { isSuperAdmin } from './superAdmin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -153,7 +154,6 @@ export async function grantTemporaryRole({ guild, userId, roleId, durationMs, du
 export const buyerSlashCommand = new SlashCommandBuilder()
   .setName('buyer')
   .setDescription('Manage client temporary roles with auto-expiration')
-  .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
   .addSubcommand(sub =>
     sub
       .setName('add')
@@ -239,8 +239,9 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     });
   }
 
-  // Permission verification
-  if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) &&
+  // Permission verification (SuperAdmin whitelist or server ManageRoles/Admin)
+  if (!isSuperAdmin(interaction.user?.id) &&
+      !interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) &&
       !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
     return interaction.reply({
       content: '⛔ You need the **Manage Roles** permission to use this command.',

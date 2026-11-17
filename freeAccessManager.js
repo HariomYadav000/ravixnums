@@ -10,6 +10,7 @@ import {
   EmbedBuilder,
   ActivityType
 } from 'discord.js';
+import { isSuperAdmin } from './superAdmin.js';
 import { grantTemporaryRole, parseDuration } from './tempRoleManager.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -475,7 +476,6 @@ export async function handleFreeAccessInteraction(interaction) {
 export const freeAccessSlashCommand = new SlashCommandBuilder()
   .setName('freeaccess')
   .setDescription('Configuration and management of Free Access rewards')
-  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   .addSubcommand(sub =>
     sub
       .setName('setup')
@@ -517,7 +517,7 @@ export const freeAccessSlashCommand = new SlashCommandBuilder()
  * Handle execution of /freeaccess slash command
  */
 export async function handleFreeAccessCommand(interaction) {
-  if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
+  if (!isSuperAdmin(interaction.user?.id) && !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
     return interaction.reply({
       content: '⛔ You must be an Administrator to use this command.',
       ephemeral: true

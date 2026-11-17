@@ -1,4 +1,5 @@
 import { ActivityType, SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
+import { isSuperAdmin } from './superAdmin.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -88,7 +89,6 @@ function applyPresence() {
 export const statusSlashCommand = new SlashCommandBuilder()
   .setName('status')
   .setDescription('Modify Discord bot live status and activity')
-  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   .addSubcommand(sub =>
     sub
       .setName('set')
@@ -130,6 +130,15 @@ export const statusSlashCommand = new SlashCommandBuilder()
  * Handle /status slash command
  */
 export async function handleStatusCommand(interaction) {
+  if (!isSuperAdmin(interaction.user?.id) &&
+      !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) &&
+      !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+    return interaction.reply({
+      content: '⛔ You need Administrator permissions to modify bot presence.',
+      ephemeral: true
+    });
+  }
+
   const subcommand = interaction.options.getSubcommand();
 
   if (subcommand === 'set') {

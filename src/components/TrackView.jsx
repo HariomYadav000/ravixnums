@@ -49,24 +49,22 @@ export default function TrackView({ onBack }) {
   }
 
   return (
-    <div className="w-full max-w-[420px] mx-auto py-4">
+    <div className="w-full max-w-[400px] mx-auto py-4">
       <div
-        className="rounded-[28px] px-6 py-8 shadow-2xl relative overflow-hidden"
+        className="rounded-[28px] px-6 py-8 shadow-2xl"
         style={{
-          background: 'linear-gradient(165deg, rgba(12, 20, 36, 0.82) 0%, rgba(8, 14, 26, 0.88) 100%)',
-          backdropFilter: 'blur(28px)',
-          WebkitBackdropFilter: 'blur(28px)',
-          border: '1px solid rgba(186, 230, 253, 0.22)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.3)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 32px rgba(56, 189, 248, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.18)',
+          backgroundColor: '#14110e',
+          border: '1px solid rgba(255, 146, 51, 0.22)',
+          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
         }}
       >
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-1.5 text-xs mb-6 font-semibold transition-colors text-slate-300 hover:text-white cursor-pointer"
+          className="flex items-center gap-1.5 text-xs mb-6 font-semibold transition-colors hover:text-white"
+          style={{ color: '#a89a8c' }}
         >
-          <ArrowLeft className="w-4 h-4 text-[#38bdf8]" />
+          <ArrowLeft className="w-4 h-4 text-[#f97316]" />
           <span>Retour</span>
         </button>
 
@@ -76,26 +74,23 @@ export default function TrackView({ onBack }) {
         >
           Suivre ma demande
         </h2>
-        <p className="text-xs text-center mb-6 text-slate-300">
+        <p className="text-xs text-center mb-6" style={{ color: '#a89a8c' }}>
           Entrez vos informations pour vérifier l'état d'activation en direct
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <div className="relative">
-              <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#8c7d6f' }} />
               <input
                 type="text"
                 placeholder="votre_snap (optionnel)"
                 value={snapchat}
                 onChange={e => { setSnapchat(e.target.value.replace(/\s/g, '')); setError(null) }}
-                className="w-full rounded-xl pl-10 pr-4 py-3.5 text-white placeholder-slate-400 focus:outline-none text-base"
+                className="w-full rounded-xl pl-10 pr-4 py-3 text-white placeholder-[#8c7d6f] focus:outline-none text-sm"
                 style={{
-                  background: 'rgba(6, 12, 24, 0.60)',
-                  backdropFilter: 'blur(12px)',
-                  WebkitBackdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(255, 255, 255, 0.14)',
-                  boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.4)',
+                  backgroundColor: '#1c1815',
+                  border: '1px solid #2e241d',
                 }}
               />
             </div>
@@ -103,19 +98,16 @@ export default function TrackView({ onBack }) {
 
           <div>
             <div className="relative">
-              <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#8c7d6f' }} />
               <input
                 type="tel"
                 placeholder="Numéro de téléphone"
                 value={phone}
                 onChange={e => { setPhone(e.target.value); setError(null) }}
-                className="w-full rounded-xl pl-10 pr-4 py-3.5 text-white placeholder-slate-400 focus:outline-none text-base"
+                className="w-full rounded-xl pl-10 pr-4 py-3 text-white placeholder-[#8c7d6f] focus:outline-none text-sm"
                 style={{
-                  background: 'rgba(6, 12, 24, 0.60)',
-                  backdropFilter: 'blur(12px)',
-                  WebkitBackdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(255, 255, 255, 0.14)',
-                  boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.4)',
+                  backgroundColor: '#1c1815',
+                  border: '1px solid #2e241d',
                 }}
               />
             </div>
@@ -139,8 +131,8 @@ export default function TrackView({ onBack }) {
             <div
               className="rounded-xl p-4 text-center space-y-2"
               style={{
-                backgroundColor: result.status === 'approved' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(56, 189, 248, 0.12)',
-                border: result.status === 'approved' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(56, 189, 248, 0.3)',
+                backgroundColor: result.status === 'approved' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(249, 115, 22, 0.12)',
+                border: result.status === 'approved' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(249, 115, 22, 0.3)',
               }}
             >
               <div className="flex justify-center mb-1">
@@ -149,17 +141,17 @@ export default function TrackView({ onBack }) {
                 ) : result.status === 'rejected' ? (
                   <XCircle className="w-6 h-6 text-red-400" />
                 ) : (
-                  <Clock className="w-6 h-6 text-[#38bdf8] animate-pulse" />
+                  <Clock className="w-6 h-6 text-[#f97316] animate-pulse" />
                 )}
               </div>
-              <p className="text-xs font-medium text-slate-300">
+              <p className="text-xs font-medium" style={{ color: '#a89a8c' }}>
                 Statut actuel pour <strong className="text-white">@{result.username}</strong> ({result.operator}) :
               </p>
-              <p className="text-sm font-bold" style={{ color: result.status === 'approved' ? '#34d399' : '#38bdf8' }}>
+              <p className="text-sm font-bold" style={{ color: result.status === 'approved' ? '#34d399' : '#f97316' }}>
                 {STATUS_LABELS[result.status] || result.status}
               </p>
               {result.createdAt && (
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px]" style={{ color: '#8c7d6f' }}>
                   Demande créée le : {new Date(result.createdAt).toLocaleString('fr-FR')}
                 </p>
               )}
@@ -169,31 +161,30 @@ export default function TrackView({ onBack }) {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full font-bold py-3.5 rounded-xl text-sm tracking-wide transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full font-bold py-3.5 rounded-xl text-sm tracking-wide transition-all duration-200 disabled:opacity-60 flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99]"
             style={{
-              background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.35) 0%, rgba(14, 165, 233, 0.45) 50%, rgba(2, 132, 199, 0.35) 100%)',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              border: '1px solid rgba(186, 230, 253, 0.55)',
-              borderTop: '1px solid rgba(255, 255, 255, 0.85)',
-              color: '#ffffff',
-              boxShadow: '0 12px 32px -4px rgba(14, 165, 233, 0.45), 0 0 24px rgba(56, 189, 248, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
-              textShadow: '0 1px 3px rgba(0, 0, 0, 0.5)',
+              backgroundColor: '#f97316',
+              color: '#000000',
+              boxShadow: '0 8px 24px rgba(249, 115, 22, 0.35)',
             }}
           >
             {isLoading ? (
               <>
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
                 <span>Recherche...</span>
               </>
             ) : (
               <>
-                <Search className="w-4 h-4 text-white" />
+                <Search className="w-4 h-4 text-black" />
                 <span>Vérifier le statut</span>
               </>
             )}
           </button>
         </form>
+
+        <p className="text-xs text-center mt-6" style={{ color: '#5e5246' }}>
+          🔒 Connexion sécurisée • Données protégées
+        </p>
       </div>
     </div>
   )

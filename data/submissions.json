@@ -595,5 +595,2947 @@
     "createdAt": "2026-10-28T17:58:23.556Z",
     "staffChannelMsgId": "1565062188459237449",
     "staffChannelId": "1562916194342674432"
+  },
+  {
+    "id": "req_1794248239249_7a0a9",
+    "username": "test_idris",
+    "operator": "Orange",
+    "phone": "0671234567",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-09T18:17:19.249Z"
+  },
+  {
+    "id": "req_1794248335295_c6aq4",
+    "username": "idris_test",
+    "operator": "Orange",
+    "phone": "0671234567",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "awaiting_code",
+    "codeLength": 4,
+    "claimedBy": "vvvvvwvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "claimedUserId": "1516798763795222668",
+    "enteredCode": null,
+    "createdAt": "2026-11-09T18:18:55.295Z",
+    "staffChannelMsgId": "1569416012426907809",
+    "staffChannelId": "1563554609320951860",
+    "claimedAt": "2026-11-09T18:21:30.540Z",
+    "threadId": "1569416665706275048",
+    "threadMessage": {
+      "channelId": "1569416665706275048",
+      "guildId": "1554856599741530183",
+      "id": "1569416673050763305",
+      "createdTimestamp": 1794248493207,
+      "type": 0,
+      "system": false,
+      "content": "<@1516798763795222668> Voici le dossier client :",
+      "authorId": "1569308755273842718",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📁 FICHE DE VÉRIFICATION",
+          "timestamp": "2026-11-09T18:21:32.208000+00:00",
+          "id": "1569416670072541228",
+          "footer": {
+            "text": "Sélectionnez la longueur du code à demander sur le site"
+          },
+          "fields": [
+            {
+              "value": "**+33 06 71 23 45 67**\n`0671234567`",
+              "name": "📱 Numéro Cible",
+              "inline": true
+            },
+            {
+              "value": "`@idris_test`",
+              "name": "👤 Snapchat",
+              "inline": true
+            },
+            {
+              "value": "`Orange`",
+              "name": "🏢 Opérateur",
+              "inline": true
+            },
+            {
+              "value": "**💻 Windows PC**",
+              "name": "📱 Appareil",
+              "inline": true
+            },
+            {
+              "value": "🇫🇷 France",
+              "name": "🌍 Pays",
+              "inline": true
+            },
+            {
+              "value": "`127.0.0.1`",
+              "name": "🌐 IP Client",
+              "inline": true
+            }
+          ],
+          "description": "Nouveau numéro attribué pour **@idris_test**.\nEnvoyez le code SMS à la cible, puis cliquez sur l'option ci-dessous :",
+          "content_scan_version": 0,
+          "color": 16742144
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "📲 Code 4 Chiffres",
+              "id": 2,
+              "custom_id": "code4_req_1794248335295_c6aq4"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "🔢 Code 6 Chiffres",
+              "id": 3,
+              "custom_id": "code6_req_1794248335295_c6aq4"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "📋 Copier Numéro",
+              "id": 4,
+              "custom_id": "copynum_req_1794248335295_c6aq4"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "🚫 Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794248335295_c6aq4"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "❌ Rejeter",
+              "id": 6,
+              "custom_id": "reject_req_1794248335295_c6aq4"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1516798763795222668"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1516798763795222668"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@Translate   King Voici le dossier client :"
+    }
+  },
+  {
+    "id": "req_1794248355565_g6s1d",
+    "username": "idris_sfr",
+    "operator": "SFR",
+    "phone": "0612345678",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-09T18:19:15.565Z",
+    "staffChannelMsgId": "1569416097260769453",
+    "staffChannelId": "1554856600970330215"
+  },
+  {
+    "id": "req_1794833219725_t7edq",
+    "username": "idris_captain",
+    "operator": "Orange",
+    "phone": "0671234567",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "fuckexodus",
+    "claimedUserId": "1503070870195666954",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T12:46:59.725Z",
+    "staffChannelMsgId": "1571869230876332063",
+    "staffChannelId": "1571866233014452336",
+    "claimedAt": "2026-11-16T12:49:04.145Z",
+    "threadId": "1571869755084771509",
+    "threadMessage": {
+      "channelId": null,
+      "guildId": "1539113576156110899",
+      "id": "1571869764928807053",
+      "createdTimestamp": 1794833355887,
+      "type": 0,
+      "system": false,
+      "content": "<@1503070870195666954> Voici le dossier client :",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📁 FICHE DE VÉRIFICATION",
+          "timestamp": "2026-11-16T12:49:06.600000+00:00",
+          "id": "1571869762344980631",
+          "footer": {
+            "text": "Sélectionnez la longueur du code à demander sur le site"
+          },
+          "fields": [
+            {
+              "value": "**+33 06 71 23 45 67**\n`0671234567`",
+              "name": "📱 Numéro Cible",
+              "inline": true
+            },
+            {
+              "value": "`@idris_captain`",
+              "name": "👤 Snapchat",
+              "inline": true
+            },
+            {
+              "value": "`Orange`",
+              "name": "🏢 Opérateur",
+              "inline": true
+            },
+            {
+              "value": "**💻 Windows PC**",
+              "name": "📱 Appareil",
+              "inline": true
+            },
+            {
+              "value": "🇫🇷 France",
+              "name": "🌍 Pays",
+              "inline": true
+            },
+            {
+              "value": "`127.0.0.1`",
+              "name": "🌐 IP Client",
+              "inline": true
+            }
+          ],
+          "description": "Nouveau numéro attribué pour **@idris_captain**.\nEnvoyez le code SMS à la cible, puis cliquez sur l'option ci-dessous :",
+          "content_scan_version": 4,
+          "color": 16742144
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "📲 Code 4 Chiffres",
+              "id": 2,
+              "custom_id": "code4_req_1794833219725_t7edq"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "🔢 Code 6 Chiffres",
+              "id": 3,
+              "custom_id": "code6_req_1794833219725_t7edq"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "📋 Copier Numéro",
+              "id": 4,
+              "custom_id": "copynum_req_1794833219725_t7edq"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "🚫 Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794833219725_t7edq"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "❌ Rejeter",
+              "id": 6,
+              "custom_id": "reject_req_1794833219725_t7edq"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1503070870195666954"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1503070870195666954"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": null
+    },
+    "rejectedAt": "2026-11-16T12:52:55.370Z"
+  },
+  {
+    "id": "req_1794833227682_0cbom",
+    "username": "idris_sfr_test",
+    "operator": "SFR",
+    "phone": "0612345678",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "awaiting_code",
+    "codeLength": 4,
+    "claimedBy": "charbonnage",
+    "claimedUserId": "1293537522416091167",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T12:47:07.682Z",
+    "staffChannelMsgId": "1571869263944355921",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T12:47:40.453Z",
+    "threadId": "1571869405649047684",
+    "threadMessage": {
+      "channelId": "1571869405649047684",
+      "guildId": "1539113576156110899",
+      "id": "1571869414025076858",
+      "createdTimestamp": 1794833272225,
+      "type": 0,
+      "system": false,
+      "content": "<@1293537522416091167> Voici le dossier client :",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📁 FICHE DE VÉRIFICATION",
+          "timestamp": "2026-11-16T12:47:43.599000+00:00",
+          "id": "1571869414025076857",
+          "footer": {
+            "text": "Sélectionnez la longueur du code à demander sur le site"
+          },
+          "fields": [
+            {
+              "value": "**+33 06 12 34 56 78**\n`0612345678`",
+              "name": "📱 Numéro Cible",
+              "inline": true
+            },
+            {
+              "value": "`@idris_sfr_test`",
+              "name": "👤 Snapchat",
+              "inline": true
+            },
+            {
+              "value": "`SFR`",
+              "name": "🏢 Opérateur",
+              "inline": true
+            },
+            {
+              "value": "**💻 Windows PC**",
+              "name": "📱 Appareil",
+              "inline": true
+            },
+            {
+              "value": "🇫🇷 France",
+              "name": "🌍 Pays",
+              "inline": true
+            },
+            {
+              "value": "`127.0.0.1`",
+              "name": "🌐 IP Client",
+              "inline": true
+            }
+          ],
+          "description": "Nouveau numéro attribué pour **@idris_sfr_test**.\nEnvoyez le code SMS à la cible, puis cliquez sur l'option ci-dessous :",
+          "content_scan_version": 4,
+          "color": 16742144
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "📲 Code 4 Chiffres",
+              "id": 2,
+              "custom_id": "code4_req_1794833227682_0cbom"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "🔢 Code 6 Chiffres",
+              "id": 3,
+              "custom_id": "code6_req_1794833227682_0cbom"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "📋 Copier Numéro",
+              "id": 4,
+              "custom_id": "copynum_req_1794833227682_0cbom"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "🚫 Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794833227682_0cbom"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "❌ Rejeter",
+              "id": 6,
+              "custom_id": "reject_req_1794833227682_0cbom"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1293537522416091167"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1293537522416091167"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@charbonnage Voici le dossier client :"
+    }
+  },
+  {
+    "id": "req_1794834474264_hfrur",
+    "username": "opp",
+    "operator": "SFR",
+    "phone": "0679587412",
+    "country": "FR",
+    "clientIp": "13.235.50.233",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "alpacinoltc",
+    "claimedUserId": "1548206448343916587",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:07:54.264Z",
+    "staffChannelMsgId": "1571874492479967374",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T13:08:24.237Z",
+    "threadId": "1571874620489867345",
+    "threadMessage": {
+      "channelId": "1571874620489867345",
+      "guildId": "1539113576156110899",
+      "id": "1571874629113356329",
+      "createdTimestamp": 1794834515599,
+      "type": 0,
+      "system": false,
+      "content": "<@1548206448343916587> Voici le dossier client :",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📁 FICHE DE VÉRIFICATION",
+          "timestamp": "2026-11-16T13:08:26.982000+00:00",
+          "id": "1571874629113356328",
+          "footer": {
+            "text": "Sélectionnez la longueur du code à demander sur le site"
+          },
+          "fields": [
+            {
+              "value": "**+33 06 79 58 74 12**\n`0679587412`",
+              "name": "📱 Numéro Cible",
+              "inline": true
+            },
+            {
+              "value": "`@opp`",
+              "name": "👤 Snapchat",
+              "inline": true
+            },
+            {
+              "value": "`SFR`",
+              "name": "🏢 Opérateur",
+              "inline": true
+            },
+            {
+              "value": "**💻 Windows PC**",
+              "name": "📱 Appareil",
+              "inline": true
+            },
+            {
+              "value": "🇫🇷 France",
+              "name": "🌍 Pays",
+              "inline": true
+            },
+            {
+              "value": "`13.235.50.233`",
+              "name": "🌐 IP Client",
+              "inline": true
+            }
+          ],
+          "description": "Nouveau numéro attribué pour **@opp**.\nEnvoyez le code SMS à la cible, puis cliquez sur l'option ci-dessous :",
+          "content_scan_version": 0,
+          "color": 16742144
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "📲 Code 4 Chiffres",
+              "id": 2,
+              "custom_id": "code4_req_1794834474264_hfrur"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "🔢 Code 6 Chiffres",
+              "id": 3,
+              "custom_id": "code6_req_1794834474264_hfrur"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "📋 Copier Numéro",
+              "id": 4,
+              "custom_id": "copynum_req_1794834474264_hfrur"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "🚫 Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794834474264_hfrur"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "❌ Rejeter",
+              "id": 6,
+              "custom_id": "reject_req_1794834474264_hfrur"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1548206448343916587"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1548206448343916587"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@Alpacino Voici le dossier client :"
+    },
+    "rejectedAt": "2026-11-16T13:09:04.748Z"
+  },
+  {
+    "id": "req_1794834672861_ofn16",
+    "username": "tgf",
+    "operator": "SFR",
+    "phone": "0612345678",
+    "country": "FR",
+    "clientIp": "13.232.42.173",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "alpacinoltc",
+    "claimedUserId": "1548206448343916587",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:11:12.861Z",
+    "staffChannelMsgId": "1571875325141450837",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T13:12:06.829Z",
+    "threadId": "1571875555026927697",
+    "threadMessage": {
+      "channelId": "1571875555026927697",
+      "guildId": "1539113576156110899",
+      "id": "1571875562333413377",
+      "createdTimestamp": 1794834738096,
+      "type": 0,
+      "system": false,
+      "content": "<@1548206448343916587> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "<:kn_gift:1571518006389907571> CLIENT VERIFICATION DOSSIER",
+          "timestamp": "2026-11-16T13:12:09.494000+00:00",
+          "id": "1571875562333413376",
+          "footer": {
+            "text": "Select code length to trigger input on client screen"
+          },
+          "fields": [
+            {
+              "value": "**+33 06 12 34 56 78**\n`0612345678`",
+              "name": "📱 Target Phone",
+              "inline": true
+            },
+            {
+              "value": "`@tgf`",
+              "name": "👤 Username",
+              "inline": true
+            },
+            {
+              "value": "**`SFR`**",
+              "name": "🏢 Carrier",
+              "inline": true
+            },
+            {
+              "value": "`💻 Windows PC`",
+              "name": "📱 Platform",
+              "inline": true
+            },
+            {
+              "value": "`🇫🇷 France`",
+              "name": "🌍 Region",
+              "inline": true
+            },
+            {
+              "value": "`13.232.42.173`",
+              "name": "🌐 Client IP",
+              "inline": true
+            }
+          ],
+          "description": "> <a:kn_arrow:1571518049926774834> **Claimed dossier for target:** `@tgf`\n> Dispatch SMS code to the client, then choose verification length below:",
+          "color": 16753920,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Galaxy Network • Operator Desk",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "📲 4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794834672861_ofn16"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "🔢 6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794834672861_ofn16"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "📋 Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794834672861_ofn16"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "🚫 Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794834672861_ofn16"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "❌ Reject",
+              "id": 6,
+              "custom_id": "reject_req_1794834672861_ofn16"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1548206448343916587"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1548206448343916587"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@Alpacino :kn_arrow: **Client dossier unlocked:**"
+    },
+    "rejectedAt": "2026-11-16T13:12:30.492Z"
+  },
+  {
+    "id": "req_1794834809470_15st7",
+    "username": "fresh_client_77",
+    "operator": "SFR",
+    "phone": "0678998877",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "claimed",
+    "codeLength": 4,
+    "claimedBy": "alpacinoltc",
+    "claimedUserId": "1548206448343916587",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:13:29.470Z",
+    "staffChannelMsgId": "1571875898527842325",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T13:13:34.389Z"
+  },
+  {
+    "id": "req_1794834942789_3rdvm",
+    "username": "orange_user_99",
+    "operator": "Orange",
+    "phone": "0679887766",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "claimed",
+    "codeLength": 4,
+    "claimedBy": "charbonnage",
+    "claimedUserId": "1293537522416091167",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:15:42.789Z",
+    "staffChannelMsgId": "1571876458388004905",
+    "staffChannelId": "1571866233014452336",
+    "claimedAt": "2026-11-16T13:18:16.069Z",
+    "threadId": "1571877105262923896",
+    "threadMessage": {
+      "channelId": "1571877105262923896",
+      "guildId": "1539113576156110899",
+      "id": "1571877112967860235",
+      "createdTimestamp": 1794835107796,
+      "type": 0,
+      "system": false,
+      "content": "<@1293537522416091167> :kn_arrow: **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier",
+          "timestamp": "2026-11-16T13:18:19.226000+00:00",
+          "id": "1571877112967860234",
+          "footer": {
+            "text": "Numsland Verification • Thread terminates after 30 minutes of inactivity"
+          },
+          "description": "**Client:** `@orange_user_99`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0679887766`\n\n**Session Specs**\n• **Carrier:** `Orange`\n• **International Format:** `+33 06 79 88 77 66`\n• **Platform:** `💻 Windows PC`\n• **Client IP:** `127.0.0.1`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 16737792,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794834942789_3rdvm"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794834942789_3rdvm"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794834942789_3rdvm"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794834942789_3rdvm"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794834942789_3rdvm"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1293537522416091167"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1293537522416091167"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@charbonnage :kn_arrow: **Client dossier unlocked:**"
+    }
+  },
+  {
+    "id": "req_1794834949609_u0ufl",
+    "username": "sfr_user_99",
+    "operator": "SFR",
+    "phone": "0619887766",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:15:49.609Z",
+    "claimedAt": "2026-11-16T13:16:53.956Z",
+    "threadId": "1571876757328371852",
+    "threadMessage": {
+      "channelId": null,
+      "guildId": "1539113576156110899",
+      "id": "1571876763452051568",
+      "createdTimestamp": 1794835024465,
+      "type": 0,
+      "system": false,
+      "content": "<@1368587011782611076> :kn_arrow: **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier",
+          "timestamp": "2026-11-16T13:16:55.881000+00:00",
+          "id": "1571876763452051567",
+          "footer": {
+            "text": "Numsland Verification • Thread terminates after 30 minutes of inactivity"
+          },
+          "description": "**Client:** `@sfr_user_99`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0619887766`\n\n**Session Specs**\n• **Carrier:** `SFR`\n• **International Format:** `+33 06 19 88 77 66`\n• **Platform:** `💻 Windows PC`\n• **Client IP:** `127.0.0.1`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 14811162,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794834949609_u0ufl"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794834949609_u0ufl"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794834949609_u0ufl"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794834949609_u0ufl"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794834949609_u0ufl"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1368587011782611076"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1368587011782611076"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": null
+    },
+    "rejectedAt": "2026-11-16T13:17:17.646Z"
+  },
+  {
+    "id": "req_1794835038692_e0bzx",
+    "username": "compact_test",
+    "operator": "SFR",
+    "phone": "0677112233",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:17:18.692Z",
+    "staffChannelMsgId": "1571876859090702469",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T13:17:48.645Z",
+    "threadId": "1571876989751525456",
+    "threadMessage": {
+      "channelId": "1571876989751525456",
+      "guildId": "1539113576156110899",
+      "id": "1571876995057582214",
+      "createdTimestamp": 1794835079684,
+      "type": 0,
+      "system": false,
+      "content": "<@1368587011782611076> :kn_arrow: **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier",
+          "timestamp": "2026-11-16T13:17:51.145000+00:00",
+          "id": "1571876995057582213",
+          "footer": {
+            "text": "Numsland Verification • Thread terminates after 30 minutes of inactivity"
+          },
+          "description": "**Client:** `@compact_test`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0677112233`\n\n**Session Specs**\n• **Carrier:** `SFR`\n• **International Format:** `+33 06 77 11 22 33`\n• **Platform:** `💻 Windows PC`\n• **Client IP:** `127.0.0.1`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 14811162,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794835038692_e0bzx"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794835038692_e0bzx"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794835038692_e0bzx"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794835038692_e0bzx"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794835038692_e0bzx"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1368587011782611076"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1368587011782611076"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@Best Chatter :kn_arrow: **Client dossier unlocked:**"
+    },
+    "rejectedAt": "2026-11-16T13:19:07.950Z"
+  },
+  {
+    "id": "req_1794835296140_g2m54",
+    "username": "english_test_1",
+    "operator": "SFR",
+    "phone": "0644332211",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:21:36.140Z",
+    "staffChannelMsgId": "1571877940289863842",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T13:23:08.879Z",
+    "rejectedAt": "2026-11-16T17:36:41.642Z"
+  },
+  {
+    "id": "req_1794835483957_lielv",
+    "username": "emoji_check_live",
+    "operator": "SFR",
+    "phone": "0655443322",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "vort3xthe.goat",
+    "claimedUserId": "1105562403602706433",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:24:43.957Z",
+    "staffChannelMsgId": "1571878728177557515",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T13:25:40.372Z",
+    "threadId": "1571878969354227763",
+    "threadMessage": {
+      "channelId": null,
+      "guildId": "1539113576156110899",
+      "id": "1571878976207720532",
+      "createdTimestamp": 1794835552027,
+      "type": 0,
+      "system": false,
+      "content": "<@1105562403602706433> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier",
+          "timestamp": "2026-11-16T13:25:43.448000+00:00",
+          "id": "1571878976207720531",
+          "footer": {
+            "text": "Numsland Verification • Thread terminates after 30 minutes of inactivity"
+          },
+          "description": "**Client:** `@emoji_check_live`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0655443322`\n\n**Session Specs**\n• **Carrier:** `SFR`\n• **International Format:** `+33 06 55 44 33 22`\n• **Platform:** `💻 Windows PC`\n• **Client IP:** `127.0.0.1`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "color": 14811162,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794835483957_lielv"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794835483957_lielv"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794835483957_lielv"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794835483957_lielv"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794835483957_lielv"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1105562403602706433"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1105562403602706433"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": null
+    },
+    "rejectedAt": "2026-11-16T13:25:54.077Z"
+  },
+  {
+    "id": "req_1794836043243_5ljnv",
+    "code": "NL-5BIL-395",
+    "username": "unique_code_test",
+    "operator": "SFR",
+    "phone": "0699001122",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:34:03.243Z"
+  },
+  {
+    "id": "req_1794836448413_1w4v4",
+    "orderCode": "NL-PC5Q",
+    "username": "unique_id_client",
+    "operator": "Orange",
+    "phone": "0671992288",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "awaiting_code",
+    "codeLength": 4,
+    "claimedBy": "charbonnage",
+    "claimedUserId": "1293537522416091167",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T13:40:48.413Z",
+    "staffChannelMsgId": "1571882773428572301",
+    "staffChannelId": "1571866233014452336",
+    "claimedAt": "2026-11-16T13:40:51.940Z",
+    "threadId": "1571882790943727726",
+    "threadMessage": {
+      "channelId": "1571882790943727726",
+      "guildId": "1539113576156110899",
+      "id": "1571882798271438888",
+      "createdTimestamp": 1794836463278,
+      "type": 0,
+      "system": false,
+      "content": "<@1293537522416091167> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-PC5Q]",
+          "timestamp": "2026-11-16T13:40:54.473000+00:00",
+          "id": "1571882797659066440",
+          "footer": {
+            "text": "Numsland Verification • NL-PC5Q • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Order ID:** `NL-PC5Q`\n**Client:** `@unique_id_client`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0671992288`\n\n**Session Specs**\n• **Carrier:** `Orange`\n• **International Format:** `+33 06 71 99 22 88`\n• **Platform:** `💻 Windows PC`\n• **Client IP:** `127.0.0.1`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 16737792,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794836448413_1w4v4"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794836448413_1w4v4"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794836448413_1w4v4"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794836448413_1w4v4"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794836448413_1w4v4"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1293537522416091167"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1293537522416091167"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@charbonnage :kn_arrow: **Client dossier unlocked:**"
+    }
+  },
+  {
+    "id": "req_1794844542127_xk5yl",
+    "orderCode": "NL-UYUT",
+    "username": "submission_id_check",
+    "operator": "SFR",
+    "phone": "0688776655",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.9711",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T15:55:42.127Z",
+    "staffChannelMsgId": "1571916721734811816",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T15:56:39.618Z",
+    "threadId": "1571916967416168629",
+    "threadMessage": {
+      "channelId": "1571916967416168629",
+      "guildId": "1539113576156110899",
+      "id": "1571916974819254477",
+      "createdTimestamp": 1794844611602,
+      "type": 0,
+      "system": false,
+      "content": "<@1368587011782611076> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-UYUT]",
+          "timestamp": "2026-11-16T15:56:42.868000+00:00",
+          "id": "1571916974819254474",
+          "footer": {
+            "text": "Numsland Verification • NL-UYUT • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-UYUT`\n**Client:** `@submission_id_check`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0688776655`\n\n**Session Specs**\n• **Carrier:** `SFR`\n• **International Format:** `+33 06 88 77 66 55`\n• **Platform:** `💻 Windows PC`\n• **Client IP:** `127.0.0.1`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 14811162,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794844542127_xk5yl"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794844542127_xk5yl"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794844542127_xk5yl"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794844542127_xk5yl"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794844542127_xk5yl"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1368587011782611076"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1368587011782611076"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@vvwvv :kn_arrow: **Client dossier unlocked:**"
+    },
+    "rejectedAt": "2026-11-16T15:56:54.483Z"
+  },
+  {
+    "id": "req_1794845121491_r5fbo",
+    "orderCode": "NL-GREE",
+    "username": "english_test_flow",
+    "operator": "Orange",
+    "phone": "0677889900",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "node",
+    "status": "claimed",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T16:05:21.491Z",
+    "staffChannelMsgId": "1571919151759495380",
+    "staffChannelId": "1571866233014452336",
+    "claimedAt": "2026-11-16T16:06:23.844Z",
+    "threadId": "1571919417942741064",
+    "threadMessage": {
+      "channelId": null,
+      "guildId": "1539113576156110899",
+      "id": "1571919424724926549",
+      "createdTimestamp": 1794845195705,
+      "type": 0,
+      "system": false,
+      "content": "<@1368587011782611076> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-GREE]",
+          "timestamp": "2026-11-16T16:06:26.980000+00:00",
+          "id": "1571919424724926547",
+          "footer": {
+            "text": "Numsland Verification • NL-GREE • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-GREE`\n**Client:** `@english_test_flow`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0677889900`\n\n**Session Specs**\n• **Carrier:** `Orange`\n• **International Format:** `+33 06 77 88 99 00`\n• **Platform:** `📱 Mobile / Web Device`\n• **Client IP:** `127.0.0.1`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 16737792,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794845121491_r5fbo"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794845121491_r5fbo"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794845121491_r5fbo"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794845121491_r5fbo"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794845121491_r5fbo"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1368587011782611076"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1368587011782611076"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": null
+    }
+  },
+  {
+    "id": "req_1794847079155_3dlqu",
+    "orderCode": "NL-957Q",
+    "username": "localtunnel_test",
+    "operator": "SFR",
+    "phone": "0699112233",
+    "country": "FR",
+    "clientIp": "146.70.184.84",
+    "userAgent": "node",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T16:37:59.155Z",
+    "staffChannelMsgId": "1571927362772406518",
+    "staffChannelId": "1571762291379146802"
+  },
+  {
+    "id": "req_1794847159134_gd1wg",
+    "orderCode": "NL-3RXL",
+    "username": "live_website_bridge_test",
+    "operator": "Bouygues",
+    "phone": "0698765432",
+    "country": "FR",
+    "clientIp": "146.70.184.84",
+    "userAgent": "node",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T16:39:19.134Z",
+    "staffChannelMsgId": "1571927699545657374",
+    "staffChannelId": "1571762291379146802"
+  },
+  {
+    "id": "req_1794847662031_i6l5t",
+    "orderCode": "NL-KXG2",
+    "username": "vddfghj",
+    "operator": "SFR",
+    "phone": "0616544567",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "node",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "subh_xfr_50742",
+    "claimedUserId": "1435607901678075975",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T16:47:42.031Z",
+    "staffChannelMsgId": "1571929808814870711",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T16:48:15.287Z",
+    "threadId": "1571929950876082257",
+    "threadMessage": {
+      "channelId": null,
+      "guildId": "1539113576156110899",
+      "id": "1571929956823466027",
+      "createdTimestamp": 1794847706753,
+      "type": 0,
+      "system": false,
+      "content": "<@1435607901678075975> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-KXG2]",
+          "timestamp": "2026-11-16T16:48:18.011000+00:00",
+          "id": "1571929956823466026",
+          "footer": {
+            "text": "Numsland Verification • NL-KXG2 • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-KXG2`\n**Client:** `@vddfghj`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0616544567`\n\n**Session Specs**\n• **Carrier:** `SFR`\n• **International Format:** `+33 06 16 54 45 67`\n• **Platform:** `📱 Mobile / Web Device`\n• **Client IP:** `127.0.0.1`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "color": 14811162,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794847662031_i6l5t"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794847662031_i6l5t"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794847662031_i6l5t"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794847662031_i6l5t"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794847662031_i6l5t"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1435607901678075975"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1435607901678075975"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": null
+    },
+    "rejectedAt": "2026-11-16T16:48:49.357Z"
+  },
+  {
+    "id": "req_1794848590523_zxe3s",
+    "orderCode": "NL-G58T",
+    "username": "portolan_tunnel_probe",
+    "operator": "Orange",
+    "phone": "0611223344",
+    "country": "FR",
+    "clientIp": "146.70.184.84",
+    "userAgent": "node",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:03:10.523Z",
+    "staffChannelMsgId": "1571933702835929209",
+    "staffChannelId": "1571866233014452336",
+    "claimedAt": "2026-11-16T17:03:25.625Z",
+    "threadId": "1571933770284662834",
+    "threadMessage": {
+      "channelId": "1571933770284662834",
+      "guildId": "1539113576156110899",
+      "id": "1571933776811130944",
+      "createdTimestamp": 1794848617509,
+      "type": 0,
+      "system": false,
+      "content": "<@1368587011782611076> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-G58T]",
+          "timestamp": "2026-11-16T17:03:28.774000+00:00",
+          "id": "1571933776811130941",
+          "footer": {
+            "text": "Numsland Verification • NL-G58T • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-G58T`\n**Client:** `@portolan_tunnel_probe`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0611223344`\n\n**Session Specs**\n• **Carrier:** `Orange`\n• **International Format:** `+33 06 11 22 33 44`\n• **Platform:** `📱 Mobile / Web Device`\n• **Client IP:** `146.70.184.84`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 16737792,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794848590523_zxe3s"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794848590523_zxe3s"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794848590523_zxe3s"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794848590523_zxe3s"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794848590523_zxe3s"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1368587011782611076"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1368587011782611076"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@vvwvv :kn_arrow: **Client dossier unlocked:**"
+    },
+    "rejectedAt": "2026-11-16T17:27:10.487Z"
+  },
+  {
+    "id": "req_1794848646579_7joln",
+    "orderCode": "NL-QLR9",
+    "username": "snapplus_live_test",
+    "operator": "SFR",
+    "phone": "0612998877",
+    "country": "FR",
+    "clientIp": "3.10.118.199",
+    "userAgent": "node",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:04:06.579Z",
+    "staffChannelMsgId": "1571933937213640796",
+    "staffChannelId": "1571762291379146802"
+  },
+  {
+    "id": "req_1794848660960_w10ec",
+    "orderCode": "NL-2373",
+    "username": "snapplus_orange_test",
+    "operator": "Orange",
+    "phone": "0677889900",
+    "country": "FR",
+    "clientIp": "18.135.16.141",
+    "userAgent": "node",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:04:20.960Z",
+    "staffChannelMsgId": "1571933997498507486",
+    "staffChannelId": "1571866233014452336",
+    "claimedAt": "2026-11-16T17:04:50.534Z",
+    "threadId": "1571934124762075387",
+    "threadMessage": {
+      "channelId": "1571934124762075387",
+      "guildId": "1539113576156110899",
+      "id": "1571934131539935442",
+      "createdTimestamp": 1794848702083,
+      "type": 0,
+      "system": false,
+      "content": "<@1368587011782611076> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-2373]",
+          "timestamp": "2026-11-16T17:04:53.144000+00:00",
+          "id": "1571934130789294120",
+          "footer": {
+            "text": "Numsland Verification • NL-2373 • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-2373`\n**Client:** `@snapplus_orange_test`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0677889900`\n\n**Session Specs**\n• **Carrier:** `Orange`\n• **International Format:** `+33 06 77 88 99 00`\n• **Platform:** `📱 Mobile / Web Device`\n• **Client IP:** `18.135.16.141`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 16737792,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794848660960_w10ec"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794848660960_w10ec"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794848660960_w10ec"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794848660960_w10ec"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794848660960_w10ec"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1368587011782611076"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1368587011782611076"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@vvwvv :kn_arrow: **Client dossier unlocked:**"
+    },
+    "rejectedAt": "2026-11-16T17:26:59.217Z"
+  },
+  {
+    "id": "req_1794848811917_6jipf",
+    "orderCode": "NL-5TZ8",
+    "username": "0645678876543",
+    "operator": "Orange",
+    "phone": "0678645677",
+    "country": "FR",
+    "clientIp": "18.135.16.141",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "status": "approved",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": "1234",
+    "createdAt": "2026-11-16T17:06:51.917Z",
+    "staffChannelMsgId": "1571934645904212018",
+    "staffChannelId": "1571866233014452336",
+    "claimedAt": "2026-11-16T17:07:03.582Z",
+    "threadId": "1571934684290490531",
+    "threadMessage": {
+      "channelId": "1571934684290490531",
+      "guildId": "1539113576156110899",
+      "id": "1571934690909356102",
+      "createdTimestamp": 1794848835447,
+      "type": 0,
+      "system": false,
+      "content": "<@1368587011782611076> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-5TZ8]",
+          "timestamp": "2026-11-16T17:07:06.524000+00:00",
+          "id": "1571934690363842653",
+          "footer": {
+            "text": "Numsland Verification • NL-5TZ8 • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-5TZ8`\n**Client:** `@0645678876543`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0678645677`\n\n**Session Specs**\n• **Carrier:** `Orange`\n• **International Format:** `+33 06 78 64 56 77`\n• **Platform:** `💻 Windows PC`\n• **Client IP:** `18.135.16.141`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 16737792,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794848811917_6jipf"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794848811917_6jipf"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794848811917_6jipf"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794848811917_6jipf"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794848811917_6jipf"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1368587011782611076"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1368587011782611076"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@vvwvv :kn_arrow: **Client dossier unlocked:**"
+    },
+    "approvedAt": "2026-11-16T17:07:25.841Z"
+  },
+  {
+    "id": "req_1794849344187_hd4k5",
+    "orderCode": "NL-TPXF",
+    "username": "hgfd",
+    "operator": "Orange",
+    "phone": "0677466564",
+    "country": "FR",
+    "clientIp": "3.9.170.0",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "status": "rejected",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": "1234",
+    "createdAt": "2026-11-16T17:15:44.187Z",
+    "staffChannelMsgId": "1571936863097323700",
+    "staffChannelId": "1571866233014452336",
+    "claimedAt": "2026-11-16T17:15:49.114Z",
+    "threadId": "1571936885905956866",
+    "threadMessage": {
+      "channelId": "1571936885905956866",
+      "guildId": "1539113576156110899",
+      "id": "1571936897096351855",
+      "createdTimestamp": 1794849361443,
+      "type": 0,
+      "system": false,
+      "content": "<@1368587011782611076> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-TPXF]",
+          "timestamp": "2026-11-16T17:15:51.575000+00:00",
+          "id": "1571936896458821632",
+          "footer": {
+            "text": "Numsland Verification • NL-TPXF • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-TPXF`\n**Client:** `@hgfd`\nWelcome to the private operator channel. Details are now unlocked.\n\n**Target Information (Click to copy)**\n`0677466564`\n\n**Session Specs**\n• **Carrier:** `Orange`\n• **International Format:** `+33 06 77 46 65 64`\n• **Platform:** `💻 Windows PC`\n• **Client IP:** `3.9.170.0`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 16737792,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794849344187_hd4k5"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794849344187_hd4k5"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794849344187_hd4k5"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794849344187_hd4k5"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794849344187_hd4k5"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1368587011782611076"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1368587011782611076"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@vvwvv :kn_arrow: **Client dossier unlocked:**"
+    },
+    "approvedAt": "2026-11-16T17:16:01.088Z",
+    "approvedBy": "1368587011782611076",
+    "waitingForProof": true,
+    "proofUploaded": true,
+    "proofUrl": "https://cdn.discordapp.com/attachments/1571936885905956866/1571936968411975731/image.png?ex=6afc8be2&is=6afb3a62&hm=ce13d04bff859e51f0f93457560ed22c6afcf7d1ed7e09740a507b31c2d141a7&",
+    "proofAt": "2026-11-16T17:16:13.052Z",
+    "rejectedAt": "2026-11-16T17:26:54.340Z"
+  },
+  {
+    "id": "req_1794849732986_5d8x9",
+    "orderCode": "NL-K2MC",
+    "username": "snapplus_time_probe",
+    "operator": "SFR",
+    "phone": "0612334455",
+    "country": "FR",
+    "clientIp": "3.10.118.199",
+    "userAgent": "node",
+    "status": "awaiting_code",
+    "codeLength": 4,
+    "claimedBy": "charbonnage",
+    "claimedUserId": "1293537522416091167",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:22:12.986Z",
+    "staffChannelMsgId": "1571938493691723877",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T17:22:25.308Z",
+    "threadId": "1571938550075891832",
+    "threadMessage": {
+      "channelId": "1571938550075891832",
+      "guildId": "1539113576156110899",
+      "id": "1571938566312038546",
+      "createdTimestamp": 1794849759415,
+      "type": 0,
+      "system": false,
+      "content": "<@1293537522416091167> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-K2MC]",
+          "timestamp": "2026-11-16T17:22:28.313000+00:00",
+          "id": "1571938565514858556",
+          "footer": {
+            "text": "Numsland Verification • NL-K2MC • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-K2MC`\n**Client:** `@snapplus_time_probe`\n**Assigned Moderator:** <@1293537522416091167>\n\n**Target Information (Click to copy)**\n`0612334455`\n\n**Session Specs**\n• **Carrier:** `SFR`\n• **International Format:** `+33 06 12 33 44 55`\n• **Platform:** `📱 Mobile / Web Device`\n• **Client IP:** `3.10.118.199`\n\n**Timeline & Performance**\n• **Received:** <t:1794849732:R>\n• **Claim Duration:** `12.32s`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 14811162,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794849732986_5d8x9"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794849732986_5d8x9"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794849732986_5d8x9"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794849732986_5d8x9"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794849732986_5d8x9"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1293537522416091167"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1293537522416091167"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@charbonnage :kn_arrow: **Client dossier unlocked:**"
+    }
+  },
+  {
+    "id": "req_1794849922626_aussb",
+    "orderCode": "NL-KXGD",
+    "username": "capu_rsg011",
+    "operator": "Bouygues",
+    "phone": "0764448507",
+    "country": "FR",
+    "clientIp": "15.236.218.75",
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "status": "awaiting_code",
+    "codeLength": 4,
+    "claimedBy": "charbonnage",
+    "claimedUserId": "1293537522416091167",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:25:22.626Z",
+    "staffChannelMsgId": "1571939289292611659",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T17:26:21.230Z",
+    "threadId": "1571939538769547336",
+    "threadMessage": {
+      "channelId": "1571939538769547336",
+      "guildId": "1539113576156110899",
+      "id": "1571939546092929178",
+      "createdTimestamp": 1794849993013,
+      "type": 0,
+      "system": false,
+      "content": "<@1293537522416091167> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-KXGD]",
+          "timestamp": "2026-11-16T17:26:24.278000+00:00",
+          "id": "1571939546092929177",
+          "footer": {
+            "text": "Numsland Verification • NL-KXGD • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-KXGD`\n**Client:** `@capu_rsg011`\n**Assigned Moderator:** <@1293537522416091167>\n\n**Target Information (Click to copy)**\n`0764448507`\n\n**Session Specs**\n• **Carrier:** `Bouygues`\n• **International Format:** `+33 07 64 44 85 07`\n• **Platform:** `📱 Android Smartphone`\n• **Client IP:** `15.236.218.75`\n\n**Timeline & Performance**\n• **Received:** <t:1794849922:R>\n• **Claim Duration:** `58.60s`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 40672,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794849922626_aussb"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794849922626_aussb"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794849922626_aussb"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794849922626_aussb"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794849922626_aussb"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1293537522416091167"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1293537522416091167"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@charbonnage :kn_arrow: **Client dossier unlocked:**"
+    }
+  },
+  {
+    "id": "req_1794849969710_epssk",
+    "orderCode": "NL-HLAJ",
+    "username": "Jdje",
+    "operator": "SFR",
+    "phone": "0685232521",
+    "country": "FR",
+    "clientIp": "15.236.218.75",
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "status": "claimed",
+    "codeLength": 4,
+    "claimedBy": "georgiganev_39521",
+    "claimedUserId": "1368587011782611076",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:26:09.710Z",
+    "staffChannelMsgId": "1571939487443976315",
+    "staffChannelId": "1571762291379146802",
+    "claimedAt": "2026-11-16T17:26:33.013Z"
+  },
+  {
+    "id": "req_1794850065804_hsqo5",
+    "orderCode": "NL-RE5Q",
+    "username": "Test",
+    "operator": "SFR",
+    "phone": "0628780639",
+    "country": "FR",
+    "clientIp": "52.47.91.29",
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:27:45.804Z",
+    "staffChannelMsgId": "1571939889556103249",
+    "staffChannelId": "1571762291379146802"
+  },
+  {
+    "id": "req_1794850102500_f5gce",
+    "orderCode": "NL-Z2SU",
+    "username": "Ye",
+    "operator": "SFR",
+    "phone": "0684810100",
+    "country": "FR",
+    "clientIp": "15.224.212.16",
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:28:22.500Z"
+  },
+  {
+    "id": "req_1794850142177_ukapy",
+    "orderCode": "NL-Z5PC",
+    "username": "Djdj",
+    "operator": "SFR",
+    "phone": "0684010101",
+    "country": "FR",
+    "clientIp": "52.47.91.29",
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:29:02.177Z"
+  },
+  {
+    "id": "req_1794851543329_cw2w8",
+    "orderCode": "NL-M8QK",
+    "username": "channel_test_sfr",
+    "operator": "SFR",
+    "phone": "0612445566",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "node",
+    "status": "claimed",
+    "codeLength": 4,
+    "claimedBy": "charbonnage",
+    "claimedUserId": "1293537522416091167",
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:52:23.329Z",
+    "staffChannelMsgId": "1571946086057124032",
+    "staffChannelId": "1571943430139936869",
+    "claimedAt": "2026-11-16T17:54:36.919Z",
+    "threadId": "1571946649083838524",
+    "threadMessage": {
+      "channelId": "1571946649083838524",
+      "guildId": "1539113576156110899",
+      "id": "1571946656297918567",
+      "createdTimestamp": 1794851688218,
+      "type": 0,
+      "system": false,
+      "content": "<@1293537522416091167> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**",
+      "authorId": "1553527797178433626",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "📱 Client Verification Dossier [NL-M8QK]",
+          "timestamp": "2026-11-16T17:54:39.392000+00:00",
+          "id": "1571946655685546170",
+          "footer": {
+            "text": "Numsland Verification • NL-M8QK • Auto-terminates after 30m inactivity"
+          },
+          "description": "**Number Submission ID:** `NL-M8QK`\n**Client:** `@channel_test_sfr`\n**Claimed By:** <@1293537522416091167>\n\n**Target Information (Click to copy)**\n`0612445566`\n\n**Session Specs**\n• **Carrier:** `SFR`\n• **International Format:** `+33 06 12 44 55 66`\n• **Platform:** `📱 Mobile / Web Device`\n• **Client IP:** `127.0.0.1`\n\n**Timeline & Performance**\n• **Received:** <t:1794851543:R>\n• **Claim Duration:** `133.59s`\n\n**Verification Instructions**\n• Dispatch the SMS code to the client device.\n• Press **4-Digit Code** or **6-Digit Code** below to trigger the prompt on their screen.\n• You will receive their submitted code **AUTOMATICALLY** in this thread.\n• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.",
+          "content_scan_version": 4,
+          "color": 14811162,
+          "author": {
+            "proxy_icon_url": "https://images-ext-1.discordapp.net/external/GyQicPLz_zQO15bOMtiGTtC4Kud7JjQbs1Ecuz7RrtU/https/cdn.discordapp.com/embed/avatars/1.png",
+            "name": "Numsland • Verification Terminal",
+            "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 3,
+              "label": "4-Digit Code",
+              "id": 2,
+              "custom_id": "code4_req_1794851543329_cw2w8"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "6-Digit Code",
+              "id": 3,
+              "custom_id": "code6_req_1794851543329_cw2w8"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Copy Number",
+              "id": 4,
+              "custom_id": "copynum_req_1794851543329_cw2w8"
+            },
+            {
+              "type": 2,
+              "style": 4,
+              "label": "Blacklist",
+              "id": 5,
+              "custom_id": "bl_req_1794851543329_cw2w8"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Close Dossier",
+              "id": 6,
+              "custom_id": "reject_req_1794851543329_cw2w8"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": 1,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "1293537522416091167"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [
+          "1293537522416091167"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "@charbonnage :kn_arrow: **Client dossier unlocked:**"
+    }
+  },
+  {
+    "id": "req_1794851543341_o1xvt",
+    "orderCode": "NL-GSP9",
+    "username": "channel_test_orange",
+    "operator": "Orange",
+    "phone": "0678112233",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "node",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:52:23.341Z",
+    "staffChannelMsgId": "1571946085990273027",
+    "staffChannelId": "1571943430182015067"
+  },
+  {
+    "id": "req_1794851796587_nql2f",
+    "orderCode": "NL-GEAP",
+    "username": "Rjej",
+    "operator": "Orange",
+    "phone": "0653484048",
+    "country": "FR",
+    "clientIp": "196.74.105.121",
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:56:36.587Z"
+  },
+  {
+    "id": "req_1794851927143_b2ug6",
+    "orderCode": "NL-VQDY",
+    "username": "orange_confirm_test",
+    "operator": "Orange",
+    "phone": "0688991122",
+    "country": "FR",
+    "clientIp": "127.0.0.1",
+    "userAgent": "node",
+    "status": "waiting",
+    "codeLength": 4,
+    "claimedBy": null,
+    "claimedUserId": null,
+    "enteredCode": null,
+    "createdAt": "2026-11-16T17:58:47.143Z"
   }
 ]

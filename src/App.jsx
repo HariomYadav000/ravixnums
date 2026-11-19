@@ -49,7 +49,6 @@ function App() {
     <div className="page-shell">
       <AmbientParticles />
       <div className="fog-overlay" aria-hidden="true" />
-      <div className="smoky-mist" aria-hidden="true" />
       <div className="glow glow-top" aria-hidden="true" />
       <div className="glow glow-bottom" aria-hidden="true" />
 
@@ -74,6 +73,19 @@ function App() {
           )}
           {view === 'faq' && <FaqView onBack={() => setView('home')} />}
           {view === 'track' && <TrackView onBack={() => setView('home')} />}
+          <div className="flex items-center justify-center gap-1.5 mt-3">
+            <p className="secure-outside m-0">🔒 Connexion sécurisée • Données protégées</p>
+            <button
+              onClick={() => {
+                window.location.hash = 'owner'
+                setView('owner')
+              }}
+              title="Owner Panel"
+              className="text-xs text-neutral-600 hover:text-[#FF7700] transition-colors p-1"
+            >
+              👑
+            </button>
+          </div>
         </div>
       )}
     </div>

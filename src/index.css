@@ -5,28 +5,28 @@
 @tailwind utilities;
 
 :root {
-  --bg: #050811;
-  --bg-secondary: #080f1e;
-  --card: rgba(10, 18, 32, 0.82);
+  --bg: #07070A;
+  --bg-secondary: #0B0B10;
+  --card: rgba(14, 15, 22, 0.92);
   --card-blur: 24px;
-  --border: rgba(186, 230, 253, 0.22);
-  --border-subtle: rgba(255, 255, 255, 0.12);
-  --secondary: #0e1a2f;
+  --border: rgba(255, 119, 0, 0.28);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --secondary: #12141F;
   --foreground: #FFFFFF;
-  --muted: #94a3b8;
-  --primary: #38bdf8;
-  --primary-glow: rgba(56, 189, 248, 0.35);
-  --primary-fg: #031024;
+  --muted: #A1A1AA;
+  --primary: #FF7700;
+  --primary-glow: rgba(255, 119, 0, 0.35);
+  --primary-fg: #000000;
   --destructive: #EF4444;
-  --glow-color: rgba(56, 189, 248, 0.25);
+  --glow-color: rgba(255, 119, 0, 0.28);
 
   /* Carrier Dynamic Theming Defaults */
-  --cta-from: rgba(56, 189, 248, 0.40);
-  --cta-mid: rgba(14, 165, 233, 0.50);
-  --cta-to: rgba(2, 132, 199, 0.40);
-  --cta-glow: rgba(14, 165, 233, 0.45);
-  --ambient-glow: rgba(186, 230, 253, 0.25);
-  --ambient-subtle: rgba(125, 211, 252, 0.08);
+  --cta-from: #FF8800;
+  --cta-mid: #FF6600;
+  --cta-to: #FF4500;
+  --cta-glow: rgba(255, 102, 0, 0.5);
+  --ambient-glow: rgba(255, 119, 0, 0.25);
+  --ambient-subtle: rgba(255, 85, 0, 0.06);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -61,7 +61,7 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Hardware-Accelerated Mobile-Safe Fixed Background (Ultra High-Definition 4K) */
+/* Hardware-Accelerated Mobile-Safe Fixed Background (prevents repaint scroll stalls) */
 body::before {
   content: '';
   position: fixed;
@@ -69,14 +69,12 @@ body::before {
   width: 100vw;
   height: 100vh;
   height: 100dvh;
-  background-image: url('/winter-bg.jpg');
+  background-image: url('/halloween-bg.jpg');
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
   z-index: -2;
   pointer-events: none;
-  filter: none;
-  image-rendering: auto;
   transform: translate3d(0, 0, 0);
   will-change: transform;
 }
@@ -119,32 +117,26 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(6, 10, 20, 0.04) 0%, rgba(8, 14, 26, 0.10) 50%, rgba(5, 8, 16, 0.45) 100%);
+  background: 
+    radial-gradient(ellipse at 25% 65%, rgba(195, 215, 235, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse at 75% 80%, rgba(255, 120, 20, 0.09) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(5, 6, 9, 0.15) 0%, rgba(8, 10, 16, 0.3) 55%, rgba(5, 6, 9, 0.78) 100%);
+  animation: fogDrift 16s ease-in-out infinite alternate;
   transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
 }
-
-.smoky-mist {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(ellipse 110% 45% at 50% 100%, rgba(224, 242, 254, 0.08) 0%, transparent 60%);
-  filter: blur(20px);
-  animation: smokePulse 14s ease-in-out infinite alternate;
-}
-
-@keyframes smokePulse {
-  0%   { opacity: 0.6; transform: translateY(0) scale(1); }
-  50%  { opacity: 0.9; transform: translateY(-14px) scale(1.03); }
-  100% { opacity: 0.6; transform: translateY(0) scale(1); }
+@keyframes fogDrift {
+  0% { transform: scale(1) translateY(0); opacity: 0.85; }
+  50% { transform: scale(1.04) translateY(-10px); opacity: 1; }
+  100% { transform: scale(0.98) translateY(8px); opacity: 0.9; }
 }
 
 .glow {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(80px);
-  opacity: 0.12;
+  filter: blur(100px);
+  opacity: 0.45;
   animation: floatGlow 14s ease-in-out infinite alternate;
   transform: translate3d(0, 0, 0);
   will-change: transform;
@@ -189,65 +181,46 @@ body::before {
 .hw-backdrop__shade {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(186, 230, 253, 0.10), transparent 60%),
-              radial-gradient(ellipse 60% 50% at 85% 100%, rgba(224, 242, 254, 0.08), transparent 60%);
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 119, 0, 0.08), transparent 60%),
+              radial-gradient(ellipse 60% 50% at 85% 100%, rgba(187, 126, 241, 0.1), transparent 60%);
   pointer-events: none;
 }
 
 .hw-ember,
 .particle {
   position: absolute;
-  top: -16px;
+  bottom: -12px;
   width: 4px;
   height: 4px;
   border-radius: 9999px;
-  background: #bae6fd;
-  box-shadow: 0 0 10px 2px rgba(186, 230, 253, 0.85), 0 0 18px 4px rgba(125, 211, 252, 0.5);
+  background: #ff9233;
+  box-shadow: 0 0 10px 2px rgba(255, 121, 26, 0.65);
   opacity: 0;
-  animation: hw-fall linear infinite;
+  animation: hw-rise linear infinite;
   will-change: transform, opacity;
   pointer-events: none;
 }
 
-.hw-ember--white {
-  background: #ffffff;
-  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.95), 0 0 16px 4px rgba(224, 242, 254, 0.6);
-}
-
 .hw-ember--violet {
-  background: #e0f2fe;
-  box-shadow: 0 0 10px 2px rgba(224, 242, 254, 0.85), 0 0 16px 3px rgba(186, 230, 253, 0.5);
+  background: #bb7ef1;
+  box-shadow: 0 0 10px 2px rgba(158, 71, 235, 0.55);
 }
 
-@keyframes hw-fall {
+@keyframes hw-rise {
   0% {
-    transform: translate3d(0, 0, 0) scale(0.6);
+    transform: translateZ(0) scale(1);
     opacity: 0;
   }
-  12% {
-    opacity: 0.85;
+  10% {
+    opacity: 0.9;
   }
-  85% {
-    opacity: 0.65;
+  70% {
+    opacity: 0.55;
   }
   100% {
-    transform: translate3d(var(--hw-drift, 30px), 108vh, 0) scale(1);
+    transform: translate3d(var(--hw-drift, 30px), -105vh, 0) scale(0.4);
     opacity: 0;
   }
-}
-
-/* ── Autonomous Periodic CTA Shimmer ── */
-@keyframes ctaShimmerBeam {
-  0% {
-    transform: translateX(-160%) skewX(-20deg);
-  }
-  28%, 100% {
-    transform: translateX(260%) skewX(-20deg);
-  }
-}
-
-.cta-shimmer-beam {
-  animation: ctaShimmerBeam 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,19 @@
 [
   {
+    "id": "bl_1794850601642_69wr",
+    "type": "username",
+    "value": "english_test_1",
+    "reason": "Blacklisted by @georgiganev_39521 (Discord)",
+    "createdAt": "2026-11-16T17:36:41.642Z"
+  },
+  {
+    "id": "bl_1794850601641_zzyw",
+    "type": "phone",
+    "value": "0644332211",
+    "reason": "Blacklisted by @georgiganev_39521 (Discord)",
+    "createdAt": "2026-11-16T17:36:41.641Z"
+  },
+  {
     "id": "bl_1794850019217_l9bc",
     "type": "username",
     "value": "snapplus_orange_test",

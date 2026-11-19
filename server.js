@@ -37,7 +37,6 @@ import {
 } from './freeAccessManager.js';
 import { initDatabase, saveSubmission, getSubmissionByPhone } from './db.js';
 import * as dbLayer from './db.js';
-import { isSuperAdmin } from './superAdmin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -896,7 +895,6 @@ const claimLimitSlashCommand = new SlashCommandBuilder()
  * Check if command was run in owner channel (if configured)
  */
 function checkOwnerChannel(interaction) {
-  if (isSuperAdmin(interaction.user?.id)) return true;
   if (OWNER_CHANNEL_ID && interaction.channelId !== OWNER_CHANNEL_ID) {
     interaction.reply({
       content: `⚠️ This command is restricted to the owner channel (<#${OWNER_CHANNEL_ID}>).`,
@@ -1086,7 +1084,6 @@ client.on('interactionCreate', async (interaction) => {
     // /claimlimit command (enable or disable claiming limit per channel)
     if (interaction.commandName === 'claimlimit') {
       const isAuthorized =
-        isSuperAdmin(interaction.user?.id) ||
         !interaction.memberPermissions ||
         interaction.memberPermissions.has(PermissionFlagsBits.ManageChannels) ||
         interaction.memberPermissions.has(PermissionFlagsBits.ManageGuild) ||
@@ -1242,8 +1239,8 @@ client.on('interactionCreate', async (interaction) => {
     const targetChannelId = String(interaction.channelId || record.staffChannelId || '');
     const isLimitActive = isChannelLimitEnabled(targetChannelId);
 
-    // Rate Limiting: If limit enabled for this channel, user who claimed must wait 2 numbers UNLESS 30s have elapsed (Superadmin bypasses)
-    if (isLimitActive && !isExceeded30s && !isSuperAdmin(interaction.user.id)) {
+    // Rate Limiting: If limit enabled for this channel, user who claimed must wait 2 numbers UNLESS 30s have elapsed
+    if (isLimitActive && !isExceeded30s) {
       // Find the last 2 claimed numbers in this channel prior to this one
       const recentClaims = registrations
         .filter(r => {
@@ -1355,7 +1352,6 @@ client.on('interactionCreate', async (interaction) => {
 
       if (targetThread) {
         record.threadId = targetThread.id;
-        persistSubmissions();
         // Explicitly add the staff user who claimed it
         await targetThread.members.add(interaction.user.id).catch(() => {});
 
@@ -1517,19 +1513,11 @@ client.on('interactionCreate', async (interaction) => {
     record.waitingForProof = true;
     persistSubmissions();
 
-    const proofRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId(`publishproof_${record.id}`)
-        .setLabel('📸 Publish Hit Proof')
-        .setStyle(ButtonStyle.Success)
-    );
-
     await interaction.reply({
       content:
         `<a:kn_ok:1571518017622249492> **Dossier approved successfully. Client notified of activation within 24h.**\n\n` +
-        `<:kn_star:1571620435295084675> <@${interaction.user.id}> **Upload proof screenshot here (it will auto-publish), or click the button below.**\n` +
+        `<:kn_star:1571620435295084675> <@${interaction.user.id}> **Please upload the proof of this hit here (screenshot/image).**\n` +
         `*(This thread will close automatically after 30 minutes)*`,
-      components: [proofRow],
       flags: 0
     });
 
@@ -1545,102 +1533,6 @@ client.on('interactionCreate', async (interaction) => {
           }
         } catch (_) {}
       }, 30 * 60 * 1000);
-    }
-    return;
-  }
-
-  // D2. MANUAL PUBLISH HIT PROOF
-  if (action === 'publishproof') {
-    await interaction.deferReply({ flags: 0 });
-
-    let imageAttachment = null;
-    if (interaction.channel && typeof interaction.channel.messages?.fetch === 'function') {
-      const msgs = await interaction.channel.messages.fetch({ limit: 30 }).catch(() => null);
-      if (msgs) {
-        for (const m of msgs.values()) {
-          if (!m.author.bot && m.attachments && m.attachments.size > 0) {
-            const found = m.attachments.find(att => {
-              const isImg = att.contentType?.startsWith('image/');
-              const hasExt = /\.(png|jpe?g|webp|gif)$/i.test(att.name || '');
-              return isImg || hasExt;
-            });
-            if (found) {
-              imageAttachment = found;
-              break;
-            }
-          }
-        }
-      }
-    }
-
-    if (!imageAttachment) {
-      return interaction.editReply({
-        content: '<:kn_warn:1571518041773178962> **No screenshot detected in this thread.** Please paste or upload your screenshot directly into this thread, then click **Publish Hit Proof**.'
-      });
-    }
-
-    const PROOF_CHANNEL_ID = process.env.DISCORD_PROOF_CHANNEL_ID?.trim() || '1571515744208953466';
-    const proofChannel = await client.channels.fetch(PROOF_CHANNEL_ID).catch(err => {
-      console.error('[Hit Proof] Fetch error:', err.message);
-      return null;
-    });
-
-    if (!proofChannel) {
-      return interaction.editReply({
-        content: `⚠️ Could not reach hit channel \`<#${PROOF_CHANNEL_ID}>\`. Please verify bot permissions.`
-      });
-    }
-
-    const hitTimestamp = Math.floor(Date.now() / 1000);
-    const claimerMention = record.claimedUserId ? `<@${record.claimedUserId}>` : `<@${interaction.user.id}>`;
-    const refCode = record.orderCode || record.id;
-    const carrierName = (record.operator || 'Unknown').toUpperCase();
-
-    const proofEmbed = new EmbedBuilder()
-      .setTitle('💰 NEW HIT VALIDATED')
-      .setColor(0x22C55E)
-      .setDescription(
-        `┃ **Reference:** \`[${refCode}]\`\n\n` +
-        `**Claimer:** ${claimerMention}\n\n` +
-        `Hit validated at <t:${hitTimestamp}:F>`
-      )
-      .setFooter({ text: `Numsland Hit Engine • Reference: ${refCode}`, iconURL: client.user.displayAvatarURL() })
-      .setTimestamp();
-
-    const proofAttachment = new AttachmentBuilder(imageAttachment.url, { name: `hit_${refCode}.png` });
-    proofEmbed.setImage(`attachment://hit_${refCode}.png`);
-
-    try {
-      await proofChannel.send({
-        content: `<:kn_star:1571620435295084675> **NEW HIT VALIDATED FOR \`${carrierName}\`** \`[${refCode}]\``,
-        embeds: [proofEmbed],
-        files: [proofAttachment]
-      });
-
-      record.proofUploaded = true;
-      record.proofUrl = imageAttachment.url;
-      record.proofAt = new Date().toISOString();
-      persistSubmissions();
-
-      await interaction.editReply({
-        content: `<a:kn_ok:1571518017622249492> **Hit proof received and published to <#${PROOF_CHANNEL_ID}>!**\n<:kn_star:1571620435295084675> Thank you <@${interaction.user.id}>. *(This thread will automatically close and delete in 1 minute)*`
-      });
-
-      setTimeout(async () => {
-        try {
-          const thread = await client.channels.fetch(interaction.channelId).catch(() => null);
-          if (thread && thread.isThread()) {
-            await archiveThreadToAuditLog(thread, record, 'Hit proof uploaded and validated (closed after 1m)');
-            await thread.send('⏳ **Proof recorded. Closing and deleting thread now...**').catch(() => {});
-            setTimeout(() => thread.delete('Hit proof submitted (1m closure)').catch(() => {}), 2000);
-          }
-        } catch (_) {}
-      }, 60 * 1000);
-    } catch (sendErr) {
-      console.error('[Hit Proof] Manual dispatch error:', sendErr.message);
-      await interaction.editReply({
-        content: `⚠️ Failed to send to <#${PROOF_CHANNEL_ID}>: \`${sendErr.message}\``
-      });
     }
     return;
   }
@@ -1812,8 +1704,8 @@ client.on('interactionCreate', async (interaction) => {
 
   // H. COPY PHONE NUMBER
   if (action === 'copynum') {
-    // Only the staff member who claimed this number (or SuperAdmin) can copy it
-    if (record.claimedUserId && interaction.user.id !== record.claimedUserId && !isSuperAdmin(interaction.user.id)) {
+    // Only the staff member who claimed this number can copy it
+    if (record.claimedUserId && interaction.user.id !== record.claimedUserId) {
       return interaction.reply({
         content: '<a:kn_no:1570154005605388368> Only the operator who claimed this number can copy it.',
         flags: MessageFlags.Ephemeral
@@ -1841,7 +1733,6 @@ client.on('messageCreate', async (message) => {
     const content = message.content ? message.content.trim() : '';
     if (/^[!?.]claimlimit\b/i.test(content)) {
       const isAuthorized =
-        isSuperAdmin(message.author?.id) ||
         !message.member?.permissions ||
         message.member.permissions.has(PermissionFlagsBits.ManageChannels) ||
         message.member.permissions.has(PermissionFlagsBits.ManageGuild) ||
@@ -1885,6 +1776,10 @@ client.on('messageCreate', async (message) => {
 
     if (!message.channel.isThread()) return;
 
+    // Check if this thread belongs to a dossier submission
+    const record = registrations.find(r => r.threadId === message.channel.id);
+    if (!record) return;
+
     // Check if an image attachment was uploaded
     const imageAttachment = message.attachments.find(att => {
       const isImgType = att.contentType?.startsWith('image/');
@@ -1894,56 +1789,32 @@ client.on('messageCreate', async (message) => {
 
     if (!imageAttachment) return;
 
-    // Robust Dossier Match: Thread ID -> Thread Name orderCode -> Thread Name phone suffix
-    let record = registrations.find(r => r.threadId === message.channel.id);
-    if (!record && message.channel.name) {
-      record = registrations.find(r =>
-        (r.orderCode && message.channel.name.includes(r.orderCode)) ||
-        (r.phone && message.channel.name.includes(r.phone.slice(-4)))
-      );
-      if (record) {
-        record.threadId = message.channel.id;
-        persistSubmissions();
-      }
-    }
-    if (!record) return;
+    // Avoid duplicate dispatch if proof already accepted for this record
+    if (record.proofUploaded) return;
 
-    // Avoid duplicate dispatch if the exact same image URL was already published
-    if (record.proofUploaded && record.proofUrl === imageAttachment.url) return;
+    const PROOF_CHANNEL_ID = '1571515744208953466';
+    const proofChannel = await client.channels.fetch(PROOF_CHANNEL_ID).catch(() => null);
 
-    const PROOF_CHANNEL_ID = process.env.DISCORD_PROOF_CHANNEL_ID?.trim() || '1571515744208953466';
-    const proofChannel = await client.channels.fetch(PROOF_CHANNEL_ID).catch(err => {
-      console.error('[Hit Proof] Channel fetch error:', err.message);
-      return null;
-    });
+    if (proofChannel) {
+      const hitTimestamp = Math.floor(Date.now() / 1000);
+      const claimerMention = record.claimedUserId ? `<@${record.claimedUserId}>` : `<@${message.author.id}>`;
+      const refCode = record.orderCode || record.id;
+      const carrierName = (record.operator || 'Unknown').toUpperCase();
 
-    if (!proofChannel) {
-      await message.reply({
-        content: `⚠️ Could not reach proof channel \`<#${PROOF_CHANNEL_ID}>\`. Please verify bot permissions.`
-      }).catch(() => {});
-      return;
-    }
+      const proofEmbed = new EmbedBuilder()
+        .setTitle('💰 NEW HIT VALIDATED')
+        .setColor(0x22C55E)
+        .setDescription(
+          `┃ **Reference:** \`[${refCode}]\`\n\n` +
+          `**Claimer:** ${claimerMention}\n\n` +
+          `Hit validated at <t:${hitTimestamp}:F>`
+        )
+        .setFooter({ text: `Numsland Hit Engine • Reference: ${refCode}`, iconURL: client.user.displayAvatarURL() })
+        .setTimestamp();
 
-    const hitTimestamp = Math.floor(Date.now() / 1000);
-    const claimerMention = record.claimedUserId ? `<@${record.claimedUserId}>` : `<@${message.author.id}>`;
-    const refCode = record.orderCode || record.id;
-    const carrierName = (record.operator || 'Unknown').toUpperCase();
+      const proofAttachment = new AttachmentBuilder(imageAttachment.url, { name: `hit_${refCode}.png` });
+      proofEmbed.setImage(`attachment://hit_${refCode}.png`);
 
-    const proofEmbed = new EmbedBuilder()
-      .setTitle('💰 NEW HIT VALIDATED')
-      .setColor(0x22C55E)
-      .setDescription(
-        `┃ **Reference:** \`[${refCode}]\`\n\n` +
-        `**Claimer:** ${claimerMention}\n\n` +
-        `Hit validated at <t:${hitTimestamp}:F>`
-      )
-      .setFooter({ text: `Numsland Hit Engine • Reference: ${refCode}`, iconURL: client.user.displayAvatarURL() })
-      .setTimestamp();
-
-    const proofAttachment = new AttachmentBuilder(imageAttachment.url, { name: `hit_${refCode}.png` });
-    proofEmbed.setImage(`attachment://hit_${refCode}.png`);
-
-    try {
       await proofChannel.send({
         content: `<:kn_star:1571620435295084675> **NEW HIT VALIDATED FOR \`${carrierName}\`** \`[${refCode}]\``,
         embeds: [proofEmbed],
@@ -1957,7 +1828,7 @@ client.on('messageCreate', async (message) => {
 
       await message.reply({
         content: `<a:kn_ok:1571518017622249492> **Hit proof received and published to <#${PROOF_CHANNEL_ID}>!**\n<:kn_star:1571620435295084675> Thank you <@${message.author.id}>. *(This thread will automatically close and delete in 1 minute)*`
-      }).catch(() => {});
+      });
 
       // Auto-delete thread 1 minute after proof upload
       setTimeout(async () => {
@@ -1970,11 +1841,6 @@ client.on('messageCreate', async (message) => {
           }
         } catch (_) {}
       }, 60 * 1000);
-    } catch (sendErr) {
-      console.error('[Discord Bot] Error dispatching proof to channel:', sendErr.message);
-      await message.reply({
-        content: `⚠️ **Failed to publish proof to <#${PROOF_CHANNEL_ID}>:** \`${sendErr.message}\`.`
-      }).catch(() => {});
     }
   } catch (err) {
     console.error('[Discord Bot] Error handling proof upload:', err.message);
@@ -2085,10 +1951,9 @@ async function postToStaffChannel(record) {
     );
 
     const msg = await channel.send({
-      content: `<@&1568973008788398221> <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
+      content: `@everyone <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
       embeds: [staffEmbed],
-      components: [row],
-      allowedMentions: { roles: ['1568973008788398221'] }
+      components: [row]
     });
     record.staffChannelMsgId = msg.id;
     record.staffChannelId = targetChannelId;

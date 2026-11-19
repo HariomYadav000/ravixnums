@@ -32,24 +32,22 @@ export default function FaqView({ onBack }) {
   const [openIndex, setOpenIndex] = useState(null)
 
   return (
-    <div className="w-full max-w-[420px] mx-auto py-4">
+    <div className="w-full max-w-[400px] mx-auto py-4">
       <div
-        className="rounded-[28px] px-6 py-8 shadow-2xl relative overflow-hidden"
+        className="rounded-[28px] px-6 py-8 shadow-2xl"
         style={{
-          background: 'linear-gradient(165deg, rgba(12, 20, 36, 0.82) 0%, rgba(8, 14, 26, 0.88) 100%)',
-          backdropFilter: 'blur(28px)',
-          WebkitBackdropFilter: 'blur(28px)',
-          border: '1px solid rgba(186, 230, 253, 0.22)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.3)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 32px rgba(56, 189, 248, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.18)',
+          backgroundColor: '#14110e',
+          border: '1px solid rgba(255, 146, 51, 0.22)',
+          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
         }}
       >
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-1.5 text-xs mb-6 font-semibold transition-colors text-slate-300 hover:text-white cursor-pointer"
+          className="flex items-center gap-1.5 text-xs mb-6 font-semibold transition-colors hover:text-white"
+          style={{ color: '#a89a8c' }}
         >
-          <ArrowLeft className="w-4 h-4 text-[#38bdf8]" />
+          <ArrowLeft className="w-4 h-4 text-[#f97316]" />
           <span>Retour</span>
         </button>
 
@@ -68,28 +66,26 @@ export default function FaqView({ onBack }) {
                 key={i}
                 className="rounded-xl overflow-hidden transition-all duration-200"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  backdropFilter: 'blur(10px)',
-                  WebkitBackdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  backgroundColor: '#1c1815',
+                  border: '1px solid #2e241d',
                 }}
               >
                 <button
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between px-4 py-3.5 text-left transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-4 py-3.5 text-left transition-colors"
                 >
                   <span className="text-sm font-semibold text-white leading-snug pr-2">
                     {item.q}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#38bdf8] flex-shrink-0 transition-transform duration-200 ${
+                    className={`w-4 h-4 text-[#f97316] flex-shrink-0 transition-transform duration-200 ${
                       isOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-1 text-xs leading-relaxed text-slate-300">
+                  <div className="px-4 pb-4 pt-1 text-xs leading-relaxed" style={{ color: '#a89a8c' }}>
                     <p>{item.a}</p>
                   </div>
                 )}
@@ -97,6 +93,10 @@ export default function FaqView({ onBack }) {
             )
           })}
         </div>
+
+        <p className="text-xs text-center mt-6" style={{ color: '#5e5246' }}>
+          🔒 Connexion sécurisée • Données protégées
+        </p>
       </div>
     </div>
   )

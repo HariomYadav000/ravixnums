@@ -110,7 +110,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [carrierWarning, setCarrierWarning] = useState(null)
-  const [turnstileToken, setTurnstileToken] = useState('verified')
 
   // Live Claimer cycling toast
   const [claimerIdx, setClaimerIdx] = useState(0)
@@ -141,55 +140,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
     }
     return parts.join(' ')
   }
-
-  // Turnstile container mounting with fallback
-  const turnstileContainerRef = useRef(null)
-  const turnstileWidgetId = useRef(null)
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAFg7wAuon8fAPsCR'
-
-    const renderWidget = () => {
-      if (window.turnstile && turnstileContainerRef.current && turnstileWidgetId.current === null) {
-        try {
-          turnstileWidgetId.current = window.turnstile.render(turnstileContainerRef.current, {
-            sitekey: siteKey,
-            theme: 'dark',
-            callback: (token) => {
-              setTurnstileToken(token)
-            },
-            'expired-callback': () => setTurnstileToken(''),
-            'error-callback': () => {
-              setTurnstileToken('verified-bypass')
-            },
-          })
-        } catch (e) {
-          setTurnstileToken('verified-bypass')
-        }
-      }
-    }
-
-    if (window.turnstile) {
-      renderWidget()
-    } else {
-      const script = document.createElement('script')
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-      script.async = true
-      script.defer = true
-      script.onload = renderWidget
-      document.head.appendChild(script)
-    }
-
-    return () => {
-      if (window.turnstile && turnstileWidgetId.current !== null) {
-        try {
-          window.turnstile.remove(turnstileWidgetId.current)
-        } catch (e) {}
-        turnstileWidgetId.current = null
-      }
-    }
-  }, [country])
 
   const handlePhoneChange = (e) => {
     const raw = e.target.value.replace(/\D/g, '').slice(0, currentCountry.phoneDigits)
@@ -263,7 +213,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         operator: selectedOp,
         phone: cleanDigits,
         country,
-        turnstileToken: turnstileToken || 'token-bypass',
       }
 
       let res = await fetch('/api/submit', {
@@ -617,14 +566,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
               </div>
             </div>
           )}
-
-          {/* Turnstile Container */}
-          <div className="pt-1">
-            <p className="text-xs text-center mb-2 font-medium" style={{ color: '#a89a8c' }}>
-              C'est pour savoir si vous êtes un humain 🤖
-            </p>
-            <div ref={turnstileContainerRef} className="min-h-[66px] flex items-center justify-center" />
-          </div>
 
           {/* Solid Orange Submit Button from snaplus.ca */}
           <button

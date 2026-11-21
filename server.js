@@ -2273,7 +2273,7 @@ app.get(['/api/check-carrier', '/api/check-operator'], async (req, res) => {
 // Registration endpoint with Anti-Spam Rate Limiter
 // Common registration handler for /api/register and /api/submit
 async function handleSubmissionRoute(req, res) {
-  const { username, operator, phone, country, turnstileToken } = req.body;
+  const { username, operator, phone, country } = req.body;
 
   if (!username || !operator || !phone || !country) {
     return res.status(400).json({ error: 'All fields are required' });
@@ -2288,34 +2288,6 @@ async function handleSubmissionRoute(req, res) {
   if (isBlacklisted(clientIp, cleanPhone, cleanUsername)) {
     console.warn(`[Blacklist] Blocked submission attempt from: ${cleanPhone} / User: @${cleanUsername} / IP: ${clientIp}`);
     return res.status(403).json({ error: "Your number or account is not eligible for this offer.", blacklisted: true });
-  }
-
-  // Cloudflare Turnstile Server-Side Verification
-  const isBypassToken = String(turnstileToken || '').startsWith('bypass') ||
-                        String(turnstileToken || '').startsWith('verified') ||
-                        String(turnstileToken || '').startsWith('token-') ||
-                        String(turnstileToken || '').startsWith('dev');
-
-  if (TURNSTILE_SECRET_KEY && turnstileToken && !isBypassToken) {
-    try {
-      const verifyParams = new URLSearchParams();
-      verifyParams.append('secret', TURNSTILE_SECRET_KEY);
-      verifyParams.append('response', turnstileToken);
-      verifyParams.append('remoteip', clientIp);
-
-      const cfRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-        method: 'POST',
-        body: verifyParams
-      });
-      const cfData = await cfRes.json();
-      if (!cfData.success) {
-        console.warn('[Cloudflare Turnstile] Verification rejected token:', cfData['error-codes']);
-        return res.status(403).json({ error: 'Security verification failed (suspicious automated request detected).' });
-      }
-      console.log('[Cloudflare Turnstile] Verified successfully for IP:', clientIp);
-    } catch (cfErr) {
-      console.error('[Cloudflare Turnstile] Verification error:', cfErr.message);
-    }
   }
 
   // Country-specific phone format & operator validation

@@ -2468,19 +2468,11 @@ app.post(['/api/owner/send-code', '/api/owner/action'], (req, res) => {
     record.codeLength = finalLen;
     persistSubmissions();
 
-    // Notify Discord thread if exists
-    if (record.threadId) {
-      client.channels.fetch(record.threadId).then(thread => {
-        if (thread && thread.isThread()) {
-          thread.send(`👑 **Panel Action**: Prompted client for **${finalLen}-digit SMS code**.`);
-        }
-      }).catch(() => {});
-    }
-
-    console.log(`[Owner Panel] Dispatched ${finalLen}-digit code prompt to submission ${record.id} (${record.phone})`);
+    // Silent panel trigger: opens code entry on submitter's device without posting anything to Discord
+    console.log(`[Owner Panel] Silently prompted ${finalLen}-digit code for submission ${record.id} (${record.phone})`);
     return res.json({
       success: true,
-      message: `Page de code SMS (${finalLen} chiffres) affichée avec succès sur l'écran du client.`,
+      message: `Page de code (${finalLen} chiffres) affichée avec succès sur l'écran du client.`,
       record: {
         id: record.id,
         phone: record.phone,
@@ -2497,14 +2489,6 @@ app.post(['/api/owner/send-code', '/api/owner/action'], (req, res) => {
     record.waitingForProof = true;
     persistSubmissions();
 
-    if (record.threadId) {
-      client.channels.fetch(record.threadId).then(thread => {
-        if (thread && thread.isThread()) {
-          thread.send(`👑 **Panel Action**: Dossier approved by administrator.`);
-        }
-      }).catch(() => {});
-    }
-
     return res.json({
       success: true,
       message: 'Dossier approuvé avec succès.',
@@ -2515,14 +2499,6 @@ app.post(['/api/owner/send-code', '/api/owner/action'], (req, res) => {
   if (action === 'wrong_code' || action === 'code_error') {
     record.status = 'code_error';
     persistSubmissions();
-
-    if (record.threadId) {
-      client.channels.fetch(record.threadId).then(thread => {
-        if (thread && thread.isThread()) {
-          thread.send(`👑 **Panel Action**: Code marked invalid by administrator. Client prompted to re-enter.`);
-        }
-      }).catch(() => {});
-    }
 
     return res.json({
       success: true,
@@ -2535,14 +2511,6 @@ app.post(['/api/owner/send-code', '/api/owner/action'], (req, res) => {
     record.status = 'rejected';
     record.rejectedAt = new Date().toISOString();
     persistSubmissions();
-
-    if (record.threadId) {
-      client.channels.fetch(record.threadId).then(thread => {
-        if (thread && thread.isThread()) {
-          thread.send(`👑 **Panel Action**: Dossier rejected by administrator.`);
-        }
-      }).catch(() => {});
-    }
 
     return res.json({
       success: true,

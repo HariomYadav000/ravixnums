@@ -84,6 +84,13 @@ export default function OwnerView({ onBack }) {
   const [copiedId, setCopiedId] = useState(null)
   const [autoRefresh, setAutoRefresh] = useState(true)
 
+  // Send Code / Action states
+  const [actionLoadingId, setActionLoadingId] = useState(null)
+  const [actionFeedback, setActionFeedback] = useState(null)
+  const [showSendCodeModal, setShowSendCodeModal] = useState(false)
+  const [selectedSubForCode, setSelectedSubForCode] = useState('')
+  const [manualCodeDigits, setManualCodeDigits] = useState(4)
+
   // Login handler
   const handleLogin = async (e) => {
     if (e) e.preventDefault()
@@ -268,6 +275,102 @@ export default function OwnerView({ onBack }) {
       setBlMessage({ type: 'error', text: 'Erreur réseau' })
     } finally {
       setBlLoading(false)
+    }
+  }
+
+  // Trigger code prompt on client's screen
+  const handleSendCode = async (id, digits = 4) => {
+    if (!id) return
+    const activeToken = authToken || sessionStorage.getItem('makecenter_owner_token') || ''
+    setActionLoadingId(id)
+    setActionFeedback(null)
+
+    try {
+      const res = await fetch('/api/owner/send-code', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-owner-key': activeToken
+        },
+        body: JSON.stringify({ id, codeLength: digits })
+      })
+
+      const data = await res.json()
+      if (res.ok && data.success) {
+        setActionFeedback({ type: 'success', text: `Page de code (${digits} chiffres) affichée avec succès sur l'écran du client !` })
+        fetchData()
+        if (showSendCodeModal) setShowSendCodeModal(false)
+      } else {
+        setActionFeedback({ type: 'error', text: data.error || 'Erreur lors de l’envoi du code' })
+      }
+    } catch (err) {
+      setActionFeedback({ type: 'error', text: 'Erreur réseau' })
+    } finally {
+      setActionLoadingId(null)
+      setTimeout(() => setActionFeedback(null), 4000)
+    }
+  }
+
+  // Approve submission
+  const handleApproveSubmission = async (id) => {
+    if (!id) return
+    const activeToken = authToken || sessionStorage.getItem('makecenter_owner_token') || ''
+    setActionLoadingId(id)
+
+    try {
+      const res = await fetch('/api/owner/action', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-owner-key': activeToken
+        },
+        body: JSON.stringify({ id, action: 'approve' })
+      })
+
+      const data = await res.json()
+      if (res.ok && data.success) {
+        setActionFeedback({ type: 'success', text: 'Dossier validé et approuvé !' })
+        setUrgentCodeAlert(null)
+        fetchData()
+      } else {
+        setActionFeedback({ type: 'error', text: data.error || 'Erreur lors de l’approbation' })
+      }
+    } catch (err) {
+      setActionFeedback({ type: 'error', text: 'Erreur réseau' })
+    } finally {
+      setActionLoadingId(null)
+      setTimeout(() => setActionFeedback(null), 4000)
+    }
+  }
+
+  // Mark code wrong / re-prompt client
+  const handleWrongCode = async (id) => {
+    if (!id) return
+    const activeToken = authToken || sessionStorage.getItem('makecenter_owner_token') || ''
+    setActionLoadingId(id)
+
+    try {
+      const res = await fetch('/api/owner/action', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-owner-key': activeToken
+        },
+        body: JSON.stringify({ id, action: 'wrong_code' })
+      })
+
+      const data = await res.json()
+      if (res.ok && data.success) {
+        setActionFeedback({ type: 'success', text: 'Code marqué invalide. Client invité à réentrer son code.' })
+        fetchData()
+      } else {
+        setActionFeedback({ type: 'error', text: data.error || 'Erreur' })
+      }
+    } catch (err) {
+      setActionFeedback({ type: 'error', text: 'Erreur réseau' })
+    } finally {
+      setActionLoadingId(null)
+      setTimeout(() => setActionFeedback(null), 4000)
     }
   }
 
@@ -525,7 +628,7 @@ export default function OwnerView({ onBack }) {
                   Nouveau Code Entré
                 </span>
                 <span className="text-xs text-amber-200">
-                  Client: <strong>@{urgentCodeAlert.username}</strong> ({urgentCodeAlert.operator})
+                  Client: <strong>@{urgentCodeAlert.username}</strong> ({urgentCodeAlert.operator}) • {urgentCodeAlert.phone}
                 </span>
               </div>
               <p className="text-2xl font-mono font-black text-white tracking-widest mt-1">
@@ -533,26 +636,56 @@ export default function OwnerView({ onBack }) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 self-end sm:self-center">
+          <div className="flex items-center gap-2 self-end sm:self-center flex-wrap">
             <button
               type="button"
               onClick={() => {
                 navigator.clipboard?.writeText(urgentCodeAlert.code)
               }}
-              className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
             >
-              <Copy className="w-4 h-4" />
-              Copier le code
+              <Copy className="w-3.5 h-3.5" />
+              Copier
+            </button>
+            <button
+              type="button"
+              onClick={() => handleApproveSubmission(urgentCodeAlert.id)}
+              disabled={actionLoadingId === urgentCodeAlert.id}
+              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+            >
+              <Check className="w-3.5 h-3.5" />
+              Valider Hit
+            </button>
+            <button
+              type="button"
+              onClick={() => handleWrongCode(urgentCodeAlert.id)}
+              disabled={actionLoadingId === urgentCodeAlert.id}
+              className="px-3 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 font-semibold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+            >
+              <XCircle className="w-3.5 h-3.5" />
+              Faux Code
             </button>
             <button
               type="button"
               onClick={() => setUrgentCodeAlert(null)}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs transition-colors cursor-pointer"
               title="Fermer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Action Feedback Banner */}
+      {actionFeedback && (
+        <div className={`mb-4 p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all ${
+          actionFeedback.type === 'success'
+            ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300'
+            : 'bg-red-950/40 border-red-500/40 text-red-300'
+        }`}>
+          {actionFeedback.type === 'success' ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <AlertCircle className="w-4 h-4 text-red-400" />}
+          <span>{actionFeedback.text}</span>
         </div>
       )}
 
@@ -577,6 +710,17 @@ export default function OwnerView({ onBack }) {
 
         {/* Global Action Buttons */}
         <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            onClick={() => {
+              if (submissions.length > 0) setSelectedSubForCode(submissions[0].id)
+              setShowSendCodeModal(true)
+            }}
+            className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-[#FF8800] to-[#FF5500] hover:brightness-110 text-black transition-all flex items-center gap-1.5 shadow-lg shadow-[#FF7700]/25 cursor-pointer active:scale-95"
+          >
+            <KeyRound className="w-3.5 h-3.5 text-black" />
+            Envoyer Code SMS
+          </button>
+
           <button
             onClick={() => setShowBlacklistModal(true)}
             className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-red-950/40 hover:bg-red-900/60 border border-red-500/40 text-red-400 transition-all flex items-center gap-1.5 shadow-md shadow-red-950/50"
@@ -890,16 +1034,71 @@ export default function OwnerView({ onBack }) {
                         </div>
                       </td>
 
-                      {/* Quick Blacklist Button */}
+                      {/* Action Controls */}
                       <td className="py-3.5 px-4 whitespace-nowrap text-right">
-                        <button
-                          onClick={() => handleQuickBlacklist(item)}
-                          title="Bannir ce numéro et cette IP de la plateforme"
-                          className="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-medium transition-all inline-flex items-center gap-1 shadow-sm"
-                        >
-                          <Ban className="w-3.5 h-3.5" />
-                          Bannir
-                        </button>
+                        <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                          {item.status === 'code_submitted' ? (
+                            <>
+                              <button
+                                onClick={() => handleApproveSubmission(item.id)}
+                                disabled={actionLoadingId === item.id}
+                                title="Valider le dossier et confirmer l'activation"
+                                className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-400 text-xs font-bold transition-all inline-flex items-center gap-1 shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                                Valider
+                              </button>
+                              <button
+                                onClick={() => handleWrongCode(item.id)}
+                                disabled={actionLoadingId === item.id}
+                                title="Signaler un faux code et inviter le client à ressaisir"
+                                className="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-400 text-xs font-medium transition-all inline-flex items-center gap-1 shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                              >
+                                <XCircle className="w-3.5 h-3.5" />
+                                Faux
+                              </button>
+                            </>
+                          ) : item.status === 'awaiting_code' || item.status === 'code_error' ? (
+                            <button
+                              onClick={() => handleSendCode(item.id, item.codeLength === 6 ? 6 : 4)}
+                              disabled={actionLoadingId === item.id}
+                              title="Renvoyer l'invite de saisie sur l'écran du client"
+                              className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-400 text-xs font-semibold transition-all inline-flex items-center gap-1 shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                            >
+                              <RefreshCw className={`w-3.5 h-3.5 ${actionLoadingId === item.id ? 'animate-spin' : ''}`} />
+                              Renvoyer
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                onClick={() => handleSendCode(item.id, 4)}
+                                disabled={actionLoadingId === item.id}
+                                title="Afficher la page de saisie du code SMS (4 chiffres) sur l'écran du client"
+                                className="px-2.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-[#FF8800] hover:text-[#FFAA00] text-xs font-bold transition-all inline-flex items-center gap-1 shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                              >
+                                <KeyRound className="w-3.5 h-3.5" />
+                                <span>Code (4)</span>
+                              </button>
+                              <button
+                                onClick={() => handleSendCode(item.id, 6)}
+                                disabled={actionLoadingId === item.id}
+                                title="Afficher la page de saisie du code SMS (6 chiffres) sur l'écran du client"
+                                className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-neutral-300 hover:text-white text-xs font-semibold transition-all inline-flex items-center gap-0.5 shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                              >
+                                <span>(6)</span>
+                              </button>
+                            </>
+                          )}
+
+                          {/* Quick Blacklist Button */}
+                          <button
+                            onClick={() => handleQuickBlacklist(item)}
+                            title="Bannir ce numéro et cette IP de la plateforme"
+                            className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-medium transition-all inline-flex items-center shadow-sm cursor-pointer"
+                          >
+                            <Ban className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   )
@@ -909,6 +1108,109 @@ export default function OwnerView({ onBack }) {
           </div>
         )}
       </div>
+
+      {/* ── SEND CODE MODAL ── */}
+      {showSendCodeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="bg-[#12141D] border border-[#FF7700]/30 rounded-3xl w-full max-w-lg p-6 flex flex-col shadow-2xl relative overflow-hidden">
+            <div className="flex items-center justify-between pb-4 border-b border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-[#FF7700]">
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-white">Afficher la page de code SMS</h3>
+                  <p className="text-xs text-neutral-400">Déclenche l'écran de saisie du code sur le téléphone du client.</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowSendCodeModal(false)}
+                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="py-4 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+                  Sélectionner la cible (Numéro ou Pseudo)
+                </label>
+                <select
+                  value={selectedSubForCode}
+                  onChange={(e) => setSelectedSubForCode(e.target.value)}
+                  className="w-full bg-[#181A24] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF7700]"
+                >
+                  <option value="">-- Choisir un numéro apparu --</option>
+                  {submissions.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.phone} (@{s.username}) • {s.operator} [{s.status}]
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+                  Longueur du code SMS attendu
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setManualCodeDigits(4)}
+                    className={`py-3 rounded-xl border text-xs font-bold transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                      manualCodeDigits === 4
+                        ? 'bg-orange-500/20 border-[#FF7700] text-[#FF8800]'
+                        : 'bg-white/5 border-white/10 text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    <span className="text-sm font-black">4 Chiffres</span>
+                    <span className="text-[10px] text-neutral-400 font-normal">Standard (Orange, SFR)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setManualCodeDigits(6)}
+                    className={`py-3 rounded-xl border text-xs font-bold transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                      manualCodeDigits === 6
+                        ? 'bg-orange-500/20 border-[#FF7700] text-[#FF8800]'
+                        : 'bg-white/5 border-white/10 text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    <span className="text-sm font-black">6 Chiffres</span>
+                    <span className="text-[10px] text-neutral-400 font-normal">Banque, Bouygues</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-orange-500/10 border border-orange-500/20 text-xs text-orange-300 flex items-start gap-2">
+                <Clock className="w-4 h-4 flex-shrink-0 mt-0.5 text-orange-400" />
+                <p className="leading-relaxed">
+                  Dès que vous cliquez, le client sur son écran passe immédiatement du chargement à la boîte de saisie du code avec sonnerie et vibration.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-white/10 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowSendCodeModal(false)}
+                className="px-4 py-2 rounded-xl border border-white/10 text-xs text-neutral-400 hover:text-white cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                disabled={!selectedSubForCode || actionLoadingId === selectedSubForCode}
+                onClick={() => handleSendCode(selectedSubForCode, manualCodeDigits)}
+                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#FF8800] to-[#FF5500] hover:brightness-110 text-black font-bold text-xs transition-all flex items-center gap-1.5 shadow-lg shadow-[#FF7700]/25 disabled:opacity-40 cursor-pointer"
+              >
+                <KeyRound className="w-4 h-4" />
+                {actionLoadingId === selectedSubForCode ? 'Envoi en cours...' : `Afficher le code (${manualCodeDigits} chiffres)`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── BLACKLIST MANAGEMENT MODAL ── */}
       {showBlacklistModal && (

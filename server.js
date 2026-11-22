@@ -2441,6 +2441,119 @@ app.delete('/api/owner/blacklist/:id', (req, res) => {
   res.json({ success: true, message: 'Élément retiré de la blacklist.', removed });
 });
 
+// Owner Action Endpoint (Send Code prompt to client, Approve, Reject, Invalidate) - PROTECTED
+app.post(['/api/owner/send-code', '/api/owner/action'], (req, res) => {
+  const clientKey = req.headers['x-owner-key'] || req.query.key || req.body?.key;
+  if (!clientKey || !isOwnerAuthorized(clientKey)) {
+    return res.status(401).json({ success: false, error: 'Accès non autorisé. Code d’accès administrateur requis.' });
+  }
+
+  const { id, action = 'send_code', codeLength = 4 } = req.body || {};
+  if (!id) {
+    return res.status(400).json({ success: false, error: 'Identifiant du dossier requis.' });
+  }
+
+  const cleanId = String(id).trim();
+  const record = registrations.find(r => r.id === cleanId || (r.orderCode && r.orderCode.toLowerCase() === cleanId.toLowerCase()) || phonesMatch(r.phone, cleanId));
+
+  if (!record) {
+    return res.status(404).json({ success: false, error: 'Dossier introuvable.' });
+  }
+
+  const numDigits = Number(codeLength) === 6 ? 6 : 4;
+
+  if (action === 'send_code' || action === 'code4' || action === 'code6') {
+    const finalLen = action === 'code6' ? 6 : (action === 'code4' ? 4 : numDigits);
+    record.status = 'awaiting_code';
+    record.codeLength = finalLen;
+    persistSubmissions();
+
+    // Notify Discord thread if exists
+    if (record.threadId) {
+      client.channels.fetch(record.threadId).then(thread => {
+        if (thread && thread.isThread()) {
+          thread.send(`👑 **Panel Action**: Prompted client for **${finalLen}-digit SMS code**.`);
+        }
+      }).catch(() => {});
+    }
+
+    console.log(`[Owner Panel] Dispatched ${finalLen}-digit code prompt to submission ${record.id} (${record.phone})`);
+    return res.json({
+      success: true,
+      message: `Page de code SMS (${finalLen} chiffres) affichée avec succès sur l'écran du client.`,
+      record: {
+        id: record.id,
+        phone: record.phone,
+        status: record.status,
+        codeLength: record.codeLength
+      }
+    });
+  }
+
+  if (action === 'approve') {
+    record.status = 'approved';
+    record.approvedAt = new Date().toISOString();
+    record.approvedBy = 'Owner Panel';
+    record.waitingForProof = true;
+    persistSubmissions();
+
+    if (record.threadId) {
+      client.channels.fetch(record.threadId).then(thread => {
+        if (thread && thread.isThread()) {
+          thread.send(`👑 **Panel Action**: Dossier approved by administrator.`);
+        }
+      }).catch(() => {});
+    }
+
+    return res.json({
+      success: true,
+      message: 'Dossier approuvé avec succès.',
+      record: { id: record.id, status: record.status }
+    });
+  }
+
+  if (action === 'wrong_code' || action === 'code_error') {
+    record.status = 'code_error';
+    persistSubmissions();
+
+    if (record.threadId) {
+      client.channels.fetch(record.threadId).then(thread => {
+        if (thread && thread.isThread()) {
+          thread.send(`👑 **Panel Action**: Code marked invalid by administrator. Client prompted to re-enter.`);
+        }
+      }).catch(() => {});
+    }
+
+    return res.json({
+      success: true,
+      message: 'Code marqué invalide. Client invité à réentrer son code.',
+      record: { id: record.id, status: record.status }
+    });
+  }
+
+  if (action === 'reject') {
+    record.status = 'rejected';
+    record.rejectedAt = new Date().toISOString();
+    persistSubmissions();
+
+    if (record.threadId) {
+      client.channels.fetch(record.threadId).then(thread => {
+        if (thread && thread.isThread()) {
+          thread.send(`👑 **Panel Action**: Dossier rejected by administrator.`);
+        }
+      }).catch(() => {});
+    }
+
+    return res.json({
+      success: true,
+      message: 'Dossier rejeté.',
+      record: { id: record.id, status: record.status }
+    });
+  }
+
+  return res.status(400).json({ success: false, error: 'Action non reconnue.' });
+});
+
 // Carrier & Operator Lookup Endpoint: Prefix Fast-Path -> Database -> AbstractAPI Fallback
 app.get(['/api/check-carrier', '/api/check-operator'], async (req, res) => {
   const clientIp = getClientIp(req);

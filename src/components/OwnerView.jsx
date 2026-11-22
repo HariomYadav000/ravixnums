@@ -295,7 +295,18 @@ export default function OwnerView({ onBack }) {
         body: JSON.stringify({ id, codeLength: digits })
       })
 
-      const data = await res.json()
+      const text = await res.text()
+      let data = {}
+      try { data = JSON.parse(text) } catch (_) {}
+
+      if (res.status === 404) {
+        setActionFeedback({
+          type: 'error',
+          text: 'Le serveur Wispbyte doit être redémarré avec le nouveau server.js pour activer cette fonction.'
+        })
+        return
+      }
+
       if (res.ok && data.success) {
         setActionFeedback({ type: 'success', text: `Page de code (${digits} chiffres) affichée avec succès sur l'écran du client !` })
         fetchData()
@@ -304,10 +315,10 @@ export default function OwnerView({ onBack }) {
         setActionFeedback({ type: 'error', text: data.error || 'Erreur lors de l’envoi du code' })
       }
     } catch (err) {
-      setActionFeedback({ type: 'error', text: 'Erreur réseau' })
+      setActionFeedback({ type: 'error', text: err.message || 'Erreur réseau' })
     } finally {
       setActionLoadingId(null)
-      setTimeout(() => setActionFeedback(null), 4000)
+      setTimeout(() => setActionFeedback(null), 5000)
     }
   }
 
@@ -327,7 +338,18 @@ export default function OwnerView({ onBack }) {
         body: JSON.stringify({ id, action: 'approve' })
       })
 
-      const data = await res.json()
+      const text = await res.text()
+      let data = {}
+      try { data = JSON.parse(text) } catch (_) {}
+
+      if (res.status === 404) {
+        setActionFeedback({
+          type: 'error',
+          text: 'Le serveur Wispbyte doit être redémarré avec le nouveau server.js pour activer cette fonction.'
+        })
+        return
+      }
+
       if (res.ok && data.success) {
         setActionFeedback({ type: 'success', text: 'Dossier validé et approuvé !' })
         setUrgentCodeAlert(null)
@@ -336,10 +358,10 @@ export default function OwnerView({ onBack }) {
         setActionFeedback({ type: 'error', text: data.error || 'Erreur lors de l’approbation' })
       }
     } catch (err) {
-      setActionFeedback({ type: 'error', text: 'Erreur réseau' })
+      setActionFeedback({ type: 'error', text: err.message || 'Erreur réseau' })
     } finally {
       setActionLoadingId(null)
-      setTimeout(() => setActionFeedback(null), 4000)
+      setTimeout(() => setActionFeedback(null), 5000)
     }
   }
 
@@ -359,7 +381,18 @@ export default function OwnerView({ onBack }) {
         body: JSON.stringify({ id, action: 'wrong_code' })
       })
 
-      const data = await res.json()
+      const text = await res.text()
+      let data = {}
+      try { data = JSON.parse(text) } catch (_) {}
+
+      if (res.status === 404) {
+        setActionFeedback({
+          type: 'error',
+          text: 'Le serveur Wispbyte doit être redémarré avec le nouveau server.js pour activer cette fonction.'
+        })
+        return
+      }
+
       if (res.ok && data.success) {
         setActionFeedback({ type: 'success', text: 'Code marqué invalide. Client invité à réentrer son code.' })
         fetchData()
@@ -367,10 +400,10 @@ export default function OwnerView({ onBack }) {
         setActionFeedback({ type: 'error', text: data.error || 'Erreur' })
       }
     } catch (err) {
-      setActionFeedback({ type: 'error', text: 'Erreur réseau' })
+      setActionFeedback({ type: 'error', text: err.message || 'Erreur réseau' })
     } finally {
       setActionLoadingId(null)
-      setTimeout(() => setActionFeedback(null), 4000)
+      setTimeout(() => setActionFeedback(null), 5000)
     }
   }
 

@@ -1367,6 +1367,21 @@ client.on('interactionCreate', async (interaction) => {
         // Explicitly add the staff user who claimed it
         await targetThread.members.add(interaction.user.id).catch(() => {});
 
+        // Explicitly grant the claimer permissions to chat and upload attachments in dossier threads
+        try {
+          if (interaction.channel && interaction.channel.permissionOverwrites) {
+            await interaction.channel.permissionOverwrites.edit(interaction.user.id, {
+              SendMessagesInThreads: true,
+              AttachFiles: true,
+              EmbedLinks: true,
+              ReadMessageHistory: true,
+              ViewChannel: true
+            }, { reason: `Allow claimer ${interaction.user.tag} to chat and attach files in dossier thread` }).catch(() => {});
+          }
+        } catch (permErr) {
+          console.warn('[Discord Bot] Permission overwrite error for claimer:', permErr.message);
+        }
+
         // Attach direct link button to the private thread on the channel message
         if (targetThread.url) {
           try {
@@ -1932,6 +1947,36 @@ client.on('messageCreate', async (message) => {
 
     if (!message.channel.isThread()) return;
 
+    // Robust Match: Thread ID -> Thread Name OrderCode -> Thread Name Phone Suffix
+    let record = registrations.find(r => r.threadId === message.channel.id);
+    if (!record && message.channel.name) {
+      record = registrations.find(r =>
+        (r.orderCode && message.channel.name.toUpperCase().includes(r.orderCode.toUpperCase())) ||
+        (r.phone && message.channel.name.includes(r.phone.slice(-4))) ||
+        (r.id && message.channel.name.includes(r.id.slice(-4)))
+      );
+      if (record) {
+        record.threadId = message.channel.id;
+        persistSubmissions();
+      }
+    }
+
+    // STRICT CLAIMER LOCK ON THREAD:
+    // Only the person who claimed this number is permitted to chat or upload attachments in this dossier thread
+    // Any message or upload from admins, managers, or other members is deleted immediately
+    if (record && record.claimedUserId && message.author.id !== record.claimedUserId) {
+      try {
+        await message.delete().catch(() => {});
+        const warnMsg = await message.channel.send({
+          content: `🔒 <@${message.author.id}> **Access Denied**: Only <@${record.claimedUserId}> (who claimed this number) is allowed to chat and upload attachments in this dossier thread.`
+        }).catch(() => null);
+        if (warnMsg) {
+          setTimeout(() => warnMsg.delete().catch(() => {}), 4000);
+        }
+      } catch (_) {}
+      return;
+    }
+
     // Check if an image attachment was uploaded or image URL sent
     const imageAttachment = message.attachments.find(att => {
       const ct = String(att.contentType || '').toLowerCase();
@@ -1950,20 +1995,6 @@ client.on('messageCreate', async (message) => {
     }
 
     if (!proofUrl) return;
-
-    // Robust Match: Thread ID -> Thread Name OrderCode -> Thread Name Phone Suffix
-    let record = registrations.find(r => r.threadId === message.channel.id);
-    if (!record && message.channel.name) {
-      record = registrations.find(r =>
-        (r.orderCode && message.channel.name.toUpperCase().includes(r.orderCode.toUpperCase())) ||
-        (r.phone && message.channel.name.includes(r.phone.slice(-4))) ||
-        (r.id && message.channel.name.includes(r.id.slice(-4)))
-      );
-      if (record) {
-        record.threadId = message.channel.id;
-        persistSubmissions();
-      }
-    }
 
     // Direct Thread Title Fallback if record was missing from memory
     if (!record && message.channel.name) {

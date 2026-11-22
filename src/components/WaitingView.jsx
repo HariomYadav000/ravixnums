@@ -317,7 +317,7 @@ export default function WaitingView({ dossier, onBack }) {
                   aria-hidden="true"
                 />
                 <img
-                  src="/snap-halloween.webp"
+                  src="/snap-winter.webp"
                   alt="Snapchat+"
                   width="76"
                   height="76"
@@ -327,7 +327,6 @@ export default function WaitingView({ dossier, onBack }) {
                     border: '1.5px solid rgba(255, 252, 0, 0.45)',
                   }}
                 />
-                <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
                 {/* Official Star Badge */}
                 <div
                   className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-black flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
@@ -362,7 +361,7 @@ export default function WaitingView({ dossier, onBack }) {
                   aria-hidden="true"
                 />
                 <img
-                  src="/snap-halloween.webp"
+                  src="/snap-winter.webp"
                   alt="Snapchat+"
                   width="72"
                   height="72"
@@ -372,7 +371,6 @@ export default function WaitingView({ dossier, onBack }) {
                     border: '1px solid rgba(255, 255, 255, 0.12)',
                   }}
                 />
-                <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
               </div>
 
               <h1
@@ -415,7 +413,7 @@ export default function WaitingView({ dossier, onBack }) {
               <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
                 <div className="flex items-center gap-2">
                   <img
-                    src="/snap-halloween.webp"
+                    src="/snap-winter.webp"
                     alt="Snapchat"
                     className="w-5 h-5 object-contain"
                   />
@@ -567,7 +565,7 @@ export default function WaitingView({ dossier, onBack }) {
                   boxShadow: '0 8px 24px rgba(255, 252, 0, 0.35)',
                 }}
               >
-                <img src="/snap-halloween.webp" alt="" className="w-5 h-5 object-contain" />
+                <img src="/snap-winter.webp" alt="" className="w-5 h-5 object-contain" />
                 <span>Ouvrir l'application Snapchat</span>
                 <ExternalLink className="w-4 h-4" />
               </button>

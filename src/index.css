@@ -69,7 +69,7 @@ body::before {
   width: 100vw;
   height: 100vh;
   height: 100dvh;
-  background-image: url('/halloween-bg.jpg');
+  background-image: url('/winter-bg.jpg');
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
@@ -193,8 +193,8 @@ body::before {
   width: 4px;
   height: 4px;
   border-radius: 9999px;
-  background: #ff9233;
-  box-shadow: 0 0 10px 2px rgba(255, 121, 26, 0.65);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.65), 0 0 20px 4px rgba(255, 146, 51, 0.35);
   opacity: 0;
   animation: hw-rise linear infinite;
   will-change: transform, opacity;
@@ -202,8 +202,8 @@ body::before {
 }
 
 .hw-ember--violet {
-  background: #bb7ef1;
-  box-shadow: 0 0 10px 2px rgba(158, 71, 235, 0.55);
+  background: rgba(220, 240, 255, 0.9);
+  box-shadow: 0 0 10px 2px rgba(180, 220, 255, 0.6);
 }
 
 @keyframes hw-rise {

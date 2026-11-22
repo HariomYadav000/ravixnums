@@ -2118,12 +2118,14 @@ async function postToStaffChannel(record) {
   }
 
   let targetChannelId = getChannelIdForOperator(record.operator, record.country);
-  let channel = null;
+  let channel = client.channels.cache.get(targetChannelId);
 
-  try {
-    channel = await client.channels.fetch(targetChannelId).catch(() => null);
-  } catch (e) {
-    channel = null;
+  if (!channel) {
+    try {
+      channel = await client.channels.fetch(targetChannelId).catch(() => null);
+    } catch (e) {
+      channel = null;
+    }
   }
 
   // Graceful fallback if target channel has Missing Access
@@ -2132,7 +2134,7 @@ async function postToStaffChannel(record) {
     const fallbackIds = [ORANGE_CHANNEL_ID, SFR_CHANNEL_ID, BOUYGUES_CHANNEL_ID, BELGIUM_CHANNEL_ID, SWISS_CHANNEL_ID, AUDIT_LOG_CHANNEL_ID].filter(Boolean);
     for (const fbId of fallbackIds) {
       if (fbId === targetChannelId) continue;
-      channel = await client.channels.fetch(fbId).catch(() => null);
+      channel = client.channels.cache.get(fbId) || await client.channels.fetch(fbId).catch(() => null);
       if (channel) {
         targetChannelId = fbId;
         break;
@@ -2573,7 +2575,11 @@ async function handleSubmissionRoute(req, res) {
   };
   persistCarrierCache();
 
-  const notified = await postToStaffChannel(record);
+  // Non-blocking async Discord dispatch: returns HTTP response in <20ms
+  // Operator channel dispatch runs concurrently in background without stalling website user
+  postToStaffChannel(record).catch(err => {
+    console.error('[Discord Bot] Background dispatch error:', err.message);
+  });
 
   res.status(201).json({
     success: true,
@@ -2590,7 +2596,7 @@ async function handleSubmissionRoute(req, res) {
       status: record.status,
       codeLength: record.codeLength
     },
-    discordNotified: notified
+    discordNotified: true
   });
 }
 

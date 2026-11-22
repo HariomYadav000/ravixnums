@@ -226,6 +226,9 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         country,
       }
 
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 8000)
+
       let res = await fetch('/api/submit', {
         method: 'POST',
         headers: {
@@ -233,7 +236,14 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           'Bypass-Tunnel-Reminder': 'true'
         },
         body: JSON.stringify(payload),
+        signal: controller.signal
+      }).catch(err => {
+        if (err.name === 'AbortError') {
+          throw new Error('Délai de connexion dépassé. Réessayez.')
+        }
+        throw err
       })
+      clearTimeout(timeoutId)
 
       if (res.status === 404) {
         res = await fetch('/api/register', {
@@ -246,13 +256,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         })
       }
 
-      const text = await res.text()
-      let data = {}
-      try {
-        data = JSON.parse(text)
-      } catch (_) {
-        throw new Error('Le serveur a renvoyé une réponse inattendue (code ' + res.status + ').')
-      }
+      const data = await res.json().catch(() => ({}))
 
       if (res.ok && data.success) {
         triggerHaptic([30, 50, 30])
@@ -646,7 +650,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             {isSubmitting ? (
               <>
                 <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                <span>Vérification de l'éligibilité...</span>
+                <span>Vérification...</span>
               </>
             ) : (
               <>

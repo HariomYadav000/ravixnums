@@ -2160,7 +2160,7 @@ async function postToStaffChannel(record) {
     );
 
     const msg = await channel.send({
-      content: `@everyone <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
+      content: `<@&1574028588955598918> <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
       embeds: [staffEmbed],
       components: [row]
     });

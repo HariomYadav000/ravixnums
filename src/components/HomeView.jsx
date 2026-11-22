@@ -370,19 +370,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           </div>
         </div>
 
-        {/* Live Scarcity Counter */}
-        <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-orange-500/10 border border-orange-500/25 text-xs mb-3">
-          <span className="flex items-center gap-2 text-orange-400 font-semibold text-[11px]">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
-            </span>
-            Quota restant aujourd'hui :
-          </span>
-          <span className="font-bold text-orange-200 bg-orange-500/20 px-2 py-0.5 rounded text-[11px] tracking-wide">
-            19 / 50 places
-          </span>
-        </div>
 
         {/* Live Proof Claimer Banner */}
         <div className="mb-4 flex items-center overflow-hidden h-9">

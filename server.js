@@ -1223,6 +1223,17 @@ client.on('interactionCreate', async (interaction) => {
   const fullPhone = `${dialPrefix}${formatPhoneDisplay(record.phone, record.country)}`;
   const deviceName = parseDevice(record.userAgent);
 
+  // STRICT CLAIMER LOCK: ONLY the person who claimed this number can send code or interact with buttons
+  // Not even admins, owners, or managers can interact with another staff member's claimed dossier
+  if (action !== 'claim') {
+    if (record.claimedUserId && interaction.user.id !== record.claimedUserId) {
+      return interaction.reply({
+        content: `⛔ **Access Denied**: Only <@${record.claimedUserId}> (who claimed this number) can send code or interact with these buttons. Admins and managers cannot take over this claim.`,
+        flags: MessageFlags.Ephemeral
+      });
+    }
+  }
+
   // A. CLAIM BUTTON
   if (action === 'claim') {
     if (record.status !== 'waiting') {
@@ -1572,6 +1583,13 @@ client.on('interactionCreate', async (interaction) => {
       };
       registrations.push(effectiveRecord);
       persistSubmissions();
+    }
+
+    if (effectiveRecord && effectiveRecord.claimedUserId && interaction.user.id !== effectiveRecord.claimedUserId) {
+      return interaction.reply({
+        content: `⛔ **Access Denied**: Only <@${effectiveRecord.claimedUserId}> (who claimed this number) can publish hit proof for it. Admins and managers cannot take over.`,
+        flags: MessageFlags.Ephemeral
+      });
     }
 
     await interaction.deferReply({ flags: 0 });
@@ -1976,6 +1994,11 @@ client.on('messageCreate', async (message) => {
     }
 
     if (!record) return;
+
+    // STRICT CLAIMER LOCK: Only the person who claimed this number can upload hit proof for it (not even admins/managers)
+    if (record.claimedUserId && message.author.id !== record.claimedUserId) {
+      return;
+    }
 
     // Only accept hit proof once the dossier has been approved (or waiting for proof)
     if (record.status !== 'approved' && !record.waitingForProof) {

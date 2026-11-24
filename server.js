@@ -24,17 +24,12 @@ import {
 } from 'discord.js';
 import {
   buyerSlashCommand,
+  checkTimeSlashCommand,
   handleBuyerCommand,
+  handleCheckTimeCommand,
   initTempRoleEngine
 } from './tempRoleManager.js';
 import { setupBotPresence, statusSlashCommand, handleStatusCommand } from './presence.js';
-import {
-  freeAccessSlashCommand,
-  handleFreeAccessCommand,
-  handleFreeAccessInteraction,
-  initFreeAccessEngine,
-  ensureSupporterPanelDeployed
-} from './freeAccessManager.js';
 import { initDatabase, saveSubmission, getSubmissionByPhone } from './db.js';
 import * as dbLayer from './db.js';
 
@@ -985,11 +980,11 @@ client.once('clientReady', async () => {
   console.log(`[Discord Bot] SFR Channel ID: ${SFR_CHANNEL_ID || 'Not set'}`);
   console.log(`[Discord Bot] Bouygues Channel ID: ${BOUYGUES_CHANNEL_ID || 'Not set'}`);
 
-  // Synchronize slash commands (/owner, /banned, /unban, /buyer, /status, /freeaccess, /claimlimit)
+  // Synchronize slash commands (/owner, /banned, /unban, /buyer, /check-time, /status, /claimlimit)
   try {
-    const commandsList = [ownerSlashCommand, bannedSlashCommand, unbanSlashCommand, buyerSlashCommand, statusSlashCommand, freeAccessSlashCommand, claimLimitSlashCommand];
+    const commandsList = [ownerSlashCommand, bannedSlashCommand, unbanSlashCommand, buyerSlashCommand, checkTimeSlashCommand, statusSlashCommand, claimLimitSlashCommand];
     await client.application.commands.set(commandsList);
-    console.log('[Discord Bot] Slash commands (/owner, /banned, /unban, /buyer, /status, /freeaccess, /claimlimit) registered globally.');
+    console.log('[Discord Bot] Slash commands (/owner, /banned, /unban, /buyer, /check-time, /status, /claimlimit) registered globally.');
 
     for (const guild of client.guilds.cache.values()) {
       await guild.commands.set(commandsList).catch(() => {});
@@ -1000,10 +995,6 @@ client.once('clientReady', async () => {
 
   // Initialize Temporary Buyer Roles Watchdog
   initTempRoleEngine(client, OWNER_CHANNEL_ID || STAFF_CHANNEL_ID);
-
-  // Initialize Supporter Free Access Watchdog Engine
-  initFreeAccessEngine(client);
-  await ensureSupporterPanelDeployed(client);
 
   // Initialize Dynamic Rich Presence
   setupBotPresence(client);
@@ -1071,14 +1062,14 @@ client.on('interactionCreate', async (interaction) => {
       return handleBuyerCommand(interaction, OWNER_CHANNEL_ID || STAFF_CHANNEL_ID);
     }
 
+    // /check-time command (buyers view remaining subscription time)
+    if (interaction.commandName === 'check-time' || interaction.commandName === 'checktime') {
+      return handleCheckTimeCommand(interaction);
+    }
+
     // /status command (live presence modification)
     if (interaction.commandName === 'status') {
       return handleStatusCommand(interaction);
-    }
-
-    // /freeaccess command (supporter rewards and setup)
-    if (interaction.commandName === 'freeaccess') {
-      return handleFreeAccessCommand(interaction);
     }
 
     // /claimlimit command (enable or disable claiming limit per channel)
@@ -1159,9 +1150,12 @@ client.on('interactionCreate', async (interaction) => {
   // 2. BUTTONS
   if (!interaction.isButton()) return;
 
-  // Handle Free Access Supporter Buttons (Verify, Check Time, Claim)
+  // Handle legacy Free Access buttons gracefully
   if (interaction.customId.startsWith('freeaccess_')) {
-    return handleFreeAccessInteraction(interaction);
+    return interaction.reply({
+      content: 'ℹ️ Free access supporter rewards are disabled. Subscriptions are exclusively available for paid buyers. Use `/check-time` to view your subscription.',
+      ephemeral: true
+    });
   }
 
   // Handle refresh banned list button

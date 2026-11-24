@@ -86,9 +86,40 @@ export function parseDuration(input) {
 }
 
 /**
+ * Format remaining milliseconds into clean human-readable string
+ */
+export function formatRemainingTime(ms) {
+  if (ms <= 0) return '0 minutes';
+  const totalSeconds = Math.floor(ms / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+  const parts = [];
+  if (days > 0) parts.push(`${days}d`);
+  if (hours > 0) parts.push(`${hours}h`);
+  if (minutes > 0 || parts.length === 0) parts.push(`${minutes}m`);
+  return parts.join(' ');
+}
+
+/**
+ * Auto-resolve Buyer role from guild if role option was omitted
+ */
+export function resolveBuyerRole(guild, roleOption) {
+  if (roleOption) return roleOption;
+  const envRoleId = process.env.DISCORD_BUYER_ROLE_ID || '1562869890283741214';
+  if (envRoleId && guild.roles.cache.has(envRoleId)) {
+    return guild.roles.cache.get(envRoleId);
+  }
+  const byName = guild.roles.cache.find(r => /buyer|client/i.test(r.name));
+  if (byName) return byName;
+  return null;
+}
+
+/**
  * Programmatic helper to grant a temporary role with automatic expiration
  */
-export async function grantTemporaryRole({ guild, userId, roleId, durationMs, durationStr, note = 'Supporter Free Access Reward', grantedBy = 'Supporter System', grantedById = null }) {
+export async function grantTemporaryRole({ guild, userId, roleId, durationMs, durationStr, note = 'Paid Buyer Access', grantedBy = 'Staff System', grantedById = null }) {
   if (!guild) throw new Error('Guild not found');
   const member = await guild.members.fetch(userId).catch(() => null);
   if (!member) throw new Error('Member not found in guild');
@@ -96,17 +127,32 @@ export async function grantTemporaryRole({ guild, userId, roleId, durationMs, du
   const role = await guild.roles.fetch(roleId).catch(() => null);
   if (!role) throw new Error(`Role ${roleId} not found in guild`);
 
-  const expiresAt = Date.now() + durationMs;
-  const expiresUnix = Math.floor(expiresAt / 1000);
-
-  await member.roles.add(role.id, `Temporary role (${durationStr}): ${note}`);
-
   const existingIdx = tempRoles.findIndex(
     r => r.guildId === guild.id && r.userId === userId && r.roleId === roleId
   );
 
+  let expiresAt = null;
+  let wasExtended = false;
+
+  if (existingIdx !== -1) {
+    const existing = tempRoles[existingIdx];
+    wasExtended = true;
+    if (existing.isFrozen) {
+      existing.frozenRemainingMs = (existing.frozenRemainingMs || 0) + durationMs;
+      expiresAt = Date.now() + existing.frozenRemainingMs;
+    } else {
+      expiresAt = Math.max(existing.expiresAt, Date.now()) + durationMs;
+    }
+  } else {
+    expiresAt = Date.now() + durationMs;
+  }
+
+  const expiresUnix = Math.floor(expiresAt / 1000);
+
+  await member.roles.add(role.id, `Temporary role (${durationStr}): ${note}`);
+
   const record = {
-    id: `${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    id: existingIdx !== -1 ? tempRoles[existingIdx].id : `${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     guildId: guild.id,
     userId: userId,
     userTag: member.user.tag || member.user.username,
@@ -114,10 +160,10 @@ export async function grantTemporaryRole({ guild, userId, roleId, durationMs, du
     roleName: role.name,
     grantedBy: grantedBy,
     grantedById: grantedById || 'system',
-    grantedAt: new Date().toISOString(),
-    durationInput: durationStr,
+    grantedAt: existingIdx !== -1 ? tempRoles[existingIdx].grantedAt : new Date().toISOString(),
+    durationInput: wasExtended ? `${tempRoles[existingIdx].durationInput || ''} + ${durationStr}` : durationStr,
     expiresAt,
-    note
+    note: wasExtended ? `${tempRoles[existingIdx].note || ''} | ${note}` : note
   };
 
   if (existingIdx !== -1) {
@@ -127,24 +173,24 @@ export async function grantTemporaryRole({ guild, userId, roleId, durationMs, du
   }
   persistTempRoles();
 
-  // Try to DM the member
+  // DM the member
   await member.user.send({
     embeds: [
       new EmbedBuilder()
         .setTitle(`🎉 Buyer Access Activated — ${guild.name}`)
-        .setDescription(`Congratulations! Your role **${role.name}** has been activated.`)
+        .setDescription(`Congratulations! Your role **${role.name}** has been ${wasExtended ? 'extended' : 'activated'}.`)
         .setColor(0x00FF88)
         .addFields(
-          { name: '⏳ Duration', value: `\`${durationStr}\``, inline: true },
+          { name: wasExtended ? '➕ Added Duration' : '⏳ Duration', value: `\`${durationStr}\``, inline: true },
           { name: '⏰ Expiration Date', value: `<t:${expiresUnix}:F>\n(<t:${expiresUnix}:R>)`, inline: true },
-          { name: '🎁 Reason', value: note, inline: false }
+          { name: '🎁 Plan / Reason', value: note, inline: false }
         )
         .setFooter({ text: 'Role will be revoked automatically upon expiration.' })
         .setTimestamp()
     ]
   }).catch(() => {});
 
-  return { record, expiresUnix, roleName: role.name };
+  return { record, expiresUnix, roleName: role.name, wasExtended };
 }
 
 /**
@@ -157,15 +203,32 @@ export const buyerSlashCommand = new SlashCommandBuilder()
   .addSubcommand(sub =>
     sub
       .setName('add')
-      .setDescription('Grant a temporary role to a user with auto-revocation')
+      .setDescription('Grant or renew a buyer temporary role (auto-extends if active)')
       .addUserOption(opt =>
         opt.setName('user').setDescription('Target user').setRequired(true)
       )
-      .addRoleOption(opt =>
-        opt.setName('role').setDescription('Role to grant').setRequired(true)
-      )
       .addStringOption(opt =>
         opt.setName('duration').setDescription('Duration before expiration (e.g. 30m, 2h, 1d, 7d, 30d, 1mo)').setRequired(true)
+      )
+      .addRoleOption(opt =>
+        opt.setName('role').setDescription('Role to grant (optional: defaults to @Buyer)').setRequired(false)
+      )
+      .addStringOption(opt =>
+        opt.setName('note').setDescription('Note / Invoice reference (optional)').setRequired(false)
+      )
+  )
+  .addSubcommand(sub =>
+    sub
+      .setName('extend')
+      .setDescription('Add additional time to an active paid buyer subscription')
+      .addUserOption(opt =>
+        opt.setName('user').setDescription('Target paid buyer').setRequired(true)
+      )
+      .addStringOption(opt =>
+        opt.setName('duration').setDescription('Additional duration to add (e.g. 7d, 30d, 2h)').setRequired(true)
+      )
+      .addRoleOption(opt =>
+        opt.setName('role').setDescription('Role to extend (optional if only one active)').setRequired(false)
       )
       .addStringOption(opt =>
         opt.setName('note').setDescription('Note / Invoice reference (optional)').setRequired(false)
@@ -229,6 +292,104 @@ export const buyerSlashCommand = new SlashCommandBuilder()
   );
 
 /**
+ * Slash command definition for /check-time (Accessible to all buyers)
+ */
+export const checkTimeSlashCommand = new SlashCommandBuilder()
+  .setName('check-time')
+  .setDescription('Check your remaining buyer subscription time')
+  .addUserOption(opt =>
+    opt.setName('user').setDescription('Inspect user subscription (Staff only)').setRequired(false)
+  );
+
+/**
+ * Handle execution of /check-time slash command
+ */
+export async function handleCheckTimeCommand(interaction) {
+  if (!interaction.guild) {
+    return interaction.reply({
+      content: '❌ This command must be executed inside a Discord server.',
+      ephemeral: true
+    });
+  }
+
+  const userOption = interaction.options.getUser('user');
+  let targetUser = interaction.user;
+
+  if (userOption && userOption.id !== interaction.user.id) {
+    const isStaff =
+      interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
+      interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
+    if (!isStaff) {
+      return interaction.reply({
+        content: '⛔ You can only check your own subscription time.',
+        ephemeral: true
+      });
+    }
+    targetUser = userOption;
+  }
+
+  const userRoles = tempRoles.filter(
+    r => r.guildId === interaction.guildId && r.userId === targetUser.id
+  );
+
+  if (userRoles.length === 0) {
+    const isSelf = targetUser.id === interaction.user.id;
+    return interaction.reply({
+      content: isSelf
+        ? '❌ You do not have an active buyer subscription in this server.\nIf you recently purchased or believe this is an error, please contact staff.'
+        : `ℹ️ No active temporary roles found for <@${targetUser.id}>.`,
+      ephemeral: true
+    });
+  }
+
+  const now = Date.now();
+  const embed = new EmbedBuilder()
+    .setTitle(`👑 Buyer Subscription Status — ${interaction.guild.name}`)
+    .setColor(0x00FF88)
+    .setThumbnail(targetUser.displayAvatarURL({ dynamic: true }))
+    .setDescription(`Subscription status for <@${targetUser.id}>:`)
+    .setTimestamp();
+
+  for (const r of userRoles) {
+    if (r.isFrozen) {
+      const remainingMs = Math.max(0, r.frozenRemainingMs || 0);
+      embed.addFields({
+        name: `🏷️ ${r.roleName || 'Buyer'} (<@&${r.roleId}>)`,
+        value: [
+          `• **Status:** 🧊 **FROZEN (Paused)**`,
+          `• **Preserved Time:** \`${formatRemainingTime(remainingMs)}\``,
+          `• **Plan / Note:** \`${r.note || 'Paid Subscription'}\``,
+          `• **Note:** Expiry countdown is paused by staff.`
+        ].join('\n'),
+        inline: false
+      });
+    } else {
+      const remainingMs = Math.max(0, r.expiresAt - now);
+      const expiresUnix = Math.floor(r.expiresAt / 1000);
+      const grantedUnix = Math.floor(new Date(r.grantedAt || now).getTime() / 1000);
+      embed.addFields({
+        name: `🏷️ ${r.roleName || 'Buyer'} (<@&${r.roleId}>)`,
+        value: [
+          `• **Status:** 🟢 **Active**`,
+          `• **Remaining Time:** \`${formatRemainingTime(remainingMs)}\` (<t:${expiresUnix}:R>)`,
+          `• **Expiration Date:** <t:${expiresUnix}:F>`,
+          `• **Activated:** <t:${grantedUnix}:d>`,
+          `• **Plan / Note:** \`${r.note || 'Paid Subscription'}\``
+        ].join('\n'),
+        inline: false
+      });
+    }
+  }
+
+  embed.setFooter({ text: 'Kimawaa Buyer Engine • Automated Expiration System' });
+
+  return interaction.reply({
+    embeds: [embed],
+    ephemeral: true
+  });
+}
+
+/**
  * Handle execution of /buyer slash command
  */
 export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
@@ -250,12 +411,20 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
   const subcommand = interaction.options.getSubcommand();
 
-  // 1. ADD SUBCOMMAND
+  // 1. ADD SUBCOMMAND (Improved: auto-resolves Buyer role and preserves/extends existing time)
   if (subcommand === 'add') {
     const targetUser = interaction.options.getUser('user');
-    const targetRole = interaction.options.getRole('role');
+    const roleOpt = interaction.options.getRole('role');
     const durationRaw = interaction.options.getString('duration');
     const note = interaction.options.getString('note') || 'Client Purchase';
+
+    const targetRole = resolveBuyerRole(interaction.guild, roleOpt);
+    if (!targetRole) {
+      return interaction.reply({
+        content: '❌ No role was specified and default Buyer role could not be resolved.\nPlease specify the role using the `role` parameter.',
+        ephemeral: true
+      });
+    }
 
     const durationMs = parseDuration(durationRaw);
     if (!durationMs) {
@@ -290,20 +459,37 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
       });
     }
 
-    const expiresAt = Date.now() + durationMs;
+    const existingIdx = tempRoles.findIndex(
+      r => r.guildId === interaction.guildId && r.userId === targetUser.id && r.roleId === targetRole.id
+    );
+
+    let wasExtended = false;
+    let oldExpiresUnix = null;
+    let expiresAt = null;
+
+    if (existingIdx !== -1) {
+      const existing = tempRoles[existingIdx];
+      wasExtended = true;
+      if (existing.isFrozen) {
+        existing.frozenRemainingMs = (existing.frozenRemainingMs || 0) + durationMs;
+        expiresAt = Date.now() + existing.frozenRemainingMs;
+      } else {
+        oldExpiresUnix = Math.floor(existing.expiresAt / 1000);
+        // Add additional duration onto their existing time so nothing is lost
+        expiresAt = Math.max(existing.expiresAt, Date.now()) + durationMs;
+      }
+    } else {
+      expiresAt = Date.now() + durationMs;
+    }
+
     const expiresUnix = Math.floor(expiresAt / 1000);
 
     try {
       // Add role to member
-      await member.roles.add(targetRole.id, `Temporary role granted by ${interaction.user.tag} (expires in ${durationRaw})`);
-
-      // Update or add entry to temproles store
-      const existingIdx = tempRoles.findIndex(
-        r => r.guildId === interaction.guildId && r.userId === targetUser.id && r.roleId === targetRole.id
-      );
+      await member.roles.add(targetRole.id, `Temporary role granted by ${interaction.user.tag} (duration: ${durationRaw})`);
 
       const record = {
-        id: `${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+        id: existingIdx !== -1 ? tempRoles[existingIdx].id : `${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         guildId: interaction.guildId,
         userId: targetUser.id,
         userTag: targetUser.tag || targetUser.username,
@@ -311,10 +497,10 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
         roleName: targetRole.name,
         grantedBy: interaction.user.tag || interaction.user.username,
         grantedById: interaction.user.id,
-        grantedAt: new Date().toISOString(),
-        durationInput: durationRaw,
+        grantedAt: existingIdx !== -1 ? tempRoles[existingIdx].grantedAt : new Date().toISOString(),
+        durationInput: wasExtended ? `${tempRoles[existingIdx].durationInput || ''} + ${durationRaw}` : durationRaw,
         expiresAt,
-        note
+        note: wasExtended && note !== 'Client Purchase' ? `${tempRoles[existingIdx].note || ''} | ${note}` : note
       };
 
       if (existingIdx !== -1) {
@@ -328,11 +514,14 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
       await targetUser.send({
         embeds: [
           new EmbedBuilder()
-            .setTitle(`🎉 Role Granted — ${interaction.guild.name}`)
-            .setDescription(`Congratulations! You have been granted the role **${targetRole.name}**.`)
+            .setTitle(`🎉 ${wasExtended ? 'Buyer Subscription Extended' : 'Buyer Access Activated'} — ${interaction.guild.name}`)
+            .setDescription(wasExtended
+              ? `Your role **${targetRole.name}** has been extended by **${durationRaw}**!`
+              : `Congratulations! Your role **${targetRole.name}** has been activated.`
+            )
             .setColor(0x00FF88)
             .addFields(
-              { name: '⏳ Duration', value: `\`${durationRaw}\``, inline: true },
+              { name: wasExtended ? '➕ Added Duration' : '⏳ Duration', value: `\`${durationRaw}\``, inline: true },
               { name: '⏰ Expiration Date', value: `<t:${expiresUnix}:F>\n(<t:${expiresUnix}:R>)`, inline: true },
               { name: '📝 Note', value: note, inline: false }
             )
@@ -342,21 +531,30 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
       }).catch(() => {});
 
       const confirmEmbed = new EmbedBuilder()
-        .setTitle('✅ Temporary Role Successfully Granted')
+        .setTitle(wasExtended ? '✅ Buyer Subscription Successfully Extended' : '✅ Temporary Role Successfully Granted')
         .setColor(0x00FF88)
         .addFields(
-          { name: '👤 User', value: `<@${targetUser.id}> (\`${targetUser.id}\`)`, inline: true },
+          { name: '👤 Buyer', value: `<@${targetUser.id}> (\`${targetUser.id}\`)`, inline: true },
           { name: '🏷️ Role', value: `<@&${targetRole.id}>`, inline: true },
-          { name: '⏳ Duration', value: `\`${durationRaw}\``, inline: true },
-          { name: '⏰ Expiration', value: `<t:${expiresUnix}:F> (<t:${expiresUnix}:R>)`, inline: false },
-          { name: '📋 Note', value: note, inline: false }
-        )
-        .setFooter({ text: `Granted by @${interaction.user.tag}` })
-        .setTimestamp();
+          { name: wasExtended ? '➕ Added Time' : '⏳ Duration', value: `\`${durationRaw}\``, inline: true }
+        );
+
+      if (wasExtended && oldExpiresUnix) {
+        confirmEmbed.addFields(
+          { name: '⏮️ Previous Expiry', value: `<t:${oldExpiresUnix}:F>`, inline: true }
+        );
+      }
+
+      confirmEmbed.addFields(
+        { name: '⏰ New Expiration', value: `<t:${expiresUnix}:F> (<t:${expiresUnix}:R>)`, inline: false },
+        { name: '📋 Note', value: note, inline: false }
+      )
+      .setFooter({ text: `Processed by @${interaction.user.tag}` })
+      .setTimestamp();
 
       return interaction.reply({ embeds: [confirmEmbed] });
     } catch (err) {
-      console.error('[TempRoles] Error granting role:', err);
+      console.error('[TempRoles] Error granting/extending role:', err);
       return interaction.reply({
         content: `❌ Failed to grant role: \`${err.message}\``,
         ephemeral: true
@@ -364,7 +562,95 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     }
   }
 
-  // 2. REMOVE SUBCOMMAND
+  // 2. EXTEND SUBCOMMAND (Dedicated: strictly for active paid buyers)
+  if (subcommand === 'extend') {
+    const targetUser = interaction.options.getUser('user');
+    const durationRaw = interaction.options.getString('duration');
+    const roleOpt = interaction.options.getRole('role');
+    const note = interaction.options.getString('note') || 'Subscription Extension';
+
+    const durationMs = parseDuration(durationRaw);
+    if (!durationMs) {
+      return interaction.reply({
+        content: `❌ Invalid duration format: \`${durationRaw}\`.\nExamples: \`30m\`, \`2h\`, \`1d\`, \`7d\`, \`30d\`, \`1mo\`.`,
+        ephemeral: true
+      });
+    }
+
+    // Filter active buyer roles for target
+    const matches = tempRoles.filter(
+      r => r.guildId === interaction.guildId && r.userId === targetUser.id && (!roleOpt || r.roleId === roleOpt.id)
+    );
+
+    if (matches.length === 0) {
+      return interaction.reply({
+        content: `❌ **Cannot extend:** <@${targetUser.id}> does not have an active paid buyer subscription${roleOpt ? ` for <@&${roleOpt.id}>` : ''}.\nThis command is exclusively for active paid buyers. Use \`/buyer add\` to create a new subscription.`,
+        ephemeral: true
+      });
+    }
+
+    const record = matches[0];
+    const oldExpiresUnix = record.isFrozen ? null : Math.floor(record.expiresAt / 1000);
+
+    if (record.isFrozen) {
+      record.frozenRemainingMs = (record.frozenRemainingMs || 0) + durationMs;
+      record.expiresAt = Date.now() + record.frozenRemainingMs;
+    } else {
+      record.expiresAt = Math.max(record.expiresAt, Date.now()) + durationMs;
+    }
+
+    record.durationInput = `${record.durationInput || ''} + ${durationRaw}`;
+    if (note) {
+      record.note = record.note ? `${record.note} | ${note}` : note;
+    }
+
+    persistTempRoles();
+
+    const newExpiresUnix = Math.floor(record.expiresAt / 1000);
+
+    // DM notification
+    await targetUser.send({
+      embeds: [
+        new EmbedBuilder()
+          .setTitle(`🎉 Buyer Subscription Extended — ${interaction.guild.name}`)
+          .setDescription(`Your subscription for **${record.roleName || 'Buyer'}** has been extended by **${durationRaw}**!`)
+          .setColor(0x00FF88)
+          .addFields(
+            { name: '➕ Added Time', value: `\`+${durationRaw}\``, inline: true },
+            { name: '⏰ New Expiration Date', value: `<t:${newExpiresUnix}:F>\n(<t:${newExpiresUnix}:R>)`, inline: true },
+            { name: '📝 Note', value: note, inline: false }
+          )
+          .setFooter({ text: 'Thank you for your continued business!' })
+          .setTimestamp()
+      ]
+    }).catch(() => {});
+
+    const confirmEmbed = new EmbedBuilder()
+      .setTitle('✅ Additional Time Successfully Added')
+      .setColor(0x00FF88)
+      .addFields(
+        { name: '👤 Buyer', value: `<@${targetUser.id}> (\`${targetUser.id}\`)`, inline: true },
+        { name: '🏷️ Role', value: `<@&${record.roleId}>`, inline: true },
+        { name: '➕ Added Time', value: `\`+${durationRaw}\``, inline: true }
+      );
+
+    if (oldExpiresUnix) {
+      confirmEmbed.addFields(
+        { name: '⏮️ Previous Expiry', value: `<t:${oldExpiresUnix}:F>`, inline: true }
+      );
+    }
+
+    confirmEmbed.addFields(
+      { name: '⏰ New Expiration', value: `<t:${newExpiresUnix}:F> (<t:${newExpiresUnix}:R>)`, inline: false },
+      { name: '📋 Note', value: note, inline: false }
+    )
+    .setFooter({ text: `Extended by @${interaction.user.tag}` })
+    .setTimestamp();
+
+    return interaction.reply({ embeds: [confirmEmbed] });
+  }
+
+  // 3. REMOVE SUBCOMMAND
   if (subcommand === 'remove') {
     const targetUser = interaction.options.getUser('user');
     const targetRole = interaction.options.getRole('role');
@@ -389,7 +675,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     });
   }
 
-  // 3. LIST SUBCOMMAND
+  // 4. LIST SUBCOMMAND
   if (subcommand === 'list') {
     const serverRoles = tempRoles.filter(r => r.guildId === interaction.guildId);
 
@@ -403,9 +689,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     const lines = serverRoles.map((r, i) => {
       if (r.isFrozen) {
         const remainingMs = Math.max(0, r.frozenRemainingMs || 0);
-        const mins = Math.floor(remainingMs / 60000);
-        const hours = (mins / 60).toFixed(1);
-        return `**${i + 1}.** <@${r.userId}> → <@&${r.roleId}>\n   └ 🧊 **FROZEN (PAUSED)** | Preserved time: \`${hours}h\` (\`${mins}m\`)`;
+        return `**${i + 1}.** <@${r.userId}> → <@&${r.roleId}>\n   └ 🧊 **FROZEN (PAUSED)** | Preserved time: \`${formatRemainingTime(remainingMs)}\``;
       }
       const expiresUnix = Math.floor(r.expiresAt / 1000);
       return `**${i + 1}.** <@${r.userId}> → <@&${r.roleId}>\n   └ Expires: <t:${expiresUnix}:R> (<t:${expiresUnix}:f>) | Granted by: \`${r.grantedBy}\``;
@@ -420,7 +704,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     return interaction.reply({ embeds: [embed], ephemeral: true });
   }
 
-  // 4. CHECK SUBCOMMAND
+  // 5. CHECK SUBCOMMAND
   if (subcommand === 'check') {
     const targetUser = interaction.options.getUser('user');
     const userRoles = tempRoles.filter(r => r.guildId === interaction.guildId && r.userId === targetUser.id);
@@ -435,9 +719,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     const lines = userRoles.map((r, i) => {
       if (r.isFrozen) {
         const remainingMs = Math.max(0, r.frozenRemainingMs || 0);
-        const mins = Math.floor(remainingMs / 60000);
-        const hours = (mins / 60).toFixed(1);
-        return `**${i + 1}.** <@&${r.roleId}>\n   └ 🧊 **STATUS: FROZEN (PAUSED)**\n   └ Preserved time: \`${hours}h\` (\`${mins}m\`)\n   └ Note: \`${r.note || 'N/A'}\``;
+        return `**${i + 1}.** <@&${r.roleId}>\n   └ 🧊 **STATUS: FROZEN (PAUSED)**\n   └ Preserved time: \`${formatRemainingTime(remainingMs)}\`\n   └ Note: \`${r.note || 'N/A'}\``;
       }
       const expiresUnix = Math.floor(r.expiresAt / 1000);
       return `**${i + 1}.** <@&${r.roleId}>\n   └ Expires: <t:${expiresUnix}:R> (<t:${expiresUnix}:f>)\n   └ Note: \`${r.note || 'N/A'}\``;
@@ -452,7 +734,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     return interaction.reply({ embeds: [embed], ephemeral: true });
   }
 
-  // 5. FREEZE SUBCOMMAND
+  // 6. FREEZE SUBCOMMAND
   if (subcommand === 'freeze') {
     const targetUser = interaction.options.getUser('user');
     const targetRole = interaction.options.getRole('role');
@@ -493,16 +775,14 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
 
     const roleMentions = matches.map(m => `<@&${m.roleId}>`).join(', ');
     const firstRemaining = matches[0].frozenRemainingMs;
-    const minsLeft = Math.floor(firstRemaining / 60000);
-    const hoursLeft = (minsLeft / 60).toFixed(1);
 
     return interaction.reply({
-      content: `🧊 **Role(s) successfully frozen for <@${targetUser.id}>!**\n• Role(s): ${roleMentions}\n• Preserved remaining time: **${hoursLeft}h** (\`${minsLeft} minutes\`)\n• Expiry countdown is paused. Use \`/buyer unfreeze\` to resume.`,
+      content: `🧊 **Role(s) successfully frozen for <@${targetUser.id}>!**\n• Role(s): ${roleMentions}\n• Preserved remaining time: **${formatRemainingTime(firstRemaining)}**\n• Expiry countdown is paused. Use \`/buyer unfreeze\` to resume.`,
       ephemeral: false
     });
   }
 
-  // 6. UNFREEZE SUBCOMMAND
+  // 7. UNFREEZE SUBCOMMAND
   if (subcommand === 'unfreeze') {
     const targetUser = interaction.options.getUser('user');
     const targetRole = interaction.options.getRole('role');
@@ -539,7 +819,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     });
   }
 
-  // 7. FREEZE ALL SUBCOMMAND
+  // 8. FREEZE ALL SUBCOMMAND
   if (subcommand === 'freeze_all') {
     const serverRoles = tempRoles.filter(r => r.guildId === interaction.guildId);
 
@@ -579,7 +859,7 @@ export async function handleBuyerCommand(interaction, fallbackLogChannelId) {
     });
   }
 
-  // 8. UNFREEZE ALL SUBCOMMAND
+  // 9. UNFREEZE ALL SUBCOMMAND
   if (subcommand === 'unfreeze_all') {
     const frozenRoles = tempRoles.filter(r => r.guildId === interaction.guildId && r.isFrozen);
 

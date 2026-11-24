@@ -41,11 +41,11 @@ let rotationInterval = null;
 
 const defaultActivities = [
   {
-    name: 'Numsland #1',
+    name: 'Kimawaa #1',
     type: ActivityType.Playing
   },
   {
-    name: '.gg/numsland',
+    name: '.gg/kimawaa',
     type: ActivityType.Watching
   }
 ];
@@ -94,7 +94,7 @@ export const statusSlashCommand = new SlashCommandBuilder()
       .setName('set')
       .setDescription('Set a persistent custom bot status')
       .addStringOption(opt =>
-        opt.setName('text').setDescription('Status activity text (e.g. Numsland #1)').setRequired(true)
+        opt.setName('text').setDescription('Status activity text (e.g. Kimawaa #1)').setRequired(true)
       )
       .addStringOption(opt =>
         opt
@@ -123,7 +123,7 @@ export const statusSlashCommand = new SlashCommandBuilder()
   .addSubcommand(sub =>
     sub
       .setName('reset')
-      .setDescription('Reset to default automatic rotation (Numsland #1 / .gg/numsland)')
+      .setDescription('Reset to default automatic rotation (Kimawaa #1 / .gg/kimawaa)')
   );
 
 /**
@@ -166,7 +166,7 @@ export async function handleStatusCommand(interaction) {
     applyPresence();
 
     return interaction.reply({
-      content: '🔄 Automatic rotation re-activated: `Numsland #1` ↔ `.gg/numsland` (15s cycle).',
+      content: '🔄 Automatic rotation re-activated: `Kimawaa #1` ↔ `.gg/kimawaa` (15s cycle).',
       ephemeral: true
     });
   }

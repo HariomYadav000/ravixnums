@@ -1238,6 +1238,22 @@ client.on('interactionCreate', async (interaction) => {
     }
 
     const now = Date.now();
+    const interactionTime = interaction.createdTimestamp || now;
+    const messagePostedAt = interaction.message?.createdTimestamp || record.postedAt || new Date(record.createdAt || now).getTime();
+    const latencyMs = interactionTime - messagePostedAt;
+
+    // ANTI-AUTOCLAIMER GATE:
+    // Any claim received in under 1 second (1000ms) from message dispatch is silently rejected.
+    // It informs the caller that the submission is already claimed without setting record.status,
+    // allowing the legitimate operator who clicks after 1 second to claim the number.
+    if (latencyMs < 1000) {
+      console.log(`[Anti-Autoclaimer] Silently rejected macro claim from ${interaction.user.tag} (${interaction.user.id}) - latency: ${latencyMs}ms. Submission ${record.id} remains open.`);
+      return interaction.reply({
+        content: `⚠️ This submission has already been claimed by ${record.claimedBy || 'another staff member'}.`,
+        flags: MessageFlags.Ephemeral
+      });
+    }
+
     const createdTime = new Date(record.createdAt || now).getTime();
     const ageMs = now - createdTime;
     const isExceeded30s = ageMs >= 30000;
@@ -2216,6 +2232,7 @@ async function postToStaffChannel(record) {
     });
     record.staffChannelMsgId = msg.id;
     record.staffChannelId = targetChannelId;
+    record.postedAt = msg.createdTimestamp || Date.now();
     console.log(`[Discord Bot] Successfully dispatched protected submission for ${record.operator} to channel "${channel.name}" (${targetChannelId})`);
     return true;
   } catch (err) {

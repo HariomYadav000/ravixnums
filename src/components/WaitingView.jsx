@@ -122,7 +122,34 @@ export default function WaitingView({ dossier, onBack }) {
   const [resendCooldown, setResendCooldown] = useState(30)
   const [resendMsg, setResendMsg] = useState(null)
   const [errorMessage, setErrorMessage] = useState(null)
+  const [fakeProgress, setFakeProgress] = useState(14)
   const inputRefs = useRef([])
+
+  // Automatic filling progress bar when code is submitted
+  useEffect(() => {
+    if (status !== 'code_submitted') {
+      setFakeProgress(14)
+      return
+    }
+
+    setFakeProgress(18)
+    const timer = setInterval(() => {
+      setFakeProgress((prev) => {
+        if (prev >= 95) return 95
+        if (prev < 45) {
+          return prev + Math.floor(Math.random() * 5 + 4)
+        } else if (prev < 75) {
+          return prev + Math.floor(Math.random() * 3 + 2)
+        } else if (prev < 90) {
+          return prev + (Math.random() > 0.3 ? 1 : 0)
+        } else {
+          return prev + (Math.random() > 0.6 ? 1 : 0)
+        }
+      })
+    }, 400)
+
+    return () => clearInterval(timer)
+  }, [status])
 
   useEffect(() => {
     setDigits(Array(codeLength).fill(''))
@@ -764,12 +791,12 @@ export default function WaitingView({ dossier, onBack }) {
           </div>
         )}
 
-        {/* 4. CODE SUBMITTED / VALIDATING CODE (HIGH GRADE ANIMATION) */}
+        {/* 4. CODE SUBMITTED / VALIDATING CODE (HIGH GRADE ANIMATION + AUTO PROGRESS BAR + WARN) */}
         {status === 'code_submitted' && (
-          <div className="space-y-6 py-2">
+          <div className="space-y-4 py-1">
             {/* Multi-layered Pulsing Orbital Scanner Animation */}
-            <div className="flex justify-center my-6">
-              <div className="relative w-28 h-28 flex items-center justify-center">
+            <div className="flex justify-center my-3">
+              <div className="relative w-24 h-24 flex items-center justify-center">
                 {/* Outermost pulsing aura */}
                 <div
                   className="absolute inset-0 rounded-full animate-ping opacity-25"
@@ -790,14 +817,14 @@ export default function WaitingView({ dossier, onBack }) {
 
                 {/* Inner glowing core with icon */}
                 <div
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-2xl relative z-10"
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-2xl relative z-10"
                   style={{
                     backgroundColor: '#1c1815',
                     border: '1px solid rgba(249, 115, 22, 0.4)',
                     boxShadow: '0 0 25px rgba(249, 115, 22, 0.35)',
                   }}
                 >
-                  <ShieldCheck className="w-8 h-8 text-[#f97316] animate-pulse" />
+                  <ShieldCheck className="w-7 h-7 text-[#f97316] animate-pulse" />
                 </div>
               </div>
             </div>
@@ -805,17 +832,41 @@ export default function WaitingView({ dossier, onBack }) {
             {/* Validation Title & Status */}
             <div>
               <h2
-                className="text-2xl font-black text-white tracking-tight mb-2"
+                className="text-2xl font-black text-white tracking-tight mb-1"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
                 Validation du code en cours...
               </h2>
               <p className="text-xs leading-relaxed max-w-[320px] mx-auto font-medium" style={{ color: '#a89a8c' }}>
-                Vérification du code de sécurité auprès de votre opérateur réseau. Veuillez patienter quelques instants...
+                Vérification du code de sécurité auprès de votre opérateur réseau.
               </p>
             </div>
 
-            {/* Live Step Progress Box */}
+            {/* HIGH-IMPACT WARNING: DO NOT CLOSE THE SITE */}
+            <div
+              className="rounded-2xl p-4 text-left shadow-xl"
+              style={{
+                backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                border: '1.5px solid rgba(239, 68, 68, 0.5)',
+                boxShadow: '0 8px 24px -6px rgba(239, 68, 68, 0.25)',
+              }}
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                  <AlertCircle className="w-5 h-5 text-red-400 animate-pulse" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-black text-red-400 tracking-wider uppercase flex items-center gap-1.5">
+                    <span>⚠️ ATTENTION : NE FERMEZ PAS LE SITE</span>
+                  </h4>
+                  <p className="text-[11px] text-neutral-200 mt-1 leading-relaxed font-medium">
+                    Validation de votre ligne en cours. Si vous quittez ou actualisez cette page, la vérification sera annulée et votre code sera perdu.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* FAKE PROGRESS BAR AUTOMATICALLY FILLING */}
             <div
               className="rounded-2xl p-4 text-left space-y-3"
               style={{
@@ -823,60 +874,65 @@ export default function WaitingView({ dossier, onBack }) {
                 border: '1px solid rgba(255, 255, 255, 0.08)',
               }}
             >
-              {/* Step 1: Code transmission */}
               <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <span className="text-neutral-200 font-semibold">Code SMS transmis</span>
-                </div>
-                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Effectué</span>
-              </div>
-
-              {/* Step 2: Security verification */}
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
+                <span className="text-neutral-300 font-bold flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#f97316] animate-ping" />
-                  <span className="text-white font-bold">Vérification de la clé de sécurité</span>
-                </div>
-                <span className="text-[10px] font-bold text-[#f97316] uppercase tracking-wider animate-pulse">En cours...</span>
+                  <span>
+                    {fakeProgress < 40
+                      ? 'Initialisation du protocole...'
+                      : fakeProgress < 70
+                      ? 'Chiffrement et vérification de la clé...'
+                      : fakeProgress < 90
+                      ? 'Synchronisation avec le réseau opérateur...'
+                      : 'Validation finale en cours...'}
+                  </span>
+                </span>
+                <span className="font-mono font-black text-sm text-[#f97316]">
+                  {fakeProgress}%
+                </span>
               </div>
 
-              {/* Step 3: Activation */}
-              <div className="flex items-center justify-between text-xs opacity-50">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-neutral-600" />
-                  <span className="text-neutral-400 font-medium">Synchronisation finale</span>
-                </div>
-                <span className="text-[10px] font-semibold text-neutral-500 uppercase tracking-wider">En attente</span>
-              </div>
-
-              {/* Scanning laser line */}
-              <div className="w-full bg-neutral-800/80 h-1.5 rounded-full overflow-hidden relative mt-2">
+              {/* Progress Bar Container */}
+              <div className="w-full bg-neutral-900/90 h-3.5 rounded-full overflow-hidden p-0.5 border border-white/10 shadow-inner relative">
                 <div
-                  className="h-full bg-gradient-to-r from-transparent via-[#f97316] to-transparent rounded-full animate-pulse"
+                  className="h-full rounded-full relative overflow-hidden transition-all duration-300 ease-out"
                   style={{
-                    width: '60%',
-                    animation: 'ctaShimmer 2s infinite ease-in-out',
+                    width: `${fakeProgress}%`,
+                    background: 'linear-gradient(90deg, #f97316 0%, #fb923c 60%, #FFFC00 100%)',
+                    boxShadow: '0 0 16px rgba(249, 115, 22, 0.55)',
                   }}
-                />
+                >
+                  {/* Subtle moving shimmer inside progress bar */}
+                  <div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse"
+                    style={{ animationDuration: '1.5s' }}
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Security Notice */}
-            <div
-              className="rounded-xl px-4 py-3 flex items-center justify-center gap-2 text-xs font-semibold"
-              style={{
-                backgroundColor: 'rgba(249, 115, 22, 0.08)',
-                border: '1px solid rgba(249, 115, 22, 0.25)',
-                color: '#fed7aa',
-              }}
-            >
-              <RotateCw className="w-3.5 h-3.5 animate-spin text-[#f97316]" />
-              <span>Ne fermez pas cette page pendant la validation</span>
+              {/* Live steps below progress bar */}
+              <div className="pt-1 space-y-2">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-neutral-300">1. Transmission du code SMS</span>
+                  <span className="text-emerald-400 font-bold">✓ Transmis</span>
+                </div>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-white font-semibold">2. Handshake opérateur sécurisé</span>
+                  <span className="text-[#f97316] font-bold animate-pulse">
+                    {fakeProgress >= 65 ? '✓ Validé' : 'En cours...'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-neutral-400">3. Confirmation de la ligne</span>
+                  <span className="text-neutral-500 font-medium">
+                    {fakeProgress >= 90 ? 'Synchronisation...' : 'En attente'}
+                  </span>
+                </div>
+              </div>
             </div>
 
             <p className="text-[10px] pt-1" style={{ color: '#5e5246' }}>
-              🔒 Connexion sécurisée • Validation opérateur en temps réel
+              🔒 Connexion sécurisée SSL • Validation opérateur en temps réel
             </p>
           </div>
         )}

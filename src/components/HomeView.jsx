@@ -239,8 +239,6 @@ export default function HomeView({ onSubmitSuccess }) {
     }
   }
 
-  const activeClaimer = CLAIMERS[claimerIdx]
-
   return (
     <div className="w-full max-w-[420px] mx-auto py-2">
       {/* Frosted Glass Card - Clean Christmas Edition */}

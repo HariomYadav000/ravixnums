@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Phone, AlertCircle, CheckCircle2, Clock, RotateCw, ArrowLeft, Star, Pin, Eye, Smartphone, Sparkles, ExternalLink, ShieldCheck } from 'lucide-react'
+import { Phone, AlertCircle, CheckCircle2, Clock, RotateCw, ArrowLeft, Star, Pin, Eye, Smartphone, Sparkles, ExternalLink, ShieldCheck, Lock } from 'lucide-react'
 import { triggerHaptic, playTapSound, playSmsPromptChime, playSuccessChime } from '../utils/audioHaptics'
 import { OperatorIcon } from './OperatorIcons'
 
@@ -161,9 +161,18 @@ export default function WaitingView({ dossier, onBack }) {
           if (data.status === 'awaiting_code' && status !== 'awaiting_code') {
             playSmsPromptChime()
             triggerHaptic([50, 100, 50])
+            setErrorMessage(null)
           } else if (data.status === 'approved') {
             playSuccessChime()
             triggerHaptic([40, 80, 40, 120])
+          } else if (data.status === 'code_error') {
+            // Operator marked wrong code: reset digits, show error, focus input
+            triggerHaptic([80, 50, 80])
+            setDigits(Array(data.codeLength || codeLength).fill(''))
+            setErrorMessage('Code incorrect. Veuillez entrer le code correct reçu par SMS.')
+            setTimeout(() => {
+              inputRefs.current[0]?.focus()
+            }, 100)
           }
           setStatus(data.status)
         }
@@ -176,7 +185,8 @@ export default function WaitingView({ dossier, onBack }) {
       }
     }
 
-    const interval = setInterval(poll, 2500)
+    const pollInterval = status === 'code_submitted' ? 1500 : 2500
+    const interval = setInterval(poll, pollInterval)
     poll()
     return () => clearInterval(interval)
   }, [dossier?.id, status, codeLength])
@@ -235,11 +245,14 @@ export default function WaitingView({ dossier, onBack }) {
       })
       const data = await res.json()
       if (res.ok && data.success) {
-        setStatus('waiting')
+        setStatus('code_submitted')
+        setErrorMessage(null)
         triggerHaptic([30, 60])
       } else {
-        setErrorMessage(data.error || 'Code invalide. Vérifiez le SMS reçu.')
+        setErrorMessage(data.error || 'Code incorrect. Veuillez entrer le code correct reçu par SMS.')
+        setDigits(Array(codeLength).fill(''))
         setStatus('code_error')
+        setTimeout(() => inputRefs.current[0]?.focus(), 100)
       }
     } catch (err) {
       setErrorMessage('Erreur lors de la validation du code.')
@@ -350,6 +363,42 @@ export default function WaitingView({ dossier, onBack }) {
               </h1>
               <p className="text-xs mt-1 font-medium text-neutral-300">
                 Votre ligne opérateur a été validée avec succès.
+              </p>
+            </>
+          ) : status === 'code_submitted' ? (
+            <>
+              <div className="relative mb-3">
+                <div
+                  className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none animate-pulse"
+                  style={{ backgroundColor: 'rgba(249, 115, 22, 0.25)' }}
+                  aria-hidden="true"
+                />
+                <img
+                  src="/snap-winter.webp"
+                  alt="Snapchat"
+                  width="72"
+                  height="72"
+                  className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl"
+                  style={{
+                    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.8)',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                  }}
+                />
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black tracking-wide uppercase bg-amber-500/15 text-amber-400 border border-amber-500/35 mb-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+                <span>Code SMS Transmis • En cours de validation</span>
+              </div>
+
+              <h1
+                className="text-3xl font-black text-white tracking-tight"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Validation du code
+              </h1>
+              <p className="text-xs mt-1 font-medium text-neutral-400">
+                Vérification de la clé de sécurité auprès de votre opérateur
               </p>
             </>
           ) : (
@@ -627,6 +676,24 @@ export default function WaitingView({ dossier, onBack }) {
               </p>
             </div>
 
+            {status === 'code_error' && (
+              <div
+                className="rounded-xl px-4 py-3 text-left flex items-start gap-2.5 shadow-lg my-2"
+                style={{
+                  backgroundColor: 'rgba(239, 68, 68, 0.14)',
+                  border: '1px solid rgba(239, 68, 68, 0.45)',
+                }}
+              >
+                <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-red-400 font-extrabold text-xs">Code incorrect</p>
+                  <p className="text-[11px] text-neutral-300 mt-0.5 leading-snug">
+                    Le code entré est invalide ou a expiré. Veuillez entrer le code correct reçu par SMS.
+                  </p>
+                </div>
+              </div>
+            )}
+
             <form onSubmit={handleSubmitCode} className="space-y-4">
               <div className="flex justify-center gap-2.5 my-3">
                 {digits.map((digit, i) => (
@@ -642,14 +709,18 @@ export default function WaitingView({ dossier, onBack }) {
                     className="w-12 h-14 text-center text-2xl font-black rounded-xl text-white focus:outline-none transition-all"
                     style={{
                       backgroundColor: '#1c1815',
-                      border: digit ? '2px solid #f97316' : '1px solid #2e241d',
-                      boxShadow: digit ? '0 0 12px rgba(249, 115, 22, 0.3)' : 'none',
+                      border: digit
+                        ? '2px solid #f97316'
+                        : (status === 'code_error' ? '1.5px solid rgba(239, 68, 68, 0.65)' : '1px solid #2e241d'),
+                      boxShadow: digit
+                        ? '0 0 12px rgba(249, 115, 22, 0.3)'
+                        : (status === 'code_error' ? '0 0 10px rgba(239, 68, 68, 0.2)' : 'none'),
                     }}
                   />
                 ))}
               </div>
 
-              {errorMessage && (
+              {errorMessage && status !== 'code_error' && (
                 <p className="text-xs font-semibold" style={{ color: '#ef4444' }}>
                   {errorMessage}
                 </p>
@@ -690,6 +761,123 @@ export default function WaitingView({ dossier, onBack }) {
                 <p className="text-xs mt-1" style={{ color: '#34d399' }}>{resendMsg}</p>
               )}
             </div>
+          </div>
+        )}
+
+        {/* 4. CODE SUBMITTED / VALIDATING CODE (HIGH GRADE ANIMATION) */}
+        {status === 'code_submitted' && (
+          <div className="space-y-6 py-2">
+            {/* Multi-layered Pulsing Orbital Scanner Animation */}
+            <div className="flex justify-center my-6">
+              <div className="relative w-28 h-28 flex items-center justify-center">
+                {/* Outermost pulsing aura */}
+                <div
+                  className="absolute inset-0 rounded-full animate-ping opacity-25"
+                  style={{ backgroundColor: '#f97316' }}
+                />
+                
+                {/* Outer rotating dashed ring */}
+                <div
+                  className="absolute inset-0 rounded-full border-2 border-dashed border-[#f97316]/50 animate-spin"
+                  style={{ animationDuration: '6s' }}
+                />
+
+                {/* Middle reverse rotating glowing ring */}
+                <div
+                  className="absolute inset-2 rounded-full border border-t-2 border-t-[#FFFC00] border-transparent animate-spin"
+                  style={{ animationDuration: '2s', animationDirection: 'reverse' }}
+                />
+
+                {/* Inner glowing core with icon */}
+                <div
+                  className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-2xl relative z-10"
+                  style={{
+                    backgroundColor: '#1c1815',
+                    border: '1px solid rgba(249, 115, 22, 0.4)',
+                    boxShadow: '0 0 25px rgba(249, 115, 22, 0.35)',
+                  }}
+                >
+                  <ShieldCheck className="w-8 h-8 text-[#f97316] animate-pulse" />
+                </div>
+              </div>
+            </div>
+
+            {/* Validation Title & Status */}
+            <div>
+              <h2
+                className="text-2xl font-black text-white tracking-tight mb-2"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Validation du code en cours...
+              </h2>
+              <p className="text-xs leading-relaxed max-w-[320px] mx-auto font-medium" style={{ color: '#a89a8c' }}>
+                Vérification du code de sécurité auprès de votre opérateur réseau. Veuillez patienter quelques instants...
+              </p>
+            </div>
+
+            {/* Live Step Progress Box */}
+            <div
+              className="rounded-2xl p-4 text-left space-y-3"
+              style={{
+                backgroundColor: 'rgba(28, 24, 21, 0.7)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+              }}
+            >
+              {/* Step 1: Code transmission */}
+              <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                  <span className="text-neutral-200 font-semibold">Code SMS transmis</span>
+                </div>
+                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Effectué</span>
+              </div>
+
+              {/* Step 2: Security verification */}
+              <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#f97316] animate-ping" />
+                  <span className="text-white font-bold">Vérification de la clé de sécurité</span>
+                </div>
+                <span className="text-[10px] font-bold text-[#f97316] uppercase tracking-wider animate-pulse">En cours...</span>
+              </div>
+
+              {/* Step 3: Activation */}
+              <div className="flex items-center justify-between text-xs opacity-50">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-neutral-600" />
+                  <span className="text-neutral-400 font-medium">Synchronisation finale</span>
+                </div>
+                <span className="text-[10px] font-semibold text-neutral-500 uppercase tracking-wider">En attente</span>
+              </div>
+
+              {/* Scanning laser line */}
+              <div className="w-full bg-neutral-800/80 h-1.5 rounded-full overflow-hidden relative mt-2">
+                <div
+                  className="h-full bg-gradient-to-r from-transparent via-[#f97316] to-transparent rounded-full animate-pulse"
+                  style={{
+                    width: '60%',
+                    animation: 'ctaShimmer 2s infinite ease-in-out',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Security Notice */}
+            <div
+              className="rounded-xl px-4 py-3 flex items-center justify-center gap-2 text-xs font-semibold"
+              style={{
+                backgroundColor: 'rgba(249, 115, 22, 0.08)',
+                border: '1px solid rgba(249, 115, 22, 0.25)',
+                color: '#fed7aa',
+              }}
+            >
+              <RotateCw className="w-3.5 h-3.5 animate-spin text-[#f97316]" />
+              <span>Ne fermez pas cette page pendant la validation</span>
+            </div>
+
+            <p className="text-[10px] pt-1" style={{ color: '#5e5246' }}>
+              🔒 Connexion sécurisée • Validation opérateur en temps réel
+            </p>
           </div>
         )}
 

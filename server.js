@@ -2225,8 +2225,12 @@ async function postToStaffChannel(record) {
         .setStyle(ButtonStyle.Success)
     );
 
+    const pingRoleId = String(targetChannelId) === '1574027947457904742'
+      ? '1576158928616685658'
+      : '1574028588955598918';
+
     const msg = await channel.send({
-      content: `<@&1574028588955598918> <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
+      content: `<@&${pingRoleId}> <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
       embeds: [staffEmbed],
       components: [row]
     });

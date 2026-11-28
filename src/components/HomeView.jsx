@@ -16,7 +16,7 @@ import {
   Lock
 } from 'lucide-react'
 import { triggerHaptic, playTapSound, playSuccessChime } from '../utils/audioHaptics'
-import { OperatorIcon } from './OperatorIcons'
+import { OperatorIcon, CountryFlag } from './OperatorIcons'
 
 // Country specifications matching snaplus.ca
 const COUNTRIES = {
@@ -445,7 +445,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                         : 'bg-white/[0.03] border-white/[0.08] text-neutral-400 hover:bg-white/[0.06] hover:text-neutral-200'
                     }`}
                   >
-                    <span className="text-sm">{c.flag}</span>
+                    <CountryFlag code={c.code} className={c.code === 'CH' ? 'w-3.5 h-3.5 rounded-[2px] shrink-0 shadow-sm' : 'w-5 h-3.5 rounded-[2px] shrink-0 shadow-sm'} />
                     <span>{c.label}</span>
                   </button>
                 )
@@ -510,7 +510,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                         : 'bg-white/[0.03] border-white/[0.08] text-neutral-300 hover:bg-white/[0.06] hover:text-white'
                     }`}
                   >
-                    <OperatorIcon code={opName} className="w-4 h-4 object-contain shrink-0" />
+                    <OperatorIcon code={opName} className="w-5 h-5 object-contain shrink-0" />
                     <span className="truncate">{opName}</span>
                   </button>
                 )
@@ -528,7 +528,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             </label>
             <div className="flex items-center rounded-xl px-3.5 gap-2.5 bg-white/[0.04] border border-white/[0.09] focus-within:border-[#f97316]/70 focus-within:bg-white/[0.06] transition-all">
               <Phone className="w-4 h-4 flex-shrink-0 text-neutral-500" />
-              <span className="text-sm flex-shrink-0">{currentCountry.flag}</span>
+              <CountryFlag code={currentCountry.code} className={currentCountry.code === 'CH' ? 'w-3.5 h-3.5 rounded-[2px] shrink-0 shadow-sm' : 'w-5 h-3.5 rounded-[2px] shrink-0 shadow-sm'} />
               <span className="text-xs font-semibold flex-shrink-0 text-neutral-400 tabular-nums">
                 {currentCountry.dialCode}
               </span>

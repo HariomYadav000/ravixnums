@@ -86,6 +86,37 @@ export function SaltLogo({ className = "w-5 h-5" }) {
   );
 }
 
+export function CountryFlag({ code, className = "w-5 h-3.5 rounded-[2px] shrink-0 shadow-sm" }) {
+  switch (code) {
+    case 'FR':
+      return (
+        <svg className={className} viewBox="0 0 3 2" aria-label="France">
+          <rect width="1" height="2" x="0" fill="#002395" />
+          <rect width="1" height="2" x="1" fill="#FFFFFF" />
+          <rect width="1" height="2" x="2" fill="#ED2939" />
+        </svg>
+      );
+    case 'BE':
+      return (
+        <svg className={className} viewBox="0 0 3 2" aria-label="Belgique">
+          <rect width="1" height="2" x="0" fill="#000000" />
+          <rect width="1" height="2" x="1" fill="#FAE042" />
+          <rect width="1" height="2" x="2" fill="#ED2939" />
+        </svg>
+      );
+    case 'CH':
+      return (
+        <svg className={className} viewBox="0 0 2 2" aria-label="Suisse">
+          <rect width="2" height="2" fill="#FF0000" />
+          <rect x="0.82" y="0.38" width="0.36" height="1.24" fill="#FFFFFF" />
+          <rect x="0.38" y="0.82" width="1.24" height="0.36" fill="#FFFFFF" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
 export function OperatorIcon({ code, className = "w-5 h-5" }) {
   switch (code) {
     case 'Orange':

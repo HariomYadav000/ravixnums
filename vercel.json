@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "http://78.154.103.22:16096/api/:path*"
+      "destination": "https://delight-safe-corp-pennsylvania.trycloudflare.com/api/:path*"
     }
   ]
 }

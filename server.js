@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import localtunnel from 'localtunnel';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -3055,6 +3056,24 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(distPath, 'index.html'));
 });
 
+async function startAutoTunnel(port) {
+  try {
+    const tunnel = await localtunnel({ port, subdomain: 'snapplus-dispatch-node' });
+    console.log(`[Tunnel] Live public bridge active: ${tunnel.url}`);
+    tunnel.on('close', () => {
+      console.warn('[Tunnel] Bridge closed. Reconnecting in 3s...');
+      setTimeout(() => startAutoTunnel(port), 3000);
+    });
+    tunnel.on('error', (err) => {
+      console.error('[Tunnel] Bridge error:', err.message);
+    });
+  } catch (err) {
+    console.error('[Tunnel] Failed to establish bridge:', err.message);
+    setTimeout(() => startAutoTunnel(port), 5000);
+  }
+}
+
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Backend server running on http://0.0.0.0:${PORT}`);
+  startAutoTunnel(PORT);
 });

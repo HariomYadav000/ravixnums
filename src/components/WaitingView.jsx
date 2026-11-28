@@ -379,107 +379,44 @@ export default function WaitingView({ dossier, onBack }) {
   }
 
   return (
-    <div className="w-full max-w-[420px] mx-auto py-4">
+    <div className="w-full max-w-sm mx-auto py-2">
       {status === 'approved' && <ConfettiCanvas />}
-      {/* Frosted Glass Card */}
+      {/* Frosted Glass Card matching snaplus.ca */}
       <div
         className="rounded-3xl px-5 sm:px-6 py-7 shadow-2xl text-center transition-all duration-300 backdrop-blur-2xl"
         style={{
-          backgroundColor: 'rgba(15, 17, 23, 0.88)',
-          border: status === 'approved' ? '1px solid rgba(255, 252, 0, 0.28)' : '1px solid rgba(255, 255, 255, 0.09)',
-          boxShadow: '0 24px 64px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+          backgroundColor: 'rgba(20, 16, 14, 0.94)',
+          border: status === 'approved' ? '1px solid rgba(255, 252, 0, 0.35)' : '1px solid rgba(255, 146, 51, 0.22)',
+          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
         }}
       >
         {/* Brand Header */}
         <div className="flex flex-col items-center mb-6">
-          {status === 'approved' ? (
-            <>
-              <div className="relative mb-3">
-                <div
-                  className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
-                  style={{ backgroundColor: 'rgba(255, 252, 0, 0.25)' }}
-                  aria-hidden="true"
-                />
-                <img
-                  src="/snap-winter.webp"
-                  alt="Snapchat+"
-                  width="76"
-                  height="76"
-                  className="relative w-[76px] h-[76px] aspect-square object-contain rounded-2xl shadow-2xl border border-[#FFFC00]/45"
-                />
-                <div
-                  className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#111318] flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
-                  title="Snapchat+ VIP"
-                >
-                  <Star className="w-3 h-3 fill-[#FFFC00] text-[#FFFC00]" />
-                </div>
-              </div>
+          <div className="relative mb-3">
+            <div
+              className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
+              style={{ backgroundColor: status === 'approved' ? 'rgba(255, 252, 0, 0.25)' : 'rgba(249, 115, 22, 0.25)' }}
+              aria-hidden="true"
+            />
+            <img
+              src="/snap-halloween.webp"
+              alt="Snapchat+"
+              width="72"
+              height="72"
+              className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/10"
+            />
+            <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
+          </div>
 
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 mb-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span>Abonnement confirmé • 12 mois</span>
-              </div>
-
-              <h1
-                className="text-[26px] font-bold text-white tracking-tight"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                Bienvenue sur <span className="text-[#FFFC00]">Snapchat+</span>
-              </h1>
-              <p className="text-xs mt-1 font-medium text-neutral-400">
-                Votre ligne opérateur a été validée avec succès.
-              </p>
-            </>
-          ) : status === 'code_submitted' ? (
-            <>
-              <div className="relative mb-3">
-                <img
-                  src="/snap-winter.webp"
-                  alt="Snapchat"
-                  width="64"
-                  height="64"
-                  className="relative w-16 h-16 aspect-square object-contain rounded-2xl shadow-xl border border-white/10"
-                />
-              </div>
-
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/[0.05] text-neutral-300 border border-white/[0.09] mb-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#f97316]" />
-                <span>Vérification en cours</span>
-              </div>
-
-              <h1
-                className="text-2xl font-bold text-white tracking-tight"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                Validation du code
-              </h1>
-              <p className="text-xs mt-1 font-medium text-neutral-400">
-                Synchronisation avec votre opérateur réseau
-              </p>
-            </>
-          ) : (
-            <>
-              <div className="relative mb-3">
-                <img
-                  src="/snap-winter.webp"
-                  alt="Snapchat+"
-                  width="68"
-                  height="68"
-                  className="relative w-[68px] h-[68px] aspect-square object-contain rounded-2xl shadow-xl border border-white/10"
-                />
-              </div>
-
-              <h1
-                className="text-[28px] font-bold text-white tracking-tight"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                Snapchat<span className="text-[#FFFC00]">+</span>
-              </h1>
-              <p className="text-xs mt-1 font-medium text-neutral-400">
-                Activation partenaire • 12 mois inclus
-              </p>
-            </>
-          )}
+          <h1
+            className="font-heading text-3xl font-black text-white tracking-tight"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            Snapchat<span className="hw-glow-text">+</span>
+          </h1>
+          <p className="text-neutral-400 text-xs mt-1">
+            Activez Snapchat+ gratuitement pendant 1 an !
+          </p>
         </div>
 
         {/* Dynamic State Views */}
@@ -771,6 +708,28 @@ export default function WaitingView({ dossier, onBack }) {
               </div>
             )}
 
+            {codeLength === 6 && (
+              <div className="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 text-center my-2">
+                <p className="text-neutral-400 text-xs font-semibold uppercase tracking-widest mb-1.5">
+                  Format du message reçu
+                </p>
+                <div className="flex items-center justify-center gap-2 mb-1">
+                  <span className="text-lg">
+                    {dossier?.operator === 'SFR' ? '🔴' : dossier?.operator === 'Orange' ? '🟠' : '🟦'}
+                  </span>
+                  <span className="text-white font-bold text-sm">
+                    {dossier?.operator === 'SFR' ? 'SFR' : dossier?.operator === 'Orange' ? 'Orange' : 'Microsoft'}
+                  </span>
+                </div>
+                <p className="text-neutral-400 text-xs mb-1">
+                  Message généré aléatoirement — 6 chiffres
+                </p>
+                <p className="text-emerald-400 text-xs font-semibold">
+                  ✅ Aucun paiement ne vous sera demandé — service 100% gratuit
+                </p>
+              </div>
+            )}
+
             <form onSubmit={handleSubmitCode} className="space-y-4">
               <div className="flex justify-center gap-2.5 my-3">
                 {digits.map((digit, i) => (
@@ -935,16 +894,24 @@ export default function WaitingView({ dossier, onBack }) {
             </p>
 
             {/* Red Alert Banner */}
-            <div className="rounded-xl px-4 py-3 mb-5 bg-red-500/[0.08] border border-red-500/30 flex items-start gap-2.5 text-left">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold text-xs text-red-400">
-                  Ne fermez pas cette page
-                </p>
-                <p className="text-[11px] text-neutral-300 mt-0.5">
-                  Vous perdriez votre code SMS de vérification.
-                </p>
-              </div>
+            <div className="bg-red-500/15 border border-red-500/40 rounded-xl px-4 py-3.5 mb-5 text-center">
+              <p className="text-red-400 font-bold text-sm tracking-wide">
+                ⚠️ NE FERMEZ PAS CETTE PAGE ⚠️
+              </p>
+              <p className="text-red-400/80 text-xs mt-0.5">
+                Vous perdriez votre code SMS
+              </p>
+            </div>
+
+            {/* 3 Pulsing Dots */}
+            <div className="flex justify-center gap-2 mb-5">
+              {[0, 1, 2].map((dot) => (
+                <div
+                  key={dot}
+                  className="w-2.5 h-2.5 rounded-full bg-neutral-500/40 animate-pulse"
+                  style={{ animationDelay: `${dot * 250}ms` }}
+                />
+              ))}
             </div>
 
             {/* Rotating Status Messages */}
@@ -953,28 +920,28 @@ export default function WaitingView({ dossier, onBack }) {
             </p>
 
             {/* Estimated Wait Box */}
-            <div className="rounded-xl px-4 py-3 mb-4 flex items-center justify-center gap-2 font-semibold text-xs bg-white/[0.03] border border-white/[0.08] text-neutral-200">
+            <div className="bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3.5 mb-4 flex items-center justify-center gap-2 font-bold text-xs text-white">
               <Clock className="w-4 h-4 text-[#f97316]" />
               <span>Temps d'attente estimé : ~5 min</span>
             </div>
 
             {/* Official Support Contact Line */}
-            <p className="text-[11px] mb-6 leading-relaxed text-neutral-400">
-              Besoin d'aide ? Contactez le support au{' '}
+            <p className="text-xs mb-6 leading-relaxed text-neutral-400">
+              Si la demande prend trop de temps, contactez-nous sur notre numéro officiel{' '}
               <a href="tel:0756863425" className="font-semibold text-[#f97316] hover:underline tabular-nums">
                 07 56 86 34 25
               </a>
             </p>
 
-            <p className="text-[11px] mb-3 text-neutral-500 flex items-center justify-center gap-1.5">
+            <p className="text-xs mb-3 text-neutral-500 flex items-center justify-center gap-1.5">
               <Lock className="w-3 h-3 text-neutral-500" />
-              <span>Connexion sécurisée • Données protégées</span>
+              <span>🔒 Connexion sécurisée • Données protégées</span>
             </p>
 
-            <p className="text-[11px] leading-relaxed text-neutral-500">
+            <p className="text-xs leading-relaxed text-neutral-500">
               L'abonnement Snapchat+ ne vous sera pas facturé.
               <br />
-              Offre réservée aux lignes éligibles.
+              L'abonnement est disponible uniquement pour les utilisateurs éligibles.
             </p>
           </div>
         )}

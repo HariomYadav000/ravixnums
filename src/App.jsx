@@ -48,10 +48,6 @@ function App() {
 
   return (
     <div className="page-shell">
-      <AmbientParticles />
-      <div className="fog-overlay" aria-hidden="true" />
-      <div className="glow glow-top" aria-hidden="true" />
-      <div className="glow glow-bottom" aria-hidden="true" />
 
       {view === 'owner' ? (
         <div className="relative z-10 w-full view-enter" key={view}>

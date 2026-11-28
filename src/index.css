@@ -61,22 +61,47 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Hardware-Accelerated Mobile-Safe Fixed Background (prevents repaint scroll stalls) */
+/* Fixed snaplus backdrop */
 body::before {
   content: '';
   position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  background-image: url('/winter-bg.jpg');
+  inset: -40px;
+  background-image: url('/halloween-bg.jpg');
   background-repeat: no-repeat;
-  background-position: center center;
+  background-position: center 35%;
   background-size: cover;
+  filter: blur(7px) saturate(1.1);
+  opacity: 0.7;
+  transform: scale(1.04);
   z-index: -2;
   pointer-events: none;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(249, 115, 22, 0.12), transparent 60%),
+              radial-gradient(ellipse 60% 50% at 85% 100%, rgba(139, 92, 246, 0.12), transparent 65%),
+              linear-gradient(180deg, #0c0a098c, #0c0a09b8 55%, #090707e6);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hw-glow-text {
+  background: linear-gradient(90deg, #ffa53d, #f95610 55%, #be67e9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hw-pumpkin-float {
+  animation: hw-float 5s ease-in-out infinite;
+}
+
+@keyframes hw-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(2deg); }
 }
 
 /* ── Smooth View Transitions ── */

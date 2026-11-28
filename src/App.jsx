@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Lock, Shield } from 'lucide-react'
 import HomeView from './components/HomeView'
 import FaqView from './components/FaqView'
 import TrackView from './components/TrackView'
@@ -74,16 +75,19 @@ function App() {
           {view === 'faq' && <FaqView onBack={() => setView('home')} />}
           {view === 'track' && <TrackView onBack={() => setView('home')} />}
           <div className="flex items-center justify-center gap-1.5 mt-3">
-            <p className="secure-outside m-0">🔒 Connexion sécurisée • Données protégées</p>
+            <p className="secure-outside m-0 inline-flex items-center gap-1.5">
+              <Lock className="w-3 h-3 text-neutral-500" />
+              <span>Connexion sécurisée • Données protégées</span>
+            </p>
             <button
               onClick={() => {
                 window.location.hash = 'owner'
                 setView('owner')
               }}
               title="Owner Panel"
-              className="text-xs text-neutral-600 hover:text-[#FF7700] transition-colors p-1"
+              className="text-neutral-600 hover:text-[#f97316] transition-colors p-1"
             >
-              👑
+              <Shield className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

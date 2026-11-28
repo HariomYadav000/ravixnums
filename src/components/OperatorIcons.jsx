@@ -1,14 +1,11 @@
 import React from 'react';
 
-export function OrangeLogo({ className = "w-7 h-7 object-contain" }) {
+export function OrangeLogo({ className = "w-7 h-7" }) {
   return (
-    <div className={`${className} rounded-lg bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm`}>
-      <img
-        src="/orange-logo.webp"
-        alt="Orange"
-        className="w-full h-full object-cover rounded-[5px]"
-        loading="eager"
-      />
+    <div className={`${className} rounded-lg bg-[#FF6600] p-[3px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <div className="w-full h-full rounded-[4px] border-[1.5px] border-white flex items-center justify-center">
+        <div className="w-1.5 h-1.5 bg-white/80 rounded-full" />
+      </div>
     </div>
   );
 }
@@ -60,13 +57,12 @@ export function ProximusLogo({ className = "w-7 h-7" }) {
 
 export function TelenetLogo({ className = "w-7 h-7" }) {
   return (
-    <div className={`${className} rounded-lg bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm`}>
+    <div className={`${className} rounded-lg bg-[#FFC800] p-[2.5px] flex items-center justify-center overflow-hidden shadow-sm`}>
       <svg className="w-full h-full" viewBox="0 0 24 24" fill="none">
-        <rect x="2" y="2" width="20" height="20" rx="5" fill="#FFC800" />
-        <rect x="5" y="5" width="14" height="14" rx="3" fill="#FFFFFF" />
-        <circle cx="9.5" cy="10" r="1.2" fill="#FFC800" />
-        <circle cx="14.5" cy="10" r="1.2" fill="#FFC800" />
-        <path d="M8.5 13.5C9.5 15.5 14.5 15.5 15.5 13.5" stroke="#FFC800" strokeWidth="1.8" strokeLinecap="round" />
+        <rect x="2" y="2" width="20" height="20" rx="4" fill="#FFFFFF" />
+        <circle cx="8.5" cy="10" r="1.5" fill="#FFC800" />
+        <path d="M13.5 10H16.5" stroke="#FFC800" strokeWidth="2" strokeLinecap="round" />
+        <path d="M8 13.5C9.5 16 14.5 16 16 13.5" stroke="#FFC800" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
     </div>
   );
@@ -139,6 +135,7 @@ export function OperatorIcon({ code, className = "w-5 h-5" }) {
   switch (code) {
     case 'Orange':
     case 'Orange Belgium':
+    case 'Orange Belgique':
       return <OrangeLogo className={className} />;
     case 'SFR':
       return <SfrLogo className={className} />;

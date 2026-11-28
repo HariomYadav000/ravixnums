@@ -48,6 +48,7 @@ function App() {
 
   return (
     <div className="page-shell">
+      <AmbientParticles />
 
       {view === 'owner' ? (
         <div className="relative z-10 w-full view-enter" key={view}>

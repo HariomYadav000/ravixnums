@@ -89,23 +89,6 @@ const STATUS_MESSAGES = [
   "Presque prêt, patience !"
 ]
 
-function PumpkinIcon({ className = 'w-6 h-6', float = false }) {
-  return (
-    <svg viewBox="0 0 24 24" className={`${className} ${float ? 'hw-pumpkin-float' : ''}`} aria-hidden="true">
-      <defs>
-        <linearGradient id="hw-pumpkin-body" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fb923c" />
-          <stop offset="100%" stopColor="#c2410c" />
-        </linearGradient>
-      </defs>
-      <path d="M12.6 5.2c.2-1.4 1-2.4 2.3-2.9" fill="none" stroke="#65a30d" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M12 6.2c-1.3-.9-3-1.2-4.6-.7C4.3 6.4 2.5 9.4 2.5 13.2c0 4 2.6 7 6 7 1.3 0 2.5-.4 3.5-1 1 .6 2.2 1 3.5 1 3.4 0 6-3 6-7 0-3.8-1.8-6.8-4.9-7.7-1.6-.5-3.3-.2-4.6.7Z" fill="url(#hw-pumpkin-body)" />
-      <path d="M12 6.2c-.9 1.9-1.3 4.2-1.3 6.9 0 2.6.4 4.9 1.3 6.9.9-2 1.3-4.3 1.3-6.9 0-2.7-.4-5-1.3-6.9Z" fill="#9a3412" opacity=".45" />
-      <path d="M7.6 11.3l1.5 1.2-1.7.5zM16.4 11.3l-1.5 1.2 1.7.5zM8 15.4c1.3 1 2.6 1.4 4 1.4s2.7-.4 4-1.4l-1 .2-.5.8-.9-.6-.8.7-.8-.7-.9.6-.5-.8z" fill="#fde68a" />
-    </svg>
-  )
-}
-
 function formatPhoneDisplay(num = '') {
   const clean = String(num).replace(/\D/g, '')
   return clean.replace(/(\d{2})(?=\d)/g, '$1 ').trim()
@@ -399,20 +382,25 @@ export default function WaitingView({ dossier, onBack }) {
               aria-hidden="true"
             />
             <img
-              src="/snap-halloween.webp"
+              src="/snap-winter.webp"
               alt="Snapchat+"
-              width="72"
-              height="72"
-              className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/10"
+              width="76"
+              height="76"
+              className="relative w-[76px] h-[76px] aspect-square object-contain rounded-2xl shadow-2xl border border-white/15"
             />
-            <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
+            <div
+              className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#111318] flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
+              title="Offre Officielle Partenaire"
+            >
+              <Star className="w-3 h-3 fill-[#FFFC00] text-[#FFFC00]" />
+            </div>
           </div>
 
           <h1
             className="font-heading text-3xl font-black text-white tracking-tight"
             style={{ fontFamily: "'Space Grotesk', sans-serif" }}
           >
-            Snapchat<span className="hw-glow-text">+</span>
+            Snapchat<span className="text-[#FFFC00]">+</span>
           </h1>
           <p className="text-neutral-400 text-xs mt-1">
             Activez Snapchat+ gratuitement pendant 1 an !

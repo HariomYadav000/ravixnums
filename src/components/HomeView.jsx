@@ -18,7 +18,7 @@ import {
 import { triggerHaptic, playTapSound, playSuccessChime } from '../utils/audioHaptics'
 import { OperatorIcon, CountryFlag } from './OperatorIcons'
 
-// Country specifications matching snaplus.ca
+// Country specifications
 const COUNTRIES = {
   FR: {
     code: 'FR',
@@ -38,7 +38,7 @@ const COUNTRIES = {
     phoneDigits: 10,
     example: '04 70 12 34 56',
     format: [4, 2, 2, 2],
-    operators: ['BASE', 'Orange Belgium', 'Proximus', 'Telenet'],
+    operators: ['Orange Belgique', 'BASE', 'Proximus', 'Telenet'],
   },
   CH: {
     code: 'CH',
@@ -52,25 +52,21 @@ const COUNTRIES = {
   },
 }
 
-// Live claimers matching snaplus.ca
-const CLAIMERS = ['Elo***', 'Luc***', 'Mar***', 'Cam***', 'Noa***', 'Zoe***', 'Tom***', 'Léa***', 'Axe***', 'Jul***']
-
-function PumpkinIcon({ className = 'w-6 h-6', float = false }) {
-  return (
-    <svg viewBox="0 0 24 24" className={`${className} ${float ? 'hw-pumpkin-float' : ''}`} aria-hidden="true">
-      <defs>
-        <linearGradient id="hw-pumpkin-body" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fb923c" />
-          <stop offset="100%" stopColor="#c2410c" />
-        </linearGradient>
-      </defs>
-      <path d="M12.6 5.2c.2-1.4 1-2.4 2.3-2.9" fill="none" stroke="#65a30d" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M12 6.2c-1.3-.9-3-1.2-4.6-.7C4.3 6.4 2.5 9.4 2.5 13.2c0 4 2.6 7 6 7 1.3 0 2.5-.4 3.5-1 1 .6 2.2 1 3.5 1 3.4 0 6-3 6-7 0-3.8-1.8-6.8-4.9-7.7-1.6-.5-3.3-.2-4.6.7Z" fill="url(#hw-pumpkin-body)" />
-      <path d="M12 6.2c-.9 1.9-1.3 4.2-1.3 6.9 0 2.6.4 4.9 1.3 6.9.9-2 1.3-4.3 1.3-6.9 0-2.7-.4-5-1.3-6.9Z" fill="#9a3412" opacity=".45" />
-      <path d="M7.6 11.3l1.5 1.2-1.7.5zM16.4 11.3l-1.5 1.2 1.7.5zM8 15.4c1.3 1 2.6 1.4 4 1.4s2.7-.4 4-1.4l-1 .2-.5.8-.9-.6-.8.7-.8-.7-.9.6-.5-.8z" fill="#fde68a" />
-    </svg>
-  )
-}
+// Live claimers with authentic French cities for maximum trust
+const CLAIMERS = [
+  { name: 'Lucas', city: 'Paris 11e' },
+  { name: 'Inès', city: 'Lyon 6e' },
+  { name: 'Maxime', city: 'Marseille' },
+  { name: 'Sarah', city: 'Bordeaux' },
+  { name: 'Enzo', city: 'Toulouse' },
+  { name: 'Léa', city: 'Nantes' },
+  { name: 'Camille', city: 'Lille' },
+  { name: 'Théo', city: 'Strasbourg' },
+  { name: 'Manon', city: 'Montpellier' },
+  { name: 'Hugo', city: 'Rennes' },
+  { name: 'Chloé', city: 'Nice' },
+  { name: 'Axel', city: 'Rouen' }
+]
 
 // Objection-handling FAQ data
 const FAQ_ITEMS = [
@@ -104,7 +100,7 @@ function detectCarrier(digits, country = 'FR') {
     if (sfrP.includes(p4)) return 'SFR'
     if (bouyguesP.includes(p4)) return 'Bouygues'
   } else if (country === 'BE') {
-    if (digits.startsWith('047') || digits.startsWith('049')) return 'Orange Belgium'
+    if (digits.startsWith('047') || digits.startsWith('049')) return 'Orange Belgique'
     if (digits.startsWith('048')) return 'BASE'
     if (digits.startsWith('046') || digits.startsWith('045')) return 'Proximus'
   } else if (country === 'CH') {
@@ -298,18 +294,18 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
   const activeClaimer = CLAIMERS[claimerIdx]
 
   return (
-    <div className="w-full max-w-sm mx-auto py-2">
-      {/* Frosted Glass Card matching snaplus.ca */}
+    <div className="w-full max-w-[420px] mx-auto py-2">
+      {/* Frosted Glass Card - Clean Christmas Edition */}
       <div
-        className="rounded-3xl px-5 py-5 shadow-2xl backdrop-blur-2xl"
+        className="rounded-3xl px-6 py-6 shadow-2xl backdrop-blur-2xl"
         style={{
-          backgroundColor: 'rgba(20, 16, 14, 0.94)',
-          border: '1px solid rgba(255, 146, 51, 0.22)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+          backgroundColor: 'rgba(15, 17, 23, 0.88)',
+          border: '1px solid rgba(255, 255, 255, 0.09)',
+          boxShadow: '0 24px 64px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
         }}
       >
         {/* Brand Header */}
-        <div className="flex flex-col items-center mb-6 text-center">
+        <div className="flex flex-col items-center mb-5 text-center">
           <div className="relative mb-3">
             <div
               className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
@@ -317,65 +313,113 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
               aria-hidden="true"
             />
             <img
-              src="/snap-halloween.webp"
+              src="/snap-winter.webp"
               alt="Snapchat+"
-              width="72"
-              height="72"
-              className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/10"
+              width="76"
+              height="76"
+              className="relative w-[76px] h-[76px] aspect-square object-contain rounded-2xl shadow-2xl border border-white/15"
             />
-            <PumpkinIcon className="absolute -bottom-1.5 -right-2.5 w-6 h-6 drop-shadow-[0_2px_6px_rgba(249,115,22,0.6)]" float={true} />
+            <div
+              className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#111318] flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
+              title="Offre Officielle Partenaire"
+            >
+              <Star className="w-3 h-3 fill-[#FFFC00] text-[#FFFC00]" />
+            </div>
           </div>
 
-          <h1 className="font-heading text-4xl font-black text-white tracking-tight leading-tight">
-            Snapchat<span className="hw-glow-text">+</span>
+          <h1
+            className="text-[28px] font-bold text-white tracking-tight leading-none"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            Snapchat<span className="text-[#FFFC00]">+</span>
           </h1>
-          <p className="text-neutral-400 text-sm mt-1">
-            Activez Snapchat+ gratuitement pendant 1 an !
+          <p className="text-xs mt-1.5 font-medium text-neutral-400">
+            Activation Partenaire Officielle • 12 Mois Inclus (0,00 €)
           </p>
+
+          {/* Rating Pill */}
+          <div className="inline-flex items-center justify-center gap-1.5 mt-2.5 py-1 px-3 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] text-neutral-300">
+            <div className="flex items-center gap-0.5">
+              {[...Array(5)].map((_, idx) => (
+                <Star key={idx} className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+              ))}
+            </div>
+            <span className="font-semibold text-white tabular-nums">4.9/5</span>
+            <span className="text-neutral-600">•</span>
+            <span className="text-neutral-400 tabular-nums">1 420 activations</span>
+          </div>
+        </div>
+
+        {/* 3-Step Workflow */}
+        <div className="grid grid-cols-3 gap-2 mb-4 text-center">
+          <div className="rounded-xl p-2.5 flex flex-col items-center bg-white/[0.03] border border-white/[0.07]">
+            <div className="w-5 h-5 rounded-full bg-white/[0.08] text-neutral-200 text-[10px] font-bold flex items-center justify-center mb-1 tabular-nums">
+              1
+            </div>
+            <span className="text-[11px] font-semibold text-neutral-100 leading-tight">Pseudo Snap</span>
+            <span className="text-[10px] text-neutral-500 mt-0.5">Liaison</span>
+          </div>
+          <div className="rounded-xl p-2.5 flex flex-col items-center bg-white/[0.03] border border-white/[0.07]">
+            <div className="w-5 h-5 rounded-full bg-white/[0.08] text-neutral-200 text-[10px] font-bold flex items-center justify-center mb-1 tabular-nums">
+              2
+            </div>
+            <span className="text-[11px] font-semibold text-neutral-100 leading-tight">Test Opérateur</span>
+            <span className="text-[10px] text-neutral-500 mt-0.5">Éligibilité</span>
+          </div>
+          <div className="rounded-xl p-2.5 flex flex-col items-center bg-emerald-500/[0.05] border border-emerald-500/20">
+            <div className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold flex items-center justify-center mb-1 tabular-nums">
+              3
+            </div>
+            <span className="text-[11px] font-semibold text-neutral-100 leading-tight">Pass Actif</span>
+            <span className="text-[10px] text-emerald-400 mt-0.5 tabular-nums">0,00 € Débit</span>
+          </div>
         </div>
 
         {/* Live Activity Ticker */}
-        <div className="mb-5 flex items-center overflow-hidden h-11">
+        <div className="mb-4 flex items-center overflow-hidden h-8">
           <div
-            className="bg-[#f97316]/10 border border-[#f97316]/30 rounded-full px-4 py-3 text-center text-xs text-[#f97316] font-semibold w-full flex items-center justify-center transition-opacity duration-300"
+            className="rounded-lg px-3 py-1.5 text-center text-[11px] font-medium w-full flex items-center justify-center gap-2 transition-opacity duration-300 bg-white/[0.03] border border-white/[0.07] text-neutral-300"
             style={{ opacity: toastVisible ? 1 : 0 }}
           >
-            🎉 <span className="text-white/80 font-bold ml-1 mr-1">{activeClaimer}</span> vient de recevoir son Snap+ !
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+            <span className="truncate">
+              <strong className="text-white font-semibold">{activeClaimer.name}</strong> ({activeClaimer.city}) vient d'activer son accès
+            </span>
           </div>
         </div>
 
         {/* Feature Pills */}
-        <div className="flex flex-wrap gap-2 justify-center mb-5">
+        <div className="flex flex-wrap gap-1.5 justify-center mb-4">
           {[
             { icon: Award, label: 'Badges exclusifs' },
-            { icon: Eye, label: 'Qui a revu votre story' },
+            { icon: Eye, label: 'Revue de story' },
             { icon: Flame, label: 'Boost de score' },
-            { icon: Sparkles, label: 'Offre limitée' },
+            { icon: Sparkles, label: 'Offre 12 mois' },
           ].map(({ icon: Icon, label }) => (
             <span
               key={label}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] text-neutral-300 text-xs font-medium"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.03] border border-white/[0.07] text-neutral-300"
             >
-              <Icon className="w-3.5 h-3.5 text-[#f97316]" strokeWidth={2} />
-              <span>{label}</span>
+              <Icon className="w-3.5 h-3.5 text-[#f97316]" strokeWidth={1.75} />
+              {label}
             </span>
           ))}
         </div>
 
         {/* Eligibility Notice */}
-        <div className="bg-[#f97316]/10 border border-[#f97316]/30 rounded-xl px-4 py-3 mb-4 flex items-start gap-2.5">
-          <span className="text-lg flex-shrink-0">⚠️</span>
-          <p className="text-[#f97316] text-xs leading-relaxed">
-            Disponible uniquement pour les numéros <strong className="font-semibold text-white">{currentCountry.label}</strong> des opérateurs listés ci-dessous — tous les autres ne fonctionnent pas
+        <div className="rounded-xl px-3.5 py-2.5 mb-4 flex items-start gap-2.5 bg-amber-500/[0.07] border border-amber-500/20 text-amber-200/90">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" strokeWidth={1.75} />
+          <p className="text-[11px] leading-relaxed">
+            Disponible uniquement pour les forfaits <strong className="font-semibold text-white">{currentCountry.label}</strong> des opérateurs partenaires ci-dessous.
           </p>
         </div>
 
         {/* Submission Form */}
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           {/* Country Selection */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-white/90">
-              Pays
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+              1. Pays de la ligne
             </label>
             <div className="flex gap-2">
               {Object.values(COUNTRIES).map((c) => {
@@ -393,13 +437,13 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       setErrors({})
                     }}
-                    className={`flex-1 py-2.5 rounded-xl border-2 font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-1.5 ${
+                    className={`flex-1 py-2 rounded-xl border font-semibold text-xs transition-all duration-150 flex items-center justify-center gap-1.5 ${
                       isActive
-                        ? 'border-[#f97316]/60 bg-[#f97316]/10 text-[#f97316]'
-                        : 'border-white/10 bg-white/[0.03] text-neutral-400 hover:text-white'
+                        ? 'bg-[#f97316]/15 border-[#f97316] text-white'
+                        : 'bg-white/[0.03] border-white/[0.08] text-neutral-400 hover:bg-white/[0.06] hover:text-neutral-200'
                     }`}
                   >
-                    <CountryFlag code={c.code} className={c.code === 'CH' ? 'w-4 h-4 rounded-[2px] shrink-0' : 'w-5 h-3.5 rounded-[2px] shrink-0'} />
+                    <CountryFlag code={c.code} className={c.code === 'CH' ? 'w-3.5 h-3.5 rounded-[2px] shrink-0 shadow-sm' : 'w-5 h-3.5 rounded-[2px] shrink-0 shadow-sm'} />
                     <span>{c.label}</span>
                   </button>
                 )
@@ -417,8 +461,8 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
 
           {/* Username Field */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-white/90">
-              Nom d'utilisateur Snapchat
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+              2. Nom d'utilisateur Snapchat
             </label>
             <div className="relative">
               <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
@@ -431,7 +475,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                   if (errors.username) setErrors((prev) => ({ ...prev, username: '' }))
                 }}
                 autoComplete="off"
-                className="w-full bg-white/[0.03] border border-white/10 rounded-xl pl-10 pr-4 py-3.5 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#f97316]/40 focus:border-[#f97316]/40 transition-all text-base"
+                className="w-full rounded-xl pl-10 pr-4 py-3 bg-white/[0.04] border border-white/[0.09] text-white placeholder-neutral-500 focus:outline-none focus:border-[#f97316]/70 focus:bg-white/[0.06] transition-all text-sm font-medium"
               />
             </div>
             {errors.username && (
@@ -440,11 +484,11 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           </div>
 
           {/* Operator Selection */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-white/90">
-              Opérateur mobile
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-neutral-300">
+              OPÉRATEUR
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {currentCountry.operators.map((opName) => {
                 const isSelected = selectedOp === opName
                 return (
@@ -458,14 +502,14 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       if (errors.operator) setErrors((prev) => ({ ...prev, operator: '' }))
                     }}
-                    className={`flex-1 min-w-[30%] py-3.5 rounded-xl border-2 font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${
+                    className={`w-full py-3 px-3.5 rounded-2xl border font-bold text-xs transition-all duration-150 active:scale-[0.98] flex items-center gap-3 ${
                       isSelected
-                        ? 'border-[#f97316]/60 bg-[#f97316]/10 text-[#f97316] shadow-[0_0_16px_rgba(249,115,22,0.18)]'
-                        : 'border-white/10 bg-white/[0.03] text-neutral-400 hover:border-white/20 hover:text-white'
+                        ? 'bg-[#f97316]/15 border-[#f97316] text-white shadow-[0_0_16px_rgba(249,115,22,0.25)] ring-1 ring-[#f97316]'
+                        : 'bg-white/[0.04] border-white/[0.08] text-neutral-100 hover:bg-white/[0.07] hover:border-white/20'
                     }`}
                   >
-                    <OperatorIcon code={opName} className="w-5 h-5 shrink-0" />
-                    <span>{opName}</span>
+                    <OperatorIcon code={opName} className="w-7 h-7 shrink-0" />
+                    <span className="truncate text-left text-sm font-semibold">{opName}</span>
                   </button>
                 )
               })}
@@ -477,16 +521,16 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
 
           {/* Phone Number Field */}
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-white/90">
-              Numéro de téléphone
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+              4. Numéro de téléphone pour le test
             </label>
-            <div className="flex items-center bg-white/[0.03] border border-white/10 rounded-xl px-3.5 gap-2 focus-within:ring-2 focus-within:ring-[#f97316]/40 focus-within:border-[#f97316]/40 transition-all">
-              <Phone className="w-4 h-4 text-neutral-500 flex-shrink-0" />
-              <CountryFlag code={currentCountry.code} className={currentCountry.code === 'CH' ? 'w-4 h-4 rounded-[2px] shrink-0' : 'w-5 h-3.5 rounded-[2px] shrink-0'} />
-              <span className="text-neutral-400 text-sm font-medium flex-shrink-0 tabular-nums">
+            <div className="flex items-center rounded-xl px-3.5 gap-2.5 bg-white/[0.04] border border-white/[0.09] focus-within:border-[#f97316]/70 focus-within:bg-white/[0.06] transition-all">
+              <Phone className="w-4 h-4 flex-shrink-0 text-neutral-500" />
+              <CountryFlag code={currentCountry.code} className={currentCountry.code === 'CH' ? 'w-3.5 h-3.5 rounded-[2px] shrink-0 shadow-sm' : 'w-5 h-3.5 rounded-[2px] shrink-0 shadow-sm'} />
+              <span className="text-xs font-semibold flex-shrink-0 text-neutral-400 tabular-nums">
                 {currentCountry.dialCode}
               </span>
-              <div className="w-px h-5 bg-white/10 flex-shrink-0" />
+              <div className="w-px h-5 flex-shrink-0 bg-white/[0.08]" />
               <input
                 type="tel"
                 placeholder="Votre numéro"
@@ -494,14 +538,17 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                 onChange={handlePhoneChange}
                 autoComplete="tel"
                 inputMode="numeric"
-                className="flex-1 bg-transparent py-3.5 text-white placeholder-neutral-500 focus:outline-none text-base min-w-0 tabular-nums"
+                className="flex-1 bg-transparent py-3 text-white placeholder-neutral-500 focus:outline-none text-sm font-medium min-w-0 tabular-nums"
               />
             </div>
             {errors.phone && (
-              <p className="text-xs font-medium text-red-400">{errors.phone}</p>
+              <p className="text-xs font-medium" style={{ color: '#ef4444' }}>{errors.phone}</p>
             )}
-            <p className="text-neutral-400/60 text-xs mt-1">
-              Numéro mobile {currentCountry.label} ({currentCountry.phoneDigits} chiffres{currentCountry.example ? `, ex. ${currentCountry.example}` : ''})
+
+            {/* Zero-Charge Micro-Copy */}
+            <p className="text-[11px] flex items-center gap-1.5 text-neutral-400 mt-1">
+              <Shield className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+              <span>Votre numéro sert uniquement au test d'éligibilité réseau (0,00 € débité).</span>
             </p>
           </div>
 
@@ -546,75 +593,92 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             </div>
           )}
 
-          {/* Human Verification Box matching snaplus.ca */}
-          <div className="space-y-1.5 pt-1">
-            <p className="text-neutral-400/70 text-xs text-center">
-              C'est pour savoir si vous êtes un humain 🤖
-            </p>
-            <div className="flex items-center justify-between px-4 py-3 bg-white/[0.03] border border-white/10 rounded-xl">
-              <div className="flex items-center gap-3">
-                <div className="w-5 h-5 rounded-md bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-400">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                </div>
-                <span className="text-xs font-medium text-neutral-200">Vérification humaine réussie</span>
-              </div>
-              <div className="flex items-center gap-1.5 opacity-60">
-                <ShieldCheck className="w-3.5 h-3.5 text-neutral-400" />
-                <span className="text-[10px] text-neutral-400 font-mono">Sécurisé</span>
-              </div>
-            </div>
+          {/* Zero-Charge Reassurance Pill */}
+          <div className="rounded-xl px-3 py-2 bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center gap-2 text-xs font-bold text-center">
+            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+            <span>100% Gratuit • Aucune carte bancaire requise</span>
           </div>
 
           {/* CTA Submit Button */}
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-[#f97316] hover:bg-[#ea580c] text-black font-bold py-4 rounded-xl text-base tracking-wide transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-[#f97316]/30 flex items-center justify-center gap-2 active:scale-[0.98]"
+            className="w-full font-black py-4 rounded-2xl text-base tracking-wider uppercase transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] text-black shadow-lg"
+            style={{
+              background: 'linear-gradient(90deg, #ff3b30 0%, #ff8c00 100%)',
+              boxShadow: '0 8px 25px rgba(255, 60, 30, 0.35)',
+            }}
           >
             {isSubmitting ? (
               <>
                 <span className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                <span>Traitement en cours...</span>
+                <span>TRAITEMENT...</span>
               </>
             ) : (
-              <>
-                <span>Continuer</span>
-                <ArrowRight className="w-5 h-5 text-black" />
-              </>
+              <span>CONTINUER</span>
             )}
           </button>
 
           {/* Disclaimers */}
-          <p className="text-center text-neutral-400/50 text-xs mt-3 leading-tight">
-            L'abonnement Snapchat+ ne vous sera pas facturé.
+          <p className="text-center text-[11px] leading-tight text-neutral-400">
+            L'abonnement Snapchat+ est financé par le partenariat réseau.
             <br />
-            L'abonnement est disponible uniquement pour les utilisateurs éligibles.
+            Aucun renouvellement payant ni prélèvement.
           </p>
         </form>
+
+        {/* Objection-Handling FAQ Accordion Directly in Card */}
+        <div className="mt-6 pt-4 border-t border-white/[0.08] space-y-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 text-center mb-2.5">
+            Questions fréquentes & Sécurité
+          </p>
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openFaq === idx
+            return (
+              <div
+                key={idx}
+                className={`rounded-xl border transition-all duration-200 overflow-hidden ${
+                  isOpen
+                    ? 'bg-white/[0.05] border-[#f97316]/35'
+                    : 'bg-white/[0.025] border-white/[0.07]'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  className="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs font-semibold text-neutral-200 hover:text-white transition-colors"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 flex-shrink-0 text-neutral-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#f97316]' : ''}`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-3.5 pb-3 text-[11px] leading-relaxed text-neutral-400 border-t border-white/[0.05] pt-2">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
       </div>
 
       {/* Footer Navigation Links */}
       <div className="mt-4 text-center space-y-2">
         <button
           type="button"
-          onClick={handleFaq}
-          className="text-neutral-400/60 text-xs flex items-center gap-1 mx-auto hover:text-neutral-300 transition-colors"
-        >
-          <span>Questions fréquentes</span>
-          <ChevronDown className="w-3 h-3" />
-        </button>
-        <button
-          type="button"
           onClick={handleTrack}
-          className="text-neutral-400/60 text-xs hover:text-neutral-300 transition-colors block mx-auto"
+          className="text-xs transition-colors inline-flex items-center gap-1 mx-auto text-neutral-400 hover:text-white font-medium"
         >
-          Suivre l'état de ma demande →
+          <span>Suivre l'état de ma demande en direct</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      <p className="text-neutral-400/40 text-xs text-center mt-6 flex items-center justify-center gap-1.5">
+      <p className="text-[11px] text-center mt-4 text-neutral-500 flex items-center justify-center gap-1.5">
         <Lock className="w-3 h-3 text-neutral-500" />
-        <span>🔒 Connexion sécurisée • Données protégées</span>
+        <span>Connexion sécurisée SSL 256-bit • Données chiffrées</span>
       </p>
     </div>
   )

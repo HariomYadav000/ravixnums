@@ -1,88 +1,106 @@
 import React from 'react';
 
-export function OrangeLogo({ className = "w-5 h-5 object-contain" }) {
+export function OrangeLogo({ className = "w-7 h-7 object-contain" }) {
   return (
-    <img 
-      src="/orange-logo.webp" 
-      alt="Orange" 
-      className={`${className} rounded-[3px]`} 
-      loading="eager"
-    />
+    <div className={`${className} rounded-lg bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <img
+        src="/orange-logo.webp"
+        alt="Orange"
+        className="w-full h-full object-cover rounded-[5px]"
+        loading="eager"
+      />
+    </div>
   );
 }
 
-export function BouyguesLogo({ className = "w-5 h-5 object-contain" }) {
+export function BouyguesLogo({ className = "w-7 h-7 object-contain" }) {
   return (
-    <img 
-      src="/bouygues-logo.webp" 
-      alt="Bouygues Telecom" 
-      className={`${className} rounded-[3px] bg-white p-[1px]`} 
-      loading="eager"
-    />
+    <div className={`${className} rounded-lg bg-white p-[3px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <img
+        src="/bouygues-logo.webp"
+        alt="Bouygues Telecom"
+        className="w-full h-full object-contain"
+        loading="eager"
+      />
+    </div>
   );
 }
 
-export function SfrLogo({ className = "w-5 h-5" }) {
+export function SfrLogo({ className = "w-7 h-7" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      <rect width="24" height="24" rx="4" fill="#E2001A" />
-      <text x="12" y="16" fill="#FFFFFF" fontSize="10" fontWeight="900" textAnchor="middle" fontFamily="sans-serif">SFR</text>
-    </svg>
+    <div className={`${className} rounded-lg bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <svg className="w-full h-full" viewBox="0 0 24 24" fill="none">
+        <rect width="24" height="24" rx="5" fill="#E2001A" />
+        <text x="12" y="15.5" fill="#FFFFFF" fontSize="9.5" fontWeight="900" textAnchor="middle" fontFamily="sans-serif">SFR</text>
+      </svg>
+    </div>
   );
 }
 
-export function BaseLogo({ className = "w-5 h-5" }) {
+export function BaseLogo({ className = "w-7 h-7" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      <rect width="24" height="24" rx="4" fill="#003399" />
-      <text x="12" y="16" fill="#FFFFFF" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">BASE</text>
-    </svg>
+    <div className={`${className} rounded-lg bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <svg className="w-full h-full" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="7" width="20" height="10" rx="2" fill="#00A59B" />
+        <text x="12" y="14.5" fill="#FFFFFF" fontSize="6.5" fontWeight="900" textAnchor="middle" fontFamily="sans-serif" letterSpacing="0.3">BASE</text>
+      </svg>
+    </div>
   );
 }
 
-export function ProximusLogo({ className = "w-5 h-5" }) {
+export function ProximusLogo({ className = "w-7 h-7" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      <rect width="24" height="24" rx="4" fill="#5C2D91" />
-      <circle cx="12" cy="12" r="5" fill="#FFFFFF" />
-    </svg>
+    <div className={`${className} rounded-lg bg-white p-[3px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <svg className="w-full h-full" viewBox="0 0 24 24" fill="none">
+        <path d="M6.5 6.5C8.5 4.5 11.5 6 12 9.5C12.5 6 15.5 4.5 17.5 6.5C19.5 8.5 18 11.5 14.5 12C18 12.5 19.5 15.5 17.5 17.5C15.5 19.5 12.5 18 12 14.5C11.5 18 8.5 19.5 6.5 17.5C4.5 15.5 6 12.5 9.5 12C6 11.5 4.5 8.5 6.5 6.5Z" stroke="#5C2D91" strokeWidth="2.4" strokeLinejoin="round" />
+      </svg>
+    </div>
   );
 }
 
-export function TelenetLogo({ className = "w-5 h-5" }) {
+export function TelenetLogo({ className = "w-7 h-7" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      <rect width="24" height="24" rx="4" fill="#FFCC00" />
-      <text x="12" y="16" fill="#000000" fontSize="10" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">T</text>
-    </svg>
+    <div className={`${className} rounded-lg bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <svg className="w-full h-full" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="2" width="20" height="20" rx="5" fill="#FFC800" />
+        <rect x="5" y="5" width="14" height="14" rx="3" fill="#FFFFFF" />
+        <circle cx="9.5" cy="10" r="1.2" fill="#FFC800" />
+        <circle cx="14.5" cy="10" r="1.2" fill="#FFC800" />
+        <path d="M8.5 13.5C9.5 15.5 14.5 15.5 15.5 13.5" stroke="#FFC800" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    </div>
   );
 }
 
-export function SwisscomLogo({ className = "w-5 h-5" }) {
+export function SwisscomLogo({ className = "w-7 h-7" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      <rect width="24" height="24" rx="4" fill="#001155" />
-      <path d="M12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C16.42 20 20 16.42 20 12" stroke="#FF0000" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="12" cy="12" r="3" fill="#FFFFFF" />
-    </svg>
+    <div className={`${className} rounded-lg bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <svg className="w-full h-full" viewBox="0 0 24 24" fill="none">
+        <path d="M12.5 3C9.5 5 8.5 8.5 10.5 11.5C12.5 14.5 11 18.5 8 20.5C6.5 17.5 6.5 13.5 9 10.5C11.5 7.5 10.5 4.5 12.5 3Z" fill="#E2001A" />
+        <path d="M12.5 3C16.5 4.5 18.5 9 16.5 14C15 17.5 12 20 8.5 20.5C11.5 18 12.5 14.5 11 11.5C9.5 8.5 10.5 5 12.5 3Z" fill="#0066CC" />
+      </svg>
+    </div>
   );
 }
 
-export function SunriseLogo({ className = "w-5 h-5" }) {
+export function SunriseLogo({ className = "w-7 h-7" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      <rect width="24" height="24" rx="4" fill="#E60000" />
-      <text x="12" y="16" fill="#FFFFFF" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">SUN</text>
-    </svg>
+    <div className={`${className} rounded-lg bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <svg className="w-full h-full" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="8.5" stroke="#DA291C" strokeWidth="2.2" fill="#FFFFFF" />
+        <path d="M3.8 13.5H20.2C19.5 17.5 16.1 20.5 12 20.5C7.9 20.5 4.5 17.5 3.8 13.5Z" fill="#DA291C" />
+      </svg>
+    </div>
   );
 }
 
-export function SaltLogo({ className = "w-5 h-5" }) {
+export function SaltLogo({ className = "w-7 h-7" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      <rect width="24" height="24" rx="4" fill="#000000" />
-      <text x="12" y="16" fill="#FFFFFF" fontSize="9" fontWeight="900" textAnchor="middle" fontFamily="sans-serif">Salt.</text>
-    </svg>
+    <div className={`${className} rounded-lg bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <svg className="w-full h-full" viewBox="0 0 24 24" fill="none">
+        <text x="12" y="18" fill="#111111" fontSize="18" fontWeight="900" textAnchor="middle" fontFamily="Georgia, serif">S</text>
+      </svg>
+    </div>
   );
 }
 

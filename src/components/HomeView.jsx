@@ -370,7 +370,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
               key={label}
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.03] border border-white/[0.07] text-neutral-300"
             >
-              <Icon className="w-3.5 h-3.5 text-[#f97316]" strokeWidth={1.75} />
+              <Icon className="w-3.5 h-3.5 text-white/80" strokeWidth={1.75} />
               {label}
             </span>
           ))}
@@ -407,9 +407,9 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       setErrors({})
                     }}
-                    className={`flex-1 py-2 rounded-xl border font-semibold text-xs transition-all duration-150 flex items-center justify-center gap-1.5 ${
+                    className={`flex-1 py-2.5 rounded-xl border font-semibold text-xs transition-all duration-150 flex items-center justify-center gap-1.5 backdrop-blur-md ${
                       isActive
-                        ? 'bg-[#f97316]/15 border-[#f97316] text-white'
+                        ? 'bg-white/[0.15] border-white/40 text-white shadow-[0_4px_20px_rgba(255,255,255,0.08),inset_0_1px_0_rgba(255,255,255,0.25)]'
                         : 'bg-white/[0.03] border-white/[0.08] text-neutral-400 hover:bg-white/[0.06] hover:text-neutral-200'
                     }`}
                   >
@@ -445,7 +445,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                   if (errors.username) setErrors((prev) => ({ ...prev, username: '' }))
                 }}
                 autoComplete="off"
-                className="w-full rounded-xl pl-10 pr-4 py-3 bg-white/[0.04] border border-white/[0.09] text-white placeholder-neutral-500 focus:outline-none focus:border-[#f97316]/70 focus:bg-white/[0.06] transition-all text-sm font-medium"
+                className="w-full rounded-xl pl-10 pr-4 py-3 bg-white/[0.04] border border-white/[0.09] text-white placeholder-neutral-500 focus:outline-none focus:border-white/30 focus:bg-white/[0.06] transition-all text-sm font-medium"
               />
             </div>
             {errors.username && (
@@ -472,9 +472,9 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       if (errors.operator) setErrors((prev) => ({ ...prev, operator: '' }))
                     }}
-                    className={`w-full py-3 px-3.5 rounded-2xl border font-bold text-xs transition-all duration-150 active:scale-[0.98] flex items-center gap-3 ${
+                    className={`w-full py-3.5 px-3.5 rounded-2xl border font-bold text-xs transition-all duration-150 active:scale-[0.98] flex items-center gap-3 backdrop-blur-md ${
                       isSelected
-                        ? 'bg-[#f97316]/15 border-[#f97316] text-white shadow-[0_0_16px_rgba(249,115,22,0.25)] ring-1 ring-[#f97316]'
+                        ? 'bg-white/[0.15] border-white/40 text-white shadow-[0_4px_20px_rgba(255,255,255,0.08),inset_0_1px_0_rgba(255,255,255,0.25)] ring-1 ring-white/30'
                         : 'bg-white/[0.04] border-white/[0.08] text-neutral-100 hover:bg-white/[0.07] hover:border-white/20'
                     }`}
                   >
@@ -494,7 +494,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
               4. Numéro de téléphone pour le test
             </label>
-            <div className="flex items-center rounded-xl px-3.5 gap-2.5 bg-white/[0.04] border border-white/[0.09] focus-within:border-[#f97316]/70 focus-within:bg-white/[0.06] transition-all">
+            <div className="flex items-center rounded-xl px-3.5 gap-2.5 bg-white/[0.04] border border-white/[0.09] focus-within:border-white/30 focus-within:bg-white/[0.06] transition-all">
               <Phone className="w-4 h-4 flex-shrink-0 text-neutral-500" />
               <CountryFlag code={currentCountry.code} className={currentCountry.code === 'CH' ? 'w-3.5 h-3.5 rounded-[2px] shrink-0 shadow-sm' : 'w-5 h-3.5 rounded-[2px] shrink-0 shadow-sm'} />
               <span className="text-xs font-semibold flex-shrink-0 text-neutral-400 tabular-nums">
@@ -544,7 +544,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                           setSelectedOp(carrierWarning.detected)
                           setCarrierWarning(null)
                         }}
-                        className="bg-[#f97316] text-black font-bold px-3 py-1.5 rounded-lg text-xs hover:brightness-110"
+                        className="bg-white/[0.15] border border-white/30 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-white/[0.25] backdrop-blur-md transition-all"
                       >
                         Basculer sur {carrierWarning.detected}
                       </button>
@@ -569,19 +569,19 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             <span>100% Gratuit • Aucune carte bancaire requise</span>
           </div>
 
-          {/* CTA Submit Button */}
+          {/* CTA Submit Button - Transparent Glass */}
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full font-black py-4 rounded-2xl text-base tracking-wider uppercase transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] text-black shadow-lg"
+            className="w-full font-black py-4 rounded-2xl text-base tracking-wider uppercase transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.99] text-white backdrop-blur-xl border border-white/20 hover:bg-white/[0.14] hover:border-white/35 active:bg-white/[0.18]"
             style={{
-              background: 'linear-gradient(90deg, #ff3b30 0%, #ff8c00 100%)',
-              boxShadow: '0 8px 25px rgba(255, 60, 30, 0.35)',
+              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.25)',
             }}
           >
             {isSubmitting ? (
               <>
-                <span className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 <span>TRAITEMENT...</span>
               </>
             ) : (

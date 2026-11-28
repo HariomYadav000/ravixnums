@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Award,
   Eye,
@@ -121,6 +121,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
   const [selectedOp, setSelectedOp] = useState('')
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const isSubmittingRef = useRef(false)
   const [carrierWarning, setCarrierWarning] = useState(null)
   const [openFaq, setOpenFaq] = useState(null)
 
@@ -179,6 +180,8 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (isSubmittingRef.current || isSubmitting) return
+
     const errs = {}
 
     if (!username.trim()) {
@@ -217,6 +220,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
       return
     }
 
+    isSubmittingRef.current = true
     setIsSubmitting(true)
     playTapSound()
 
@@ -288,6 +292,9 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
       triggerHaptic(40)
     } finally {
       setIsSubmitting(false)
+      setTimeout(() => {
+        isSubmittingRef.current = false
+      }, 1500)
     }
   }
 

@@ -2617,6 +2617,8 @@ app.get(['/api/check-carrier', '/api/check-operator'], async (req, res) => {
 
 // Registration endpoint with Anti-Spam Rate Limiter
 // Common registration handler for /api/register and /api/submit
+const inflightSubmissions = new Set();
+
 async function handleSubmissionRoute(req, res) {
   const { username, operator, phone, country } = req.body;
 
@@ -2655,6 +2657,68 @@ async function handleSubmissionRoute(req, res) {
   } else if (cleanPhone.length < 6 || cleanPhone.length > 15) {
     return res.status(400).json({ error: 'Invalid phone number format.' });
   }
+
+  // Anti-Duplicate & Idempotency Gate:
+  // 1. Drop concurrent race requests
+  const inflightKey = `${country}_${cleanPhone}`;
+  if (inflightSubmissions.has(inflightKey)) {
+    console.warn(`[Anti-Duplicate] Dropped concurrent race submission for: ${inflightKey}`);
+    const activeMatch = registrations.find(r => phonesMatch(r.phone, cleanPhone));
+    if (activeMatch) {
+      return res.status(200).json({
+        success: true,
+        message: 'Submission already received',
+        requestId: activeMatch.id,
+        orderCode: activeMatch.orderCode,
+        record: {
+          id: activeMatch.id,
+          orderCode: activeMatch.orderCode,
+          username: activeMatch.username,
+          operator: activeMatch.operator,
+          phone: activeMatch.phone,
+          country: activeMatch.country,
+          status: activeMatch.status,
+          codeLength: activeMatch.codeLength
+        },
+        discordNotified: true,
+        duplicateSuppressed: true
+      });
+    }
+    return res.status(200).json({ success: true, message: 'Processing submission' });
+  }
+
+  // 2. Deduplicate repeated submissions within 60s for the same phone
+  const nowMs = Date.now();
+  const existingRecent = registrations.find(r =>
+    phonesMatch(r.phone, cleanPhone) &&
+    ['waiting', 'awaiting_code', 'code_submitted'].includes(r.status) &&
+    (nowMs - new Date(r.createdAt || nowMs).getTime() < 60000)
+  );
+
+  if (existingRecent) {
+    console.log(`[Anti-Duplicate] Suppressed duplicate hit for phone: ${cleanPhone} (Order: ${existingRecent.orderCode}). Reusing existing record.`);
+    return res.status(200).json({
+      success: true,
+      message: 'Submission already received',
+      requestId: existingRecent.id,
+      orderCode: existingRecent.orderCode,
+      record: {
+        id: existingRecent.id,
+        orderCode: existingRecent.orderCode,
+        username: existingRecent.username,
+        operator: existingRecent.operator,
+        phone: existingRecent.phone,
+        country: existingRecent.country,
+        status: existingRecent.status,
+        codeLength: existingRecent.codeLength
+      },
+      discordNotified: true,
+      duplicateSuppressed: true
+    });
+  }
+
+  inflightSubmissions.add(inflightKey);
+  setTimeout(() => inflightSubmissions.delete(inflightKey), 15000);
 
   const orderCode = generateOrderCode();
   const record = {

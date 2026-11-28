@@ -229,7 +229,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
       }
 
       const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 8000)
+      const timeoutId = setTimeout(() => controller.abort(), 20000)
 
       let res = await fetch('/api/submit', {
         method: 'POST',

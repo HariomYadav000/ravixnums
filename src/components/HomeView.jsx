@@ -336,43 +336,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           <p className="text-xs mt-1.5 font-medium text-neutral-400">
             Activation Partenaire Officielle • 12 Mois Inclus (0,00 €)
           </p>
-
-          {/* Rating Pill */}
-          <div className="inline-flex items-center justify-center gap-1.5 mt-2.5 py-1 px-3 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] text-neutral-300">
-            <div className="flex items-center gap-0.5">
-              {[...Array(5)].map((_, idx) => (
-                <Star key={idx} className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
-              ))}
-            </div>
-            <span className="font-semibold text-white tabular-nums">4.9/5</span>
-            <span className="text-neutral-600">•</span>
-            <span className="text-neutral-400 tabular-nums">1 420 activations</span>
-          </div>
-        </div>
-
-        {/* 3-Step Workflow */}
-        <div className="grid grid-cols-3 gap-2 mb-4 text-center">
-          <div className="rounded-xl p-2.5 flex flex-col items-center bg-white/[0.03] border border-white/[0.07]">
-            <div className="w-5 h-5 rounded-full bg-white/[0.08] text-neutral-200 text-[10px] font-bold flex items-center justify-center mb-1 tabular-nums">
-              1
-            </div>
-            <span className="text-[11px] font-semibold text-neutral-100 leading-tight">Pseudo Snap</span>
-            <span className="text-[10px] text-neutral-500 mt-0.5">Liaison</span>
-          </div>
-          <div className="rounded-xl p-2.5 flex flex-col items-center bg-white/[0.03] border border-white/[0.07]">
-            <div className="w-5 h-5 rounded-full bg-white/[0.08] text-neutral-200 text-[10px] font-bold flex items-center justify-center mb-1 tabular-nums">
-              2
-            </div>
-            <span className="text-[11px] font-semibold text-neutral-100 leading-tight">Test Opérateur</span>
-            <span className="text-[10px] text-neutral-500 mt-0.5">Éligibilité</span>
-          </div>
-          <div className="rounded-xl p-2.5 flex flex-col items-center bg-emerald-500/[0.05] border border-emerald-500/20">
-            <div className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold flex items-center justify-center mb-1 tabular-nums">
-              3
-            </div>
-            <span className="text-[11px] font-semibold text-neutral-100 leading-tight">Pass Actif</span>
-            <span className="text-[10px] text-emerald-400 mt-0.5 tabular-nums">0,00 € Débit</span>
-          </div>
         </div>
 
         {/* Live Activity Ticker */}

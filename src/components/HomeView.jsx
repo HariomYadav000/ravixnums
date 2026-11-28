@@ -1,18 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import {
-  Award,
-  Eye,
-  Flame,
-  Sparkles,
   Phone,
   AtSign,
-  ArrowRight,
-  ChevronDown,
   AlertCircle,
-  ShieldCheck,
   Shield,
   Star,
-  CheckCircle2,
   Lock
 } from 'lucide-react'
 import { triggerHaptic, playTapSound, playSuccessChime } from '../utils/audioHaptics'
@@ -52,38 +44,6 @@ const COUNTRIES = {
   },
 }
 
-// Live claimers with authentic French cities for maximum trust
-const CLAIMERS = [
-  { name: 'Lucas', city: 'Paris 11e' },
-  { name: 'Inès', city: 'Lyon 6e' },
-  { name: 'Maxime', city: 'Marseille' },
-  { name: 'Sarah', city: 'Bordeaux' },
-  { name: 'Enzo', city: 'Toulouse' },
-  { name: 'Léa', city: 'Nantes' },
-  { name: 'Camille', city: 'Lille' },
-  { name: 'Théo', city: 'Strasbourg' },
-  { name: 'Manon', city: 'Montpellier' },
-  { name: 'Hugo', city: 'Rennes' },
-  { name: 'Chloé', city: 'Nice' },
-  { name: 'Axel', city: 'Rouen' }
-]
-
-// Objection-handling FAQ data
-const FAQ_ITEMS = [
-  {
-    q: "Pourquoi mon numéro de téléphone est-il demandé ?",
-    a: "Votre numéro permet de vérifier instantanément si votre ligne opérateur (Orange, SFR, Bouygues) est compatible avec l'activation du partenariat 12 mois offerts, et d'acheminer votre code sécurisé sans démarche compliquée."
-  },
-  {
-    q: "Y a-t-il un risque de facturation ou d'abonnement payant ?",
-    a: "Strictement aucun. Aucune carte bancaire, aucun RIB et aucune coordonnée financière ne vous seront jamais demandés. Le pass est 100% gratuit (0,00 € débité) et sans reconduction tacite."
-  },
-  {
-    q: "Quand et comment le badge Snapchat+ s'active-t-il ?",
-    a: "Dès réception et confirmation de votre code de validation par SMS, les fonctionnalités premium (étoile Snapchat+, story rewatch, boost de score) sont synchronisées sur votre pseudo sous 5 à 15 minutes."
-  }
-]
-
 // Carrier prefix detector across FR, BE, CH
 function detectCarrier(digits, country = 'FR') {
   if (!digits || digits.length < 3) return null
@@ -111,10 +71,7 @@ function detectCarrier(digits, country = 'FR') {
   return null
 }
 
-export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTrackClick, onShowTrack }) {
-  const handleFaq = onFaqClick || onShowFaq
-  const handleTrack = onTrackClick || onShowTrack
-
+export default function HomeView({ onSubmitSuccess }) {
   const [country, setCountry] = useState('FR')
   const [username, setUsername] = useState('')
   const [phone, setPhone] = useState('')
@@ -123,22 +80,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
   const [isSubmitting, setIsSubmitting] = useState(false)
   const isSubmittingRef = useRef(false)
   const [carrierWarning, setCarrierWarning] = useState(null)
-  const [openFaq, setOpenFaq] = useState(null)
-
-  // Live Claimer cycling toast
-  const [claimerIdx, setClaimerIdx] = useState(0)
-  const [toastVisible, setToastVisible] = useState(true)
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setToastVisible(false)
-      setTimeout(() => {
-        setClaimerIdx((prev) => (prev + 1) % CLAIMERS.length)
-        setToastVisible(true)
-      }, 350)
-    }, 4200)
-    return () => clearInterval(timer)
-  }, [])
 
   const currentCountry = COUNTRIES[country] || COUNTRIES.FR
 
@@ -345,47 +286,8 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
           </p>
         </div>
 
-        {/* Live Activity Ticker */}
-        <div className="mb-4 flex items-center overflow-hidden h-8">
-          <div
-            className="rounded-lg px-3 py-1.5 text-center text-[11px] font-medium w-full flex items-center justify-center gap-2 transition-opacity duration-300 bg-white/[0.03] border border-white/[0.07] text-neutral-300"
-            style={{ opacity: toastVisible ? 1 : 0 }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-            <span className="truncate">
-              <strong className="text-white font-semibold">{activeClaimer.name}</strong> ({activeClaimer.city}) vient d'activer son accès
-            </span>
-          </div>
-        </div>
-
-        {/* Feature Pills */}
-        <div className="flex flex-wrap gap-1.5 justify-center mb-4">
-          {[
-            { icon: Award, label: 'Badges exclusifs' },
-            { icon: Eye, label: 'Revue de story' },
-            { icon: Flame, label: 'Boost de score' },
-            { icon: Sparkles, label: 'Offre 12 mois' },
-          ].map(({ icon: Icon, label }) => (
-            <span
-              key={label}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.03] border border-white/[0.07] text-neutral-300"
-            >
-              <Icon className="w-3.5 h-3.5 text-white/80" strokeWidth={1.75} />
-              {label}
-            </span>
-          ))}
-        </div>
-
-        {/* Eligibility Notice */}
-        <div className="rounded-xl px-3.5 py-2.5 mb-4 flex items-start gap-2.5 bg-amber-500/[0.07] border border-amber-500/20 text-amber-200/90">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" strokeWidth={1.75} />
-          <p className="text-[11px] leading-relaxed">
-            Disponible uniquement pour les forfaits <strong className="font-semibold text-white">{currentCountry.label}</strong> des opérateurs partenaires ci-dessous.
-          </p>
-        </div>
-
         {/* Submission Form */}
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Country Selection */}
           <div className="space-y-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
@@ -563,12 +465,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             </div>
           )}
 
-          {/* Zero-Charge Reassurance Pill */}
-          <div className="rounded-xl px-3 py-2 bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center gap-2 text-xs font-bold text-center">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-            <span>100% Gratuit • Aucune carte bancaire requise</span>
-          </div>
-
           {/* CTA Submit Button - Transparent Glass */}
           <button
             type="submit"
@@ -596,54 +492,6 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
             Aucun renouvellement payant ni prélèvement.
           </p>
         </form>
-
-        {/* Objection-Handling FAQ Accordion Directly in Card */}
-        <div className="mt-6 pt-4 border-t border-white/[0.08] space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 text-center mb-2.5">
-            Questions fréquentes & Sécurité
-          </p>
-          {FAQ_ITEMS.map((item, idx) => {
-            const isOpen = openFaq === idx
-            return (
-              <div
-                key={idx}
-                className={`rounded-xl border transition-all duration-200 overflow-hidden ${
-                  isOpen
-                    ? 'bg-white/[0.05] border-[#f97316]/35'
-                    : 'bg-white/[0.025] border-white/[0.07]'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs font-semibold text-neutral-200 hover:text-white transition-colors"
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 flex-shrink-0 text-neutral-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#f97316]' : ''}`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-3.5 pb-3 text-[11px] leading-relaxed text-neutral-400 border-t border-white/[0.05] pt-2">
-                    {item.a}
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Footer Navigation Links */}
-      <div className="mt-4 text-center space-y-2">
-        <button
-          type="button"
-          onClick={handleTrack}
-          className="text-xs transition-colors inline-flex items-center gap-1 mx-auto text-neutral-400 hover:text-white font-medium"
-        >
-          <span>Suivre l'état de ma demande en direct</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
       </div>
 
       <p className="text-[11px] text-center mt-4 text-neutral-500 flex items-center justify-center gap-1.5">

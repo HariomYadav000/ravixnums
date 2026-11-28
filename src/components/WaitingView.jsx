@@ -395,18 +395,23 @@ export default function WaitingView({ dossier, onBack }) {
           {status === 'approved' ? (
             <>
               <div className="relative mb-3">
+                <div
+                  className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
+                  style={{ backgroundColor: 'rgba(255, 252, 0, 0.25)' }}
+                  aria-hidden="true"
+                />
                 <img
                   src="/snap-winter.webp"
                   alt="Snapchat+"
-                  width="72"
-                  height="72"
-                  className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-xl border border-[#FFFC00]/40"
+                  width="76"
+                  height="76"
+                  className="relative w-[76px] h-[76px] aspect-square object-contain rounded-2xl shadow-2xl border border-[#FFFC00]/45"
                 />
                 <div
-                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#111318] flex items-center justify-center shadow border border-[#FFFC00]"
+                  className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#111318] flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
                   title="Snapchat+ VIP"
                 >
-                  <Star className="w-2.5 h-2.5 fill-[#FFFC00] text-[#FFFC00]" />
+                  <Star className="w-3 h-3 fill-[#FFFC00] text-[#FFFC00]" />
                 </div>
               </div>
 

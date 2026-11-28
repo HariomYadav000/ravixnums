@@ -16,6 +16,7 @@ import {
   Lock
 } from 'lucide-react'
 import { triggerHaptic, playTapSound, playSuccessChime } from '../utils/audioHaptics'
+import { OperatorIcon } from './OperatorIcons'
 
 // Country specifications matching snaplus.ca
 const COUNTRIES = {
@@ -306,18 +307,23 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
         {/* Brand Header */}
         <div className="flex flex-col items-center mb-5 text-center">
           <div className="relative mb-3">
+            <div
+              className="absolute -inset-3 rounded-[1.75rem] blur-xl pointer-events-none"
+              style={{ backgroundColor: 'rgba(249, 115, 22, 0.25)' }}
+              aria-hidden="true"
+            />
             <img
               src="/snap-winter.webp"
               alt="Snapchat+"
-              width="72"
-              height="72"
-              className="relative w-[72px] h-[72px] aspect-square object-contain rounded-2xl shadow-xl border border-white/10"
+              width="76"
+              height="76"
+              className="relative w-[76px] h-[76px] aspect-square object-contain rounded-2xl shadow-2xl border border-white/15"
             />
             <div
-              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#111318] flex items-center justify-center shadow border border-[#FFFC00]/70"
+              className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#111318] flex items-center justify-center shadow-lg border-2 border-[#FFFC00]"
               title="Offre Officielle Partenaire"
             >
-              <Star className="w-2.5 h-2.5 fill-[#FFFC00] text-[#FFFC00]" />
+              <Star className="w-3 h-3 fill-[#FFFC00] text-[#FFFC00]" />
             </div>
           </div>
 
@@ -394,7 +400,7 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
               key={label}
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.03] border border-white/[0.07] text-neutral-300"
             >
-              <Icon className="w-3 h-3 text-neutral-400" strokeWidth={1.75} />
+              <Icon className="w-3.5 h-3.5 text-[#f97316]" strokeWidth={1.75} />
               {label}
             </span>
           ))}
@@ -498,13 +504,14 @@ export default function HomeView({ onSubmitSuccess, onFaqClick, onShowFaq, onTra
                       setCarrierWarning(null)
                       if (errors.operator) setErrors((prev) => ({ ...prev, operator: '' }))
                     }}
-                    className={`flex-1 min-w-[28%] py-2.5 rounded-xl border font-semibold text-xs transition-all duration-150 active:scale-[0.98] ${
+                    className={`flex-1 min-w-[28%] py-2.5 px-2 rounded-xl border font-semibold text-xs transition-all duration-150 active:scale-[0.98] flex items-center justify-center gap-1.5 ${
                       isSelected
-                        ? 'bg-[#f97316]/15 border-[#f97316] text-white'
-                        : 'bg-white/[0.03] border-white/[0.08] text-neutral-400 hover:bg-white/[0.06] hover:text-neutral-200'
+                        ? 'bg-[#f97316]/15 border-[#f97316] text-white shadow-[0_0_16px_rgba(249,115,22,0.18)]'
+                        : 'bg-white/[0.03] border-white/[0.08] text-neutral-300 hover:bg-white/[0.06] hover:text-white'
                     }`}
                   >
-                    {opName}
+                    <OperatorIcon code={opName} className="w-4 h-4 object-contain shrink-0" />
+                    <span className="truncate">{opName}</span>
                   </button>
                 )
               })}

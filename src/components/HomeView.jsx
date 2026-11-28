@@ -123,6 +123,7 @@ export default function HomeView({ onSubmitSuccess }) {
     e.preventDefault()
     if (isSubmittingRef.current || isSubmitting) return
 
+    setErrors(prev => ({ ...prev, form: '' }))
     const errs = {}
 
     if (!username.trim()) {

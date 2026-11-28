@@ -123,6 +123,8 @@ export default function WaitingView({ dossier, onBack }) {
   const [resendMsg, setResendMsg] = useState(null)
   const [errorMessage, setErrorMessage] = useState(null)
   const [fakeProgress, setFakeProgress] = useState(14)
+  const [shareFeedback, setShareFeedback] = useState(null)
+  const [shareCount, setShareCount] = useState(0)
   const inputRefs = useRef([])
 
   // Automatic filling progress bar when code is submitted
@@ -329,6 +331,51 @@ export default function WaitingView({ dossier, onBack }) {
         window.open(webUrl, '_blank', 'noopener,noreferrer')
       }
     }, 900)
+  }
+
+  const handleShareSite = async () => {
+    playTapSound()
+    const shareUrl = typeof window !== 'undefined' ? window.location.origin : 'https://www.snapplus.website'
+    const shareText = 'Active ton Snapchat+ gratuitement pendant 1 an ici :'
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Snapchat+ Gratuit 1 An',
+          text: shareText,
+          url: shareUrl
+        })
+        setShareCount((c) => {
+          const next = c + 1
+          if (next >= 2) {
+            setShareFeedback('🎉 Félicitations ! Vos 2 partages sont validés. Activation instantanée débloquée !')
+          } else {
+            setShareFeedback('✅ 1/2 ami invité ! Partagez encore à 1 ami pour débloquer l\'activation instantanée.')
+          }
+          return next
+        })
+        triggerHaptic([30, 60])
+        return
+      } catch (err) {
+        // User cancelled or share failed, fallback to copy
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(`${shareText} ${shareUrl}`)
+      setShareCount((c) => {
+        const next = c + 1
+        if (next >= 2) {
+          setShareFeedback('🎉 Lien copié ! Vos 2 partages sont validés. Activation instantanée débloquée !')
+        } else {
+          setShareFeedback(`📋 Lien copié ! Envoyez-le à 2 amis sur Snapchat ou WhatsApp (${next}/2).`)
+        }
+        return next
+      })
+      triggerHaptic([40, 80])
+    } catch (err) {
+      setShareFeedback(`Lien : ${shareUrl}`)
+    }
   }
 
   return (
@@ -609,6 +656,64 @@ export default function WaitingView({ dossier, onBack }) {
                   <div>
                     <p className="text-xs font-bold text-white leading-tight">Icônes Secrètes</p>
                     <p className="text-[10px] text-neutral-400 leading-snug mt-0.5">Logos personnalisés</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 24h Delivery Notice & Viral Instant Fast-Track */}
+            <div
+              className="rounded-2xl p-4 text-left relative overflow-hidden transition-all duration-300 shadow-xl"
+              style={{
+                backgroundColor: 'rgba(255, 252, 0, 0.05)',
+                border: '1.5px solid rgba(255, 252, 0, 0.32)',
+                boxShadow: '0 12px 30px -10px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 252, 0, 0.06)',
+              }}
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-xl bg-[#FFFC00]/15 border border-[#FFFC00]/30 flex items-center justify-center shrink-0 mt-0.5 text-[#FFFC00]">
+                  <Clock className="w-4 h-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black text-white tracking-wide uppercase flex items-center gap-1.5">
+                      <span>Délai d'activation : 24h</span>
+                    </span>
+                    <span className="text-[10px] font-bold text-[#FFFC00] bg-[#FFFC00]/10 px-2 py-0.5 rounded-full border border-[#FFFC00]/25">
+                      Standard
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-neutral-300 mt-1 leading-relaxed font-medium">
+                    Vous recevrez votre abonnement <strong className="text-white">Snapchat+ sous 24h</strong> sur votre compte.
+                  </p>
+
+                  <div className="mt-3 p-3 rounded-xl bg-black/50 border border-[#FFFC00]/25">
+                    <p className="text-xs font-black text-[#FFFC00] flex items-center gap-1.5">
+                      <span>⚡ Pour l'obtenir INSTANTANÉMENT :</span>
+                    </p>
+                    <p className="text-[11px] text-neutral-200 mt-1 leading-relaxed">
+                      Partagez le site avec <strong className="text-white">2 de vos amis</strong> pour débloquer l'activation immédiate sans attendre les 24h !
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={handleShareSite}
+                      className="w-full mt-2.5 py-2.5 px-3 rounded-lg text-xs font-black tracking-wide flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer hover:brightness-110 active:scale-[0.98]"
+                      style={{
+                        backgroundColor: '#FFFC00',
+                        color: '#000000',
+                        boxShadow: '0 4px 14px rgba(255, 252, 0, 0.3)',
+                      }}
+                    >
+                      <span>🚀 Partager à 2 amis (Activation Immédiate)</span>
+                    </button>
+
+                    {shareFeedback && (
+                      <p className="text-[11px] text-emerald-400 font-bold mt-2 text-center animate-pulse">
+                        {shareFeedback}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

@@ -2,10 +2,13 @@ import React from 'react';
 
 export function OrangeLogo({ className = "w-7 h-7" }) {
   return (
-    <div className={`${className} rounded-lg bg-[#FF6600] p-[3px] flex items-center justify-center overflow-hidden shadow-sm`}>
-      <div className="w-full h-full rounded-[4px] border-[1.5px] border-white flex items-center justify-center">
-        <div className="w-1.5 h-1.5 bg-white/80 rounded-full" />
-      </div>
+    <div className={`${className} rounded-lg bg-[#FF6600] flex items-center justify-center overflow-hidden shadow-sm`}>
+      <img
+        src="/orange-logo.png"
+        alt="Orange"
+        className="w-full h-full object-cover"
+        loading="eager"
+      />
     </div>
   );
 }

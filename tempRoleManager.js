@@ -1,4 +1,4 @@
-import fs from 'fs';
+﻿import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -381,7 +381,7 @@ export async function handleCheckTimeCommand(interaction) {
     }
   }
 
-  embed.setFooter({ text: 'Kimawaa Buyer Engine • Automated Expiration System' });
+  embed.setFooter({ text: 'Ravix Buyer Engine • Automated Expiration System' });
 
   return interaction.reply({
     embeds: [embed],

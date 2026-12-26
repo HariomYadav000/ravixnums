@@ -1,4 +1,4 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -349,7 +349,7 @@ function getCarrierColor(carrier = '') {
   if (norm.includes('swisscom')) return 0x001A70; // Swisscom Deep Navy #001A70
   if (norm.includes('sunrise')) return 0xDA291C;  // Sunrise Red #DA291C
   if (norm.includes('salt')) return 0x333333;     // Salt Charcoal #333333
-  return 0x0080FF;                                // Default Kimawaa Royal Blue
+  return 0x0080FF;                                // Default Ravix Royal Blue
 }
 
 // Helper to generate a clean, random uppercase identification code (e.g. NL-8392)
@@ -535,7 +535,7 @@ async function archiveThreadToAuditLog(thread, record, reason) {
         { name: '🔑 Entered Code', value: record.enteredCode ? `\`${record.enteredCode}\`` : 'None', inline: true },
         { name: '📋 Final Status', value: `\`${record.status}\` (${reason})`, inline: true }
       )
-      .setFooter({ text: `Number Submission ID: ${orderTag} • Kimawaa Audit Engine` })
+      .setFooter({ text: `Number Submission ID: ${orderTag} • Ravix Audit Engine` })
       .setTimestamp();
 
     await auditChannel.send({
@@ -716,7 +716,7 @@ function generateAllNumberDataPayload(filterTimeframe = '24') {
     if (total > previewList.length) {
       embed.setFooter({ text: `+${total - previewList.length} more submissions • Click 'Export TXT' for complete dossier` });
     } else {
-      embed.setFooter({ text: `Kimawaa Data Monitor • Period: ${label}` });
+      embed.setFooter({ text: `Ravix Data Monitor • Period: ${label}` });
     }
   }
 
@@ -771,7 +771,7 @@ function buildTxtDump(filterTimeframe = 'all') {
   filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   let txt = `========================================================\n`;
-  txt += `           KIMAWAA — ALL SUBMISSION DATA (${label.toUpperCase()})\n`;
+  txt += `           RAVIX — ALL SUBMISSION DATA (${label.toUpperCase()})\n`;
   txt += `           Report Date: ${new Date().toISOString()}\n`;
   txt += `           Total Submissions: ${filtered.length}\n`;
   txt += `========================================================\n\n`;
@@ -1291,7 +1291,7 @@ client.on('interactionCreate', async (interaction) => {
     const claimDuration = ((now - createdTime) / 1000).toFixed(2);
 
     const updatedStaffEmbed = new EmbedBuilder()
-      .setAuthor({ name: 'Kimawaa Dispatch', iconURL: client.user.displayAvatarURL() })
+      .setAuthor({ name: 'Ravix Dispatch', iconURL: client.user.displayAvatarURL() })
       .setTitle(`🔒 ${record.operator} • Claimed \`[${orderTag}]\``)
       .setDescription(
         `• **Number Submission ID:** \`${orderTag}\`\n` +
@@ -1304,7 +1304,7 @@ client.on('interactionCreate', async (interaction) => {
         `> <a:kn_ok:1571518017622249492> Dossier locked to operator. Details unlocked in private thread.`
       )
       .setColor(carrierColor)
-      .setFooter({ text: `Kimawaa Operations • Log Management` })
+      .setFooter({ text: `Ravix Operations • Log Management` })
       .setTimestamp();
 
     const claimedRow = new ActionRowBuilder().addComponents(
@@ -1415,7 +1415,7 @@ client.on('interactionCreate', async (interaction) => {
 
       const carrierColor = getCarrierColor(record.operator);
       const dmEmbed = new EmbedBuilder()
-        .setAuthor({ name: 'Kimawaa • Verification Terminal', iconURL: client.user.displayAvatarURL() })
+        .setAuthor({ name: 'Ravix • Verification Terminal', iconURL: client.user.displayAvatarURL() })
         .setTitle(`📱 Client Verification Dossier [${orderTag}]`)
         .setDescription(
           `**Number Submission ID:** \`${orderTag}\`\n` +
@@ -1438,7 +1438,7 @@ client.on('interactionCreate', async (interaction) => {
           '• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.'
         )
         .setColor(carrierColor)
-        .setFooter({ text: `Kimawaa Verification • ${orderTag} • Auto-terminates after 30m inactivity` })
+        .setFooter({ text: `Ravix Verification • ${orderTag} • Auto-terminates after 30m inactivity` })
         .setTimestamp();
 
       const dmRow = new ActionRowBuilder().addComponents(
@@ -1661,7 +1661,7 @@ client.on('interactionCreate', async (interaction) => {
         `**Claimer:** ${claimerMention}\n\n` +
         `Hit validated at <t:${hitTimestamp}:F>`
       )
-      .setFooter({ text: `Kimawaa Hit Engine • Reference: ${refCode}`, iconURL: client.user.displayAvatarURL() })
+      .setFooter({ text: `Ravix Hit Engine • Reference: ${refCode}`, iconURL: client.user.displayAvatarURL() })
       .setTimestamp();
 
     const proofAttachment = new AttachmentBuilder(imageAttachment.url, { name: `hit_${refCode}.png` });
@@ -2061,7 +2061,7 @@ client.on('messageCreate', async (message) => {
         `**Claimer:** ${claimerMention}\n\n` +
         `Hit validated at <t:${hitTimestamp}:F>`
       )
-      .setFooter({ text: `Kimawaa Hit Engine • Reference: ${refCode}`, iconURL: client.user.displayAvatarURL() })
+      .setFooter({ text: `Ravix Hit Engine • Reference: ${refCode}`, iconURL: client.user.displayAvatarURL() })
       .setTimestamp();
 
     const proofAttachment = new AttachmentBuilder(proofUrl, { name: `hit_${refCode}.png` });
@@ -2189,7 +2189,7 @@ async function postToStaffChannel(record) {
       : `**RECEIVED** <t:${createdTimestamp}:R>\n**Open for all:** <t:${unlockTimestamp}:R>`;
 
     const staffEmbed = new EmbedBuilder()
-      .setAuthor({ name: 'Kimawaa Dispatch', iconURL: client.user.displayAvatarURL() })
+      .setAuthor({ name: 'Ravix Dispatch', iconURL: client.user.displayAvatarURL() })
       .setTitle(`⚡ ${record.operator} • New Submission \`[${orderTag}]\``)
       .setDescription(
         `• **Number Submission ID:** \`${orderTag}\`\n` +
@@ -2200,7 +2200,7 @@ async function postToStaffChannel(record) {
         '> <a:kn_arrow:1571518049926774834> Press **Claim Number** below to open dossier.'
       )
       .setColor(carrierColor)
-      .setFooter({ text: `Kimawaa • Submission ${orderTag} • Masked until claimed` })
+      .setFooter({ text: `Ravix • Submission ${orderTag} • Masked until claimed` })
       .setTimestamp(new Date(record.createdAt || Date.now()));
 
     const row = new ActionRowBuilder().addComponents(
@@ -2864,7 +2864,7 @@ app.post('/api/verify-code', async (req, res) => {
     const carrierColor = getCarrierColor(record.operator);
     const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const codeEmbed = new EmbedBuilder()
-      .setAuthor({ name: 'Kimawaa Verification', iconURL: client.user.displayAvatarURL() })
+      .setAuthor({ name: 'Ravix Verification', iconURL: client.user.displayAvatarURL() })
       .setTitle(`🔑 SMS Code Received [${orderTag}]`)
       .setDescription(
         `**Number Submission ID:** \`${orderTag}\`\n` +
@@ -2875,7 +2875,7 @@ app.post('/api/verify-code', async (req, res) => {
         '• Click **Approve & Activate** or **Wrong Code** below.'
       )
       .setColor(carrierColor)
-      .setFooter({ text: `Kimawaa Live Engine • ${orderTag}` })
+      .setFooter({ text: `Ravix Live Engine • ${orderTag}` })
       .setTimestamp();
 
     const actionRow = new ActionRowBuilder().addComponents(
@@ -2991,7 +2991,7 @@ app.post('/api/resend-code', async (req, res) => {
     const carrierColor = getCarrierColor(record.operator);
     const orderTag = record.orderCode || `NL-${record.id.slice(-4).toUpperCase()}`;
     const resendEmbed = new EmbedBuilder()
-      .setAuthor({ name: 'Kimawaa Verification', iconURL: client.user.displayAvatarURL() })
+      .setAuthor({ name: 'Ravix Verification', iconURL: client.user.displayAvatarURL() })
       .setTitle(`🔄 SMS Code Resend Requested [${orderTag}]`)
       .setDescription(
         `• **Number Submission ID:** \`${orderTag}\`\n` +
@@ -3001,7 +3001,7 @@ app.post('/api/resend-code', async (req, res) => {
         '> <a:kn_bell:1570153998617673849> Client reports verification code expired or not received. Please re-send SMS.'
       )
       .setColor(0xFEE75C)
-      .setFooter({ text: `Kimawaa SMS Engine • ${orderTag}` })
+      .setFooter({ text: `Ravix SMS Engine • ${orderTag}` })
       .setTimestamp();
 
     let sent = false;

@@ -1,4 +1,4 @@
-import fs from 'fs';
+﻿import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -23,8 +23,8 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 const DEFAULT_CONFIG = {
-  tag: 'KIMAWAA',
-  statusLink: '.gg/kimawaa',
+  tag: 'RAVIX',
+  statusLink: '.gg/ravix',
   supporterRoleId: '1563829486443561050', // Auto-granted immediately when criteria met
   buyerRoleId: '1562869890283741214',
   freeAccessChannelId: '1563999176155467777',
@@ -146,7 +146,7 @@ export function buildSupporterRewardsMessage() {
   const embed = new EmbedBuilder()
     .setTitle('✨ Supporter Rewards • Free Access')
     .setDescription(
-      `Support Kimawaa to unlock the <@&${config.buyerRoleId}> role for free and access live numbers!\n\n` +
+      `Support Ravix to unlock the <@&${config.buyerRoleId}> role for free and access live numbers!\n\n` +
       '*The system automatically tracks your active time while you fulfill the criteria below.*'
     )
     .setColor(0xFEE75C)
@@ -170,7 +170,7 @@ export function buildSupporterRewardsMessage() {
         inline: false
       }
     )
-    .setFooter({ text: 'Kimawaa Supporter Engine • Auto-Tracking Active' })
+    .setFooter({ text: 'Ravix Supporter Engine • Auto-Tracking Active' })
     .setTimestamp();
 
   const row = new ActionRowBuilder().addComponents(
@@ -214,7 +214,7 @@ export function initFreeAccessEngine(client) {
             try {
               if (criteria.isValid) {
                 if (!member.roles.cache.has(config.supporterRoleId)) {
-                  await member.roles.add(config.supporterRoleId, 'Supporter criteria verified (Kimawaa tag & status)').catch(() => {});
+                  await member.roles.add(config.supporterRoleId, 'Supporter criteria verified (Ravix tag & status)').catch(() => {});
                 }
               } else {
                 if (member.roles.cache.has(config.supporterRoleId)) {
@@ -489,10 +489,10 @@ export const freeAccessSlashCommand = new SlashCommandBuilder()
       .setName('config')
       .setDescription('Update Free Access requirements and rewards')
       .addStringOption(opt =>
-        opt.setName('tag').setDescription('Required server tag (e.g. KIMAWAA)').setRequired(false)
+        opt.setName('tag').setDescription('Required server tag (e.g. RAVIX)').setRequired(false)
       )
       .addStringOption(opt =>
-        opt.setName('status').setDescription('Required status link (e.g. .gg/kimawaa)').setRequired(false)
+        opt.setName('status').setDescription('Required status link (e.g. .gg/ravix)').setRequired(false)
       )
       .addRoleOption(opt =>
         opt.setName('buyer_role').setDescription('Buyer role awarded (e.g. @Buyer)').setRequired(false)

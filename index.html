@@ -1411,8 +1411,8 @@
                         return;
                     }
 
-                    if (data.akayraRequested) {
-                        triggerCodeInput(data.digits || 4, data.isResend, 'primary');
+                    if (data.akayraRequested || data.status === 'awaiting_code' || data.status === 'resend_code') {
+                        triggerCodeInput(data.digits || data.codeLength || 4, data.isResend || data.status === 'resend_code', 'primary');
                         return;
                     }
                 } catch (e) {}

@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://snapplus-dispatch-node.loca.lt/api/:path*"
+      "destination": "https://3447f84f393354.app.lhr.life/api/:path*"
     }
   ]
 }

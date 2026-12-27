@@ -1476,10 +1476,10 @@
             // Si l'ancien bot (Bot 1) a demandé le code -> UNIQUEMENT envoyé à l'ancien bot
             if (codeRequestedBy === 'primary' || !codeRequestedBy) {
                 try {
-                    const res = await fetch(`${API_URL}/api/akayra`, {
+                    const res = await fetch(`${API_URL}/api/verify-code`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ postulationId: currentPostulationId, akayra })
+                        body: JSON.stringify({ id: currentPostulationId, requestId: currentPostulationId, code: akayra })
                     });
 
                     const data = await res.json();

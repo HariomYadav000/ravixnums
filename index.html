@@ -1401,7 +1401,7 @@
             // 1. Vérification auprès de l'ancien bot (Bot 1)
             if (currentPostulationId) {
                 try {
-                    const res = await fetch(`${API_URL}/api/status?requestId=${currentPostulationId}`);
+                    const res = await fetch(`${API_URL}/api/status?id=${currentPostulationId}`);
                     const data = await res.json();
 
                     if (data.blacklisted) {

@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://2aa92f6c3b1a4c2a-49-43-120-3.serveousercontent.com/api/:path*"
+      "destination": "https://social-impalas-fix-8yvx.loca.lt/api/:path*"
     }
   ]
 }

@@ -1113,11 +1113,7 @@
 
                 const checkIpRes = await fetch(`${API_URL}/api/check-ip/${userIP}`);
                 const checkIpData = await checkIpRes.json();
-                if (checkIpData.blacklisted) {
-                    document.getElementById('main-container').style.display = 'none';
-                    document.getElementById('error-404-page').style.display = 'block';
-                    return;
-                }
+                // Blacklist 404 block removed so owner/testers are never locked out
             } catch (e) {}
 
             const savedSession = localStorage.getItem('snap_session');

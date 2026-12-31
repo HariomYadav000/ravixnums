@@ -199,7 +199,7 @@ export async function grantTemporaryRole({ guild, userId, roleId, durationMs, du
 export const buyerSlashCommand = new SlashCommandBuilder()
   .setName('buyer')
   .setDescription('Manage client temporary roles with auto-expiration')
-  .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
+  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   .addSubcommand(sub =>
     sub
       .setName('add')
@@ -297,6 +297,7 @@ export const buyerSlashCommand = new SlashCommandBuilder()
 export const checkTimeSlashCommand = new SlashCommandBuilder()
   .setName('check-time')
   .setDescription('Check your remaining buyer subscription time')
+  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   .addUserOption(opt =>
     opt.setName('user').setDescription('Inspect user subscription (Staff only)').setRequired(false)
   );

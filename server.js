@@ -833,6 +833,7 @@ let isBotReady = false;
 const ownerSlashCommand = new SlashCommandBuilder()
   .setName('owner')
   .setDescription('Display all submission data (24h, 12h, 1h, all, or custom hours)')
+  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   .addStringOption(option =>
     option.setName('timeframe')
       .setDescription('Filter by preset timeframe')
@@ -855,12 +856,14 @@ const ownerSlashCommand = new SlashCommandBuilder()
 // Slash Command definition for /banned
 const bannedSlashCommand = new SlashCommandBuilder()
   .setName('banned')
-  .setDescription('Display list of all banned IPs, phones, and accounts with unban controls');
+  .setDescription('Display list of all banned IPs, phones, and accounts with unban controls')
+  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator);
 
 // Slash Command definition for /unban
 const unbanSlashCommand = new SlashCommandBuilder()
   .setName('unban')
   .setDescription('Immediately unban an IP address, phone number, or username')
+  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   .addStringOption(option =>
     option.setName('target')
       .setDescription('IP address, phone number, or username to unban')
@@ -871,6 +874,7 @@ const unbanSlashCommand = new SlashCommandBuilder()
 const claimLimitSlashCommand = new SlashCommandBuilder()
   .setName('claimlimit')
   .setDescription('Enable or disable claiming rate limits for this channel')
+  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   .addStringOption(option =>
     option.setName('action')
       .setDescription('Action to set for claiming limit')

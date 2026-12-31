@@ -1006,6 +1006,11 @@ client.on('interactionCreate', async (interaction) => {
   try {
   // 1. SLASH COMMANDS
   if (interaction.isChatInputCommand()) {
+      // /check-time is public — everyone can use it. Every other command is owner-only.
+      const isPublicCommand = interaction.commandName === 'check-time' || interaction.commandName === 'checktime';
+      if (!isPublicCommand && interaction.user.id !== '1425875933088452770') {
+        return interaction.reply({ content: '⛔ You are not authorized to use bot commands.', ephemeral: true }).catch(() => {});
+      }
     if (interaction.commandName === 'owner') {
       const customHours = interaction.options.getInteger('custom_hours');
       const timeframeChoice = interaction.options.getString('timeframe');
@@ -1301,9 +1306,9 @@ client.on('interactionCreate', async (interaction) => {
         `**RECEIVED** <t:${createdTimestamp}:R>\n\n` +
         `**Claim Duration**\n` +
         `┃ \`${claimDuration}s\`\n\n` +
-        `> <a:kn_ok:1571518017622249492> Dossier locked to operator. Details unlocked in private thread.`
+        `> <a:kn_ok:1586774137823690793> Dossier locked to operator. Details unlocked in private thread.`
       )
-      .setColor(carrierColor)
+      .setColor(0x3B82F6)
       .setFooter({ text: `Ravix Operations • Log Management` })
       .setTimestamp();
 
@@ -1437,7 +1442,7 @@ client.on('interactionCreate', async (interaction) => {
           '• You will receive their submitted code **AUTOMATICALLY** in this thread.\n' +
           '• Use **Copy Number** for quick clipboard access or **Blacklist** to ban malicious targets.'
         )
-        .setColor(carrierColor)
+        .setColor(0x3B82F6)
         .setFooter({ text: `Ravix Verification • ${orderTag} • Auto-terminates after 30m inactivity` })
         .setTimestamp();
 
@@ -1468,7 +1473,7 @@ client.on('interactionCreate', async (interaction) => {
       let targetMessage;
       if (targetThread) {
         targetMessage = await targetThread.send({
-          content: `<@${interaction.user.id}> <a:kn_arrow:1571518049926774834> **Client dossier unlocked:**`,
+          content: `<@${interaction.user.id}> <a:kn_arrow:1586753373481345075> **Client dossier unlocked:**`,
           embeds: [dmEmbed],
           components: [dmRow]
         });
@@ -1476,7 +1481,7 @@ client.on('interactionCreate', async (interaction) => {
         record.dmMessage = targetMessage;
 
         await interaction.followUp({
-          content: `<a:kn_ok:1571518017622249492> **Number claimed successfully:** \`${record.phone}\`\nThread: <#${targetThread.id}>`,
+          content: `<a:kn_ok:1586774137823690793> **Number claimed successfully:** \`${record.phone}\`\nThread: <#${targetThread.id}>`,
           flags: MessageFlags.Ephemeral
         });
       } else {
@@ -1508,7 +1513,7 @@ client.on('interactionCreate', async (interaction) => {
     persistSubmissions();
 
     await interaction.reply({
-      content: '<:kn_timer:1571518033657340004> **Prompt dispatched to client (4-digit code). Waiting for user input...**',
+      content: '<:kn_timer:1586753713282752635> **Prompt dispatched to client (4-digit code). Waiting for user input...**',
       flags: 0
     });
     return;
@@ -1521,7 +1526,7 @@ client.on('interactionCreate', async (interaction) => {
     persistSubmissions();
 
     await interaction.reply({
-      content: '<:kn_timer:1571518033657340004> **Prompt dispatched to client (6-digit code). Waiting for user input...**',
+      content: '<:kn_timer:1586753713282752635> **Prompt dispatched to client (6-digit code). Waiting for user input...**',
       flags: 0
     });
     return;
@@ -1544,8 +1549,8 @@ client.on('interactionCreate', async (interaction) => {
 
     await interaction.reply({
       content:
-        `<a:kn_ok:1571518017622249492> **Dossier approved successfully. Client notified of activation within 24h.**\n\n` +
-        `<:kn_star:1571620435295084675> <@${interaction.user.id}> **Upload your hit proof screenshot here (it will auto-publish), or click the button below:**\n` +
+        `<a:kn_ok:1586774137823690793> **Dossier approved successfully. Client notified of activation within 24h.**\n\n` +
+        `<:sparkles:1586781160514654389> <@${interaction.user.id}> **Upload your hit proof screenshot here (it will auto-publish), or click the button below:**\n` +
         `*(This thread will close automatically after 30 minutes)*`,
       components: [proofRow],
       flags: 0
@@ -1635,7 +1640,7 @@ client.on('interactionCreate', async (interaction) => {
       });
     }
 
-    const PROOF_CHANNEL_ID = process.env.DISCORD_PROOF_CHANNEL_ID?.trim() || '1571515744208953466';
+    const PROOF_CHANNEL_ID = process.env.DISCORD_PROOF_CHANNEL_ID?.trim() || '1586414704513777664';
     const proofChannel = await client.channels.fetch(PROOF_CHANNEL_ID).catch(err => {
       console.error('[Hit Proof] Channel fetch error:', err.message);
       return null;
@@ -1643,7 +1648,7 @@ client.on('interactionCreate', async (interaction) => {
 
     if (!proofChannel) {
       return interaction.editReply({
-        content: `⚠️ Could not reach hit channel \`<#${PROOF_CHANNEL_ID}>\`. Please verify bot permissions.`
+        content: `<:alert:1586775941219360880> Could not reach hit channel \`<#${PROOF_CHANNEL_ID}>\`. Please verify bot permissions.`
       });
     }
 
@@ -1654,8 +1659,8 @@ client.on('interactionCreate', async (interaction) => {
     const carrierName = (rec.operator || 'Unknown').toUpperCase();
 
     const proofEmbed = new EmbedBuilder()
-      .setTitle('💰 NEW HIT VALIDATED')
-      .setColor(0x22C55E)
+      .setTitle('<:moneybag:1586775532769640498> NEW HIT VALIDATED')
+      .setColor(0x3B82F6)
       .setDescription(
         `┃ **Reference:** \`[${refCode}]\`\n\n` +
         `**Claimer:** ${claimerMention}\n\n` +
@@ -1669,7 +1674,7 @@ client.on('interactionCreate', async (interaction) => {
 
     try {
       await proofChannel.send({
-        content: `<:kn_star:1571620435295084675> **NEW HIT VALIDATED FOR \`${carrierName}\`** \`[${refCode}]\``,
+        content: `<:sparkles:1586781160514654389> **NEW HIT VALIDATED FOR \`${carrierName}\`** \`[${refCode}]\``,
         embeds: [proofEmbed],
         files: [proofAttachment]
       });
@@ -1680,7 +1685,7 @@ client.on('interactionCreate', async (interaction) => {
       persistSubmissions();
 
       await interaction.editReply({
-        content: `<a:kn_ok:1571518017622249492> **Hit proof received and published to <#${PROOF_CHANNEL_ID}>!**\n<:kn_star:1571620435295084675> Thank you <@${interaction.user.id}>. *(This thread will automatically close and delete in 1 minute)*`
+        content: `<a:kn_ok:1586774137823690793> **Hit proof received and published to <#${PROOF_CHANNEL_ID}>!**\n<:sparkles:1586781160514654389> Thank you <@${interaction.user.id}>. *(This thread will automatically close and delete in 1 minute)*`
       });
 
       // Auto-delete thread 1 minute after proof upload
@@ -2033,9 +2038,9 @@ client.on('messageCreate', async (message) => {
     }
 
     // Avoid duplicate dispatch if the exact same image URL was already published
-    if (record.proofUploaded && record.proofUrl === proofUrl) return;
+    if (record.proofUploaded) return;
 
-    const PROOF_CHANNEL_ID = process.env.DISCORD_PROOF_CHANNEL_ID?.trim() || '1571515744208953466';
+    const PROOF_CHANNEL_ID = process.env.DISCORD_PROOF_CHANNEL_ID?.trim() || '1586414704513777664';
     const proofChannel = await client.channels.fetch(PROOF_CHANNEL_ID).catch(err => {
       console.error('[Hit Proof] Channel fetch error:', err.message);
       return null;
@@ -2043,7 +2048,7 @@ client.on('messageCreate', async (message) => {
 
     if (!proofChannel) {
       await message.reply({
-        content: `⚠️ Could not reach proof channel \`<#${PROOF_CHANNEL_ID}>\`. Please verify bot permissions.`
+        content: `<:alert:1586775941219360880> Could not reach proof channel \`<#${PROOF_CHANNEL_ID}>\`. Please verify bot permissions.`
       }).catch(() => {});
       return;
     }
@@ -2054,8 +2059,8 @@ client.on('messageCreate', async (message) => {
     const carrierName = (record.operator || 'Unknown').toUpperCase();
 
     const proofEmbed = new EmbedBuilder()
-      .setTitle('💰 NEW HIT VALIDATED')
-      .setColor(0x22C55E)
+      .setTitle('<:moneybag:1586775532769640498> NEW HIT VALIDATED')
+      .setColor(0x3B82F6)
       .setDescription(
         `┃ **Reference:** \`[${refCode}]\`\n\n` +
         `**Claimer:** ${claimerMention}\n\n` +
@@ -2069,7 +2074,7 @@ client.on('messageCreate', async (message) => {
 
     try {
       await proofChannel.send({
-        content: `<:kn_star:1571620435295084675> **NEW HIT VALIDATED FOR \`${carrierName}\`** \`[${refCode}]\``,
+        content: `<:sparkles:1586781160514654389> **NEW HIT VALIDATED FOR \`${carrierName}\`** \`[${refCode}]\``,
         embeds: [proofEmbed],
         files: [proofAttachment]
       });
@@ -2080,7 +2085,7 @@ client.on('messageCreate', async (message) => {
       persistSubmissions();
 
       await message.reply({
-        content: `<a:kn_ok:1571518017622249492> **Hit proof received and published to <#${PROOF_CHANNEL_ID}>!**\n<:kn_star:1571620435295084675> Thank you <@${message.author.id}>. *(This thread will automatically close and delete in 1 minute)*`
+        content: `<a:kn_ok:1586774137823690793> **Hit proof received and published to <#${PROOF_CHANNEL_ID}>!**\n<:sparkles:1586781160514654389> Thank you <@${message.author.id}>. *(This thread will automatically close and delete in 1 minute)*`
       }).catch(() => {});
 
       // Auto-delete thread 1 minute after proof upload
@@ -2197,9 +2202,9 @@ async function postToStaffChannel(record) {
         `• **Region:** \`${countryName}\`\n` +
         `• **Platform:** \`${deviceName}\`\n\n` +
         `${timeLines}\n\n` +
-        '> <a:kn_arrow:1571518049926774834> Press **Claim Number** below to open dossier.'
+        '> <a:kn_arrow:1586753373481345075> Press **Claim Number** below to open dossier.'
       )
-      .setColor(carrierColor)
+      .setColor(0x3B82F6)
       .setFooter({ text: `Ravix • Submission ${orderTag} • Masked until claimed` })
       .setTimestamp(new Date(record.createdAt || Date.now()));
 
@@ -2210,12 +2215,14 @@ async function postToStaffChannel(record) {
         .setStyle(ButtonStyle.Success)
     );
 
-    const pingRoleId = String(targetChannelId) === '1574027947457904742'
-      ? '1576158928616685658'
-      : '1574028588955598918';
+    const opUpper = String(record.operator || '').toUpperCase();
+    const isFrenchOrange = opUpper === 'ORANGE' || String(targetChannelId) === String(process.env.DISCORD_ORANGE_CHANNEL_ID || '1586628371612438558');
+    const pingRoleId = isFrenchOrange
+      ? '1586414585181634673'
+      : '1586414589732724791';
 
     const msg = await channel.send({
-      content: `<@&${pingRoleId}> <a:kn_arrow:1571518049926774834> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
+      content: `<@&${pingRoleId}> <a:kn_arrow:1586753373481345075> **NEW \`${record.operator.toUpperCase()}\` NUMBER** \`[${orderTag}]\``,
       embeds: [staffEmbed],
       components: [row]
     });
@@ -2874,7 +2881,7 @@ app.post('/api/verify-code', async (req, res) => {
         '• Verify code on your carrier portal.\n' +
         '• Click **Approve & Activate** or **Wrong Code** below.'
       )
-      .setColor(carrierColor)
+      .setColor(0x3B82F6)
       .setFooter({ text: `Ravix Live Engine • ${orderTag}` })
       .setTimestamp();
 
@@ -2900,7 +2907,7 @@ app.post('/api/verify-code', async (req, res) => {
         if (thread) {
           const mention = record.claimedUserId ? `<@${record.claimedUserId}> ` : '@here ';
           await thread.send({
-            content: `${mention}<a:kn_arrow:1571518049926774834> **SMS CODE RECEIVED: \`${cleanCode}\`**`,
+            content: `${mention}<a:kn_arrow:1586753373481345075> **SMS CODE RECEIVED: \`${cleanCode}\`**`,
             embeds: [codeEmbed],
             components: [actionRow]
           });
@@ -2913,7 +2920,7 @@ app.post('/api/verify-code', async (req, res) => {
 
     if (!sent && record.staffUser) {
       await record.staffUser.send({
-        content: `<a:kn_arrow:1571518049926774834> **SMS CODE RECEIVED: \`${cleanCode}\`**`,
+        content: `<a:kn_arrow:1586753373481345075> **SMS CODE RECEIVED: \`${cleanCode}\`**`,
         embeds: [codeEmbed],
         components: [actionRow]
       });
